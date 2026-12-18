@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
 """Cheap yes/no gate in front of the LLM. Answers yes / no / unsure.
 
-Only 'unsure' needs an LLM call. Every LLM answer is logged to
-mem/gate_labels.jsonl so a small probe can be trained on it later (distillation).
-
-Backends, in order of preference:
-  nli     - cross-encoder NLI model (needs sentence-transformers + model download).
-            Handles: does A entail / contradict B?
-  lexical - stdlib TF-IDF cosine. Good for duplicate / relevance checks.
-            Cannot judge contradiction, so it returns 'unsure' for that.
+Tiers, cheapest first; each passes only what it can't settle to the next:
+  1. lexical - stdlib TF-IDF cosine for duplicate / relevant. Free, instant.
+  2. jev     - a Jev-style decision model: P(yes) in one pass, no generated tokens.
+               Default: jevos (MIT, CPU, ~1 GB RAM, 28-130 ms) at JEV_URL.
+               Same wire format as TypeSafe's cloud Jev, so JEV_URL can point there too.
+  3. unsure  - the agent's own LLM decides, then records it with `gate.py label`.
+Every tier-3 label goes to mem/gate_labels.jsonl to check tier-2 calibration later.
 """
-import json, math, os, re, sys
+import json, math, os, re, sys, urllib.request
 from collections import Counter
 from pathlib import Path
 
 MEM = Path(os.environ.get("RESEARCH_MEM", Path(__file__).parent / "mem"))
-NLI_MODEL = os.environ.get("GATE_NLI_MODEL", "cross-encoder/nli-deberta-v3-xsmall")
-DUP_HI, DUP_LO = 0.80, 0.35   # cosine above -> yes, below -> no, between -> unsure
-NLI_CONF = 0.85               # NLI probability needed to answer without the LLM
-os.environ.setdefault("HF_HUB_OFFLINE", "1")  # never download mid-call; fetch once with: gate.py fetch
+JEV_URL = os.environ.get("JEV_URL", "http://127.0.0.1:8017/v1/systemone")
+JEV_KEY = os.environ.get("JEV_API_KEY")
+DUP_HI, DUP_LO = 0.80, 0.35   # cosine above -> yes, below -> no, between -> ask jev
+JEV_HI, JEV_LO = 0.85, 0.15   # P(yes) above -> yes, below -> no, between -> unsure
+
+QUESTIONS = {  # instructions sent to jev; the state is {"a": ..., "b": ...}
+    "duplicate": "Do a and b make essentially the same claim?",
+    "relevant": "Is b relevant to answering or testing a?",
+    "contradicts": "Does b contradict a, so that both cannot be true?",
+    "entails": "If a is true, must b also be true?",
+}
 
 _tok = lambda s: re.findall(r"[a-z0-9]+", s.lower())
 
@@ -30,59 +36,49 @@ def _cos(a, b):
     return dot / (na * nb) if na and nb else 0.0
 
 
-def _band(x):
-    return "yes" if x >= DUP_HI else "no" if x <= DUP_LO else "unsure"
-
-
-_nli = None
-def _nli_scores(a, b):
-    global _nli
-    if _nli is None:
-        try:
-            from sentence_transformers import CrossEncoder
-            _nli = CrossEncoder(NLI_MODEL)
-        except Exception:
-            _nli = False
-    if not _nli:
+def jev(state, instructions):
+    """P(yes) from the decision model, or None if it isn't reachable."""
+    body = {"model": "jev-latest", "state": state,
+            "questions": {"q": {"type": "noul", "instructions": instructions}}}
+    req = urllib.request.Request(JEV_URL, json.dumps(body).encode(),
+                                 {"Content-Type": "application/json"})
+    if JEV_KEY:
+        req.add_header("Authorization", f"Bearer {JEV_KEY}")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.load(r)["answers"]["q"]["noul"]
+    except Exception:
         return None
-    import numpy as np
-    logits = _nli.predict([(a, b)])[0]
-    p = np.exp(logits - logits.max()); p /= p.sum()
-    return dict(zip(["contradiction", "entailment", "neutral"], p.tolist()))
+
+
+def _band(p, hi, lo):
+    return "yes" if p >= hi else "no" if p <= lo else "unsure"
 
 
 def ask(q, a, b):
-    """q in {duplicate, relevant, contradicts, entails}. Returns (answer, confidence)."""
+    """q in QUESTIONS, or any yes/no question in plain words. Returns (answer, confidence)."""
     if q in ("duplicate", "relevant"):
         c = _cos(a, b)
-        return _band(c), round(c, 3)
-    s = _nli_scores(a, b)
-    if s is None:
+        if _band(c, DUP_HI, DUP_LO) != "unsure":
+            return _band(c, DUP_HI, DUP_LO), round(c, 3)
+    p = jev({"a": a, "b": b}, QUESTIONS.get(q, q))
+    if p is None:
         return "unsure", 0.0
-    key = "contradiction" if q == "contradicts" else "entailment"
-    if s[key] >= NLI_CONF:
-        return "yes", round(s[key], 3)
-    if s[key] <= 1 - NLI_CONF:
-        return "no", round(1 - s[key], 3)
-    return "unsure", round(s[key], 3)
+    return _band(p, JEV_HI, JEV_LO), round(p, 3)
 
 
 def label(q, a, b, answer):
-    """Record an LLM-decided answer so the gate can be distilled later."""
+    """Record an LLM-decided answer: data for checking the gate's calibration."""
     with open(MEM / "gate_labels.jsonl", "a") as f:
         f.write(json.dumps({"q": q, "a": a, "b": b, "y": answer}) + "\n")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["fetch"]:
-        from huggingface_hub import snapshot_download
-        os.environ["HF_HUB_OFFLINE"] = "0"
-        print(snapshot_download(NLI_MODEL))
-    elif len(sys.argv) == 6 and sys.argv[1] == "label":
+    if len(sys.argv) == 6 and sys.argv[1] == "label":
         label(*sys.argv[2:]); print("ok")
     elif len(sys.argv) == 4:
         ans, conf = ask(*sys.argv[1:])
         print(ans, conf)
     else:
-        sys.exit("usage: gate.py {duplicate|relevant|contradicts|entails} TEXT_A TEXT_B\n"
-                 "       gate.py label Q TEXT_A TEXT_B yes|no")
+        sys.exit("usage: gate.py {duplicate|relevant|contradicts|entails|'any yes/no question'} A B\n"
+                 "       gate.py label Q A B yes|no")

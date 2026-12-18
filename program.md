@@ -13,6 +13,7 @@ topic tags are in your launch prompt.
 - Before posting a claim, run `gate.py duplicate "<new>" "<existing>"` against similar
   digest claims. `yes` → post `support` on the existing one instead. `unsure` → decide yourself.
 - Before reading a long source, ask `gate.py relevant "<your question>" "<abstract>"`. `no` → skip.
+- For any other yes/no judgment about two texts, ask first: `gate.py "<question>" "<a>" "<b>"`.
 - When you decide an `unsure` gate question yourself, record it: `gate.py label Q A B yes|no`.
 - Redirect command output to files and grep them. Do not flood your context.
 

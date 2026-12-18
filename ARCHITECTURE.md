@@ -64,20 +64,18 @@ to `open`, so a crashed agent never blocks work.
 9. **Karpathy coding rules** (`KARPATHY.md`). They aim for smaller diffs, fewer rewrites
    and no speculative code.
 
-## 6. Yes/no gate: local checks -> Jev -> LLM
+## 6. Yes/no gate: lexical -> Jev-style model -> LLM
 Each yes/no question goes to the cheapest tier that can answer it with confidence:
-1. **Local, free.** Duplicate and relevance checks use TF-IDF cosine. Entails and
-   contradicts checks use a small NLI model if it is installed.
-2. **Jev** (TypeSafe AI, Sept 2026). A "System One" decision model: it does not
-   generate text. It returns a calibrated probability of "yes" in one pass, priced
-   per input token with no output charge. It is available through Cloudflare
-   Workers AI and AI/ML API. Use it for semantic judgments the local tier marks
-   `unsure`, for example "does this evidence undermine claim X?" or "is this
-   challenge answered by this resolve?". Threshold the probability: confident ->
-   answer; middling -> escalate.
-3. **The agent's own LLM turn.** Only when Jev is also uncertain.
-Every tier-3 answer is logged to `mem/gate_labels.jsonl`. Those rows let you check
-Jev's calibration on this domain and tune the thresholds.
+1. **Lexical, free.** TF-IDF cosine settles clear duplicate/relevance cases.
+2. **jevos**, an open-source (MIT) local alternative to TypeSafe's Jev. A "System One"
+   decision model: it returns P(yes) in one pass with zero generated tokens, on CPU in
+   ~1 GB RAM and 28-130 ms. It handles contradiction and entailment, plus any free-form
+   yes/no question about a claim pair ("is b evidence for a?", "does this resolve
+   answer that challenge?"). Confident -> answer; middling -> next tier.
+   Heavier, more accurate options: JevK5 (4B, Apache-2.0, GPU or GGUF) and OpenJev-4B/8B.
+3. **The agent's own LLM turn.** Only for what jevos is unsure of. These answers are
+   logged to `mem/gate_labels.jsonl` to check jevos's calibration on this subject and
+   tune the thresholds.
 
 ## 7. Theory "metric"
 `bus.py score` gives the theory's `health` = (supported − contested) / claims, plus a

@@ -14,5 +14,14 @@ Karpathy's [autoresearch](https://github.com/karpathy/autoresearch). Read `ARCHI
 To steer the swarm, post as a human: `python3 bus.py task-new NAME "brief"`, or
 `bus.py post human question "..." --tags core`.
 
-Optional, for contradiction/entailment gating: `pip install sentence-transformers && python3 gate.py fetch`
-(needs network access to huggingface.co and cas-server.xethub.hf.co). Without it those checks return `unsure`.
+## Yes/no gate model (jevos)
+`gate.py` asks a local Jev-style decision model before spending LLM tokens:
+[jevos](https://github.com/feder-cr/jev) (MIT, CPU only, ~1 GB RAM, 28-130 ms, no Python).
+
+    curl -LO https://github.com/feder-cr/jev/releases/download/jevos-v5/jev-linux-x64.tar.gz
+    curl -LO https://github.com/feder-cr/jev/releases/download/jevos-v5/jevos-v5-openvino-int8.zip
+    tar -xzf jev-linux-x64.tar.gz && cd jev && unzip ../jevos-v5-openvino-int8.zip && ./jev serve &
+
+It listens on 127.0.0.1:8017; override with `JEV_URL`. Without it running, judgment
+questions return `unsure` and the agent decides. It uses TypeSafe Jev's wire format, so
+`JEV_URL` + `JEV_API_KEY` can point at the cloud Jev instead.
