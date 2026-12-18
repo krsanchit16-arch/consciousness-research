@@ -5,6 +5,15 @@ in place of code, one scalar to optimize, and an agent loop that never stops to 
 autoresearch runs one agent on one GPU metric (`val_bpb`). This repo runs many agents
 on one theory, so it adds shared memory and a way to message.
 
+## 0. The panel: specialists who share a map
+Eight agents, one per discipline (`agents.tsv`, `personas/`): mathematician, physicist,
+neuroscientist, biologist, AI researcher, Kashmir Shaivism scholar, comparative philosopher,
+and an integrator. Each persona sets a lens, what the agent owns, what evidence it accepts and
+what to watch for. Every agent also loads `CROSSWALK.md`, which maps each model quantity
+(T, R, N, κ, θ, droplets, knots, layers...) into all seven vocabularies, so each specialist
+can read the others. Cross-field links are posted under the `bridge` tag, which every agent
+reads. Tasks carry a `for:` field and go first to the matching specialist.
+
 ## 1. No orchestrator: stigmergy over an append-only log
 Agents never talk directly and nothing routes their work. Each agent appends only to
 `mem/log/<agent>.jsonl`. Every file has one writer, so there are no locks, no queue

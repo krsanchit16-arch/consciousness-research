@@ -113,7 +113,8 @@ def digest(agent, tags=None):
     order = {"contested": 0, "proposed": 1, "supported": 2}
     msgs, left = unread(agent, tags)
     lines = ["# DIGEST", "## Open tasks (`bus.py task-take`)"]
-    lines += [p.stem for p in sorted((MEM / "tasks" / "open").glob("*.md"))] or ["(none)"]
+    lines += [p.stem + (f" (for {','.join(sorted(_task_for(p)))})" if _task_for(p) else "")
+              for p in sorted((MEM / "tasks" / "open").glob("*.md"))] or ["(none)"]
     lines.append(f"## Unread for {agent}" + (f" ({left} more next cycle)" if left else ""))
     lines += [fmt(m) for m in msgs] or ["(none)"]
     lines.append("## Claims (status|supports|open challenges; full text: `bus.py show <id>`)")
@@ -126,14 +127,21 @@ def digest(agent, tags=None):
     return s if len(s) <= DIGEST_CHARS else s[:DIGEST_CHARS] + "\n...(truncated; use `bus.py show <id>`)"
 
 
-def task_new(name, body):
+def _task_for(p):
+    first = p.read_text().split("\n", 1)[0]
+    return set(first[4:].strip().split(",")) if first.startswith("for:") else set()
+
+
+def task_new(name, body, for_=()):
+    """for_: specialist tags this task is meant for (empty = anyone)."""
     p = MEM / "tasks" / "open" / f"{name}.md"
-    p.write_text(body)
+    p.write_text((f"for:{','.join(for_)}\n" if for_ else "") + body)
     return p.stem
 
 
-def task_take(agent):
-    """Pull-based work: first atomic rename wins. Stale leases are stolen."""
+def task_take(agent, tags=()):
+    """Pull-based work: first atomic rename wins. Stale leases are stolen.
+    Takes a task meant for one of the agent's tags first, then one meant for anyone."""
     now = time.time()
     for p in sorted((MEM / "tasks" / "taken").glob("*.md")):
         if now - p.stat().st_mtime > LEASE_S:
@@ -141,14 +149,16 @@ def task_take(agent):
                 os.rename(p, MEM / "tasks" / "open" / (p.stem.rsplit("@", 1)[0] + ".md"))
             except FileNotFoundError:
                 pass
-    for p in sorted((MEM / "tasks" / "open").glob("*.md")):
+    tasks = sorted((MEM / "tasks" / "open").glob("*.md"))
+    tasks = [t for t in tasks if _task_for(t) & set(tags)] + [t for t in tasks if not _task_for(t)]
+    for p in tasks:
         dst = MEM / "tasks" / "taken" / f"{p.stem}@{agent}.md"
         try:
             os.rename(p, dst)
             return f"{p.stem}\n{dst.read_text()}"
         except FileNotFoundError:
             continue
-    return "(no open tasks)"
+    return "(no open tasks for you)"
 
 
 def task_done(agent, name):
@@ -185,8 +195,8 @@ def main():
     p = sp.add_parser("artifact"); p.add_argument("path")
     p = sp.add_parser("digest"); p.add_argument("agent"); p.add_argument("--tags", default="")
     p = sp.add_parser("show"); p.add_argument("id")
-    p = sp.add_parser("task-new"); p.add_argument("name"); p.add_argument("body")
-    p = sp.add_parser("task-take"); p.add_argument("agent")
+    p = sp.add_parser("task-new"); p.add_argument("name"); p.add_argument("body"); p.add_argument("--for", dest="for_", default="")
+    p = sp.add_parser("task-take"); p.add_argument("agent"); p.add_argument("--tags", default="")
     p = sp.add_parser("task-done"); p.add_argument("agent"); p.add_argument("name")
     sp.add_parser("score"); sp.add_parser("theory")
     a = ap.parse_args()
@@ -205,9 +215,9 @@ def main():
             if a.id in x["refs"]:
                 print("  " + fmt(x))
     elif a.cmd == "task-new":
-        print(task_new(a.name, a.body))
+        print(task_new(a.name, a.body, split(a.for_)))
     elif a.cmd == "task-take":
-        print(task_take(a.agent))
+        print(task_take(a.agent, split(a.tags)))
     elif a.cmd == "task-done":
         task_done(a.agent, a.name)
     elif a.cmd == "score":

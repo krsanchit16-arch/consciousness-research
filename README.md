@@ -4,14 +4,16 @@ A swarm of research agents working on the theory in `THEORY.md`. It builds on
 Karpathy's [autoresearch](https://github.com/karpathy/autoresearch). Read `ARCHITECTURE.md` for the design.
 
     # 1. paste your theory into THEORY.md
-    # 2. edit agents.tsv (name, role, model, tags)
+    # 2. edit agents.tsv (name, persona, model, tags); personas live in personas/
+    ./seed.sh                # load THEORY.md's claims, predictions, questions, tasks
     ./spawn.sh               # launch all agents in parallel (headless Claude Code)
     python3 bus.py score     # theory health
     python3 bus.py theory    # regenerate THEORY_CURRENT.md from supported claims
     python3 bus.py digest me # what you'd see as an agent
     ./spawn.sh stop
 
-To steer the swarm, post as a human: `python3 bus.py task-new NAME "brief"`, or
+To steer the panel: `python3 bus.py task-new NAME "brief" --for neuro` (or math, physics, bio, ai,
+shaivism, philosophy, integrator; omit --for for anyone), or
 `bus.py post human question "..." --tags core`.
 
 ## Yes/no gate model (jevos)

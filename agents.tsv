@@ -1,7 +1,9 @@
-# name	role	model	tags
-scout1	scout	haiku	lit,rivals
-scout2	scout	haiku	neuro,data
-formal1	formalizer	sonnet	core
-critic1	critic	sonnet	core,rivals
-exp1	experimenter	sonnet	data
-synth1	synthesizer	opus	core
+# name	persona	model	tags (own field first; every agent also reads bridge)
+math1	mathematician	opus	math,core,bridge
+phys1	physicist	opus	physics,core,bridge
+neuro1	neuroscientist	sonnet	neuro,bridge
+bio1	biologist	sonnet	bio,bridge
+ai1	ai_researcher	sonnet	ai,bridge
+kss1	shaivism_scholar	sonnet	shaivism,core,bridge
+phil1	comparative_philosopher	sonnet	philosophy,core,bridge
+int1	integrator	opus	integrator,core,bridge
