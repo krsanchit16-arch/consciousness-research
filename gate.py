@@ -18,6 +18,7 @@ MEM = Path(os.environ.get("RESEARCH_MEM", Path(__file__).parent / "mem"))
 NLI_MODEL = os.environ.get("GATE_NLI_MODEL", "cross-encoder/nli-deberta-v3-xsmall")
 DUP_HI, DUP_LO = 0.80, 0.35   # cosine above -> yes, below -> no, between -> unsure
 NLI_CONF = 0.85               # NLI probability needed to answer without the LLM
+os.environ.setdefault("HF_HUB_OFFLINE", "1")  # never download mid-call; fetch once with: gate.py fetch
 
 _tok = lambda s: re.findall(r"[a-z0-9]+", s.lower())
 
@@ -73,7 +74,11 @@ def label(q, a, b, answer):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 6 and sys.argv[1] == "label":
+    if sys.argv[1:] == ["fetch"]:
+        from huggingface_hub import snapshot_download
+        os.environ["HF_HUB_OFFLINE"] = "0"
+        print(snapshot_download(NLI_MODEL))
+    elif len(sys.argv) == 6 and sys.argv[1] == "label":
         label(*sys.argv[2:]); print("ok")
     elif len(sys.argv) == 4:
         ans, conf = ask(*sys.argv[1:])

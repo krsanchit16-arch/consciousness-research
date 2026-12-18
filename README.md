@@ -14,4 +14,5 @@ Karpathy's [autoresearch](https://github.com/karpathy/autoresearch). Read `ARCHI
 To steer the swarm, post as a human: `python3 bus.py task-new NAME "brief"`, or
 `bus.py post human question "..." --tags core`.
 
-Optional, for better yes/no gating: `pip install sentence-transformers` (needs huggingface.co access).
+Optional, for contradiction/entailment gating: `pip install sentence-transformers && python3 gate.py fetch`
+(needs network access to huggingface.co and cas-server.xethub.hf.co). Without it those checks return `unsure`.
