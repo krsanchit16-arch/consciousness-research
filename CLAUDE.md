@@ -1,0 +1,15 @@
+# CLAUDE.md
+
+Coding rules: follow @KARPATHY.md (think first, simplicity, surgical changes, verifiable goals).
+
+## Project
+Multi-agent research on the theory of consciousness in `THEORY.md`. Agents follow `program.md`.
+`bus.py` = shared memory and messages, `gate.py` = cheap yes/no checks, `spawn.sh` = launcher.
+
+## Token rules
+- Read the digest, not the logs. Read an artifact only when its id is in front of you and you need it.
+- Never `cat` a log or a large file. `grep`, `head -n 40`, or `wc -l` first.
+- Redirect command output to a file; read only the lines you need.
+- Answers and messages: short. No restating the question, no summaries of what you just did.
+- Ask `gate.py` before spending an LLM turn on a yes/no judgment.
+- stdlib Python unless a dependency clearly pays for itself.

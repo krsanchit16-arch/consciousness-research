@@ -1,0 +1,10 @@
+logs/
+mem/log/*
+mem/cursors/*
+mem/notes/*
+mem/artifacts/*
+mem/tasks/*/*
+mem/gate_labels.jsonl
+THEORY_CURRENT.md
+__pycache__/
+!.gitkeep

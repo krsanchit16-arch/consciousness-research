@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Shared memory + message bus for parallel research agents. Stdlib only.
+
+Design (see ARCHITECTURE.md):
+  - Each agent appends ONLY to mem/log/<agent>.jsonl  -> no locks, no write contention.
+  - The union of all logs is a grow-only set; every view (ledger, digest, score)
+    is a pure function of it -> every agent computes the same state, no coordinator.
+  - Tasks are claimed by atomic rename (first rename wins), with a lease timeout.
+  - Big content lives in mem/artifacts/<hash>.md; messages carry only the pointer.
+"""
+import argparse, hashlib, json, os, sys, time
+from pathlib import Path
+
+MEM = Path(os.environ.get("RESEARCH_MEM", Path(__file__).parent / "mem"))
+KINDS = ["claim", "evidence", "support", "challenge", "resolve", "question", "answer", "note", "prediction"]
+MAX_TEXT = 400        # hard cap per message: forces compression
+DIGEST_CHARS = 6000   # ~1.5k tokens: the only thing agents must read each cycle
+LEASE_S = 1800        # a taken task can be stolen after 30 min
+SUPPORT_K = 2         # supports from distinct agents needed for "supported"
+
+
+def _logs():
+    for f in sorted((MEM / "log").glob("*.jsonl")):
+        for line in f.read_text().splitlines():
+            if line.strip():
+                yield json.loads(line)
+
+
+def post(agent, kind, text, refs=(), tags=(), ptr=None):
+    if kind not in KINDS:
+        sys.exit(f"kind must be one of {KINDS}")
+    if len(text) > MAX_TEXT:
+        sys.exit(f"text is {len(text)} chars; max {MAX_TEXT}. Compress it, or put detail in an artifact.")
+    msg = {"id": hashlib.sha1(f"{agent}{time.time_ns()}{text}".encode()).hexdigest()[:8],
+           "t": time.time(), "from": agent, "kind": kind, "text": text,
+           "refs": list(refs), "tags": list(tags)}
+    if ptr:
+        msg["ptr"] = ptr
+    with open(MEM / "log" / f"{agent}.jsonl", "a") as f:
+        f.write(json.dumps(msg) + "\n")
+    return msg["id"]
+
+
+def artifact(path):
+    data = Path(path).read_bytes()
+    h = hashlib.sha1(data).hexdigest()[:10]
+    (MEM / "artifacts" / f"{h}.md").write_bytes(data)
+    return f"mem/artifacts/{h}.md"
+
+
+def ledger():
+    """Fold the log into claim states. Deterministic: same logs -> same ledger everywhere."""
+    claims, msgs = {}, {}
+    for m in sorted(_logs(), key=lambda m: m["t"]):
+        msgs[m["id"]] = m
+        if m["kind"] in ("claim", "prediction"):
+            claims[m["id"]] = {**m, "sup": set(), "chal": {}, "ev": []}
+    for m in msgs.values():
+        for r in m["refs"]:
+            c = claims.get(r)
+            if not c:
+                continue
+            if m["kind"] == "support" and m["from"] != c["from"]:
+                c["sup"].add(m["from"])
+            elif m["kind"] == "evidence":
+                c["ev"].append(m["id"])
+            elif m["kind"] == "challenge":
+                c["chal"][m["id"]] = False
+    for m in msgs.values():  # a 'resolve' refs [claim_id, challenge_id]
+        if m["kind"] == "resolve" and len(m["refs"]) == 2 and m["refs"][0] in claims:
+            ch = claims[m["refs"][0]]["chal"]
+            if m["refs"][1] in ch:
+                ch[m["refs"][1]] = True
+    for c in claims.values():
+        open_ch = [k for k, done in c["chal"].items() if not done]
+        c["open_ch"] = open_ch
+        c["status"] = ("contested" if open_ch else
+                       "supported" if len(c["sup"]) >= SUPPORT_K else "proposed")
+    return claims, msgs
+
+
+def unread(agent, tags=None):
+    """Messages since this agent's cursor, from others, filtered to its tags or mentions."""
+    cur_f = MEM / "cursors" / f"{agent}.json"
+    since = json.loads(cur_f.read_text())["t"] if cur_f.exists() else 0
+    claims, msgs = ledger()
+    mine = {i for i, m in msgs.items() if m["from"] == agent}
+    out = []
+    for m in sorted(msgs.values(), key=lambda m: m["t"]):
+        if m["t"] <= since or m["from"] == agent:
+            continue
+        hits_me = bool(mine & set(m["refs"]))
+        on_topic = not tags or bool(set(tags) & set(m["tags"]))
+        if hits_me or on_topic:
+            out.append(m)
+    cur_f.write_text(json.dumps({"t": time.time()}))
+    return out
+
+
+def fmt(m):
+    r = f" ->{','.join(m['refs'])}" if m["refs"] else ""
+    p = f" [{m['ptr']}]" if m.get("ptr") else ""
+    return f"{m['id']} {m['from']} {m['kind']}{r}: {m['text']}{p}"
+
+
+def digest(agent, tags=None):
+    claims, _ = ledger()
+    order = {"contested": 0, "proposed": 1, "supported": 2}
+    lines = ["# DIGEST", f"## Unread for {agent}"]
+    lines += [fmt(m) for m in unread(agent, tags)] or ["(none)"]
+    lines.append("## Claims (status | supports | open challenges)")
+    for c in sorted(claims.values(), key=lambda c: (order[c["status"]], -c["t"])):
+        lines.append(f"{c['id']} [{c['status']}|{len(c['sup'])}|{len(c['open_ch'])}] {c['text'][:160]}")
+    lines.append("## Open tasks")
+    lines += [p.stem for p in sorted((MEM / "tasks" / "open").glob("*.md"))] or ["(none)"]
+    s = "\n".join(lines)
+    return s if len(s) <= DIGEST_CHARS else s[:DIGEST_CHARS] + "\n...(truncated; use `bus.py show <id>`)"
+
+
+def task_new(name, body):
+    p = MEM / "tasks" / "open" / f"{name}.md"
+    p.write_text(body)
+    return p.stem
+
+
+def task_take(agent):
+    """Pull-based work: first atomic rename wins. Stale leases are stolen."""
+    now = time.time()
+    for p in sorted((MEM / "tasks" / "taken").glob("*.md")):
+        if now - p.stat().st_mtime > LEASE_S:
+            try:
+                os.rename(p, MEM / "tasks" / "open" / (p.stem.rsplit("@", 1)[0] + ".md"))
+            except FileNotFoundError:
+                pass
+    for p in sorted((MEM / "tasks" / "open").glob("*.md")):
+        dst = MEM / "tasks" / "taken" / f"{p.stem}@{agent}.md"
+        try:
+            os.rename(p, dst)
+            return f"{p.stem}\n{dst.read_text()}"
+        except FileNotFoundError:
+            continue
+    return "(no open tasks)"
+
+
+def task_done(agent, name):
+    src = MEM / "tasks" / "taken" / f"{name}@{agent}.md"
+    os.rename(src, MEM / "tasks" / "done" / src.name)
+
+
+def score():
+    """The theory's 'val_bpb': a cheap scalar to watch over time. Higher is better."""
+    claims, _ = ledger()
+    n = len(claims) or 1
+    sup = sum(c["status"] == "supported" for c in claims.values())
+    con = sum(c["status"] == "contested" for c in claims.values())
+    preds = sum(c["kind"] == "prediction" for c in claims.values())
+    return {"claims": len(claims), "supported": sup, "contested": con, "predictions": preds,
+            "health": round((sup - con) / n, 3)}
+
+
+def theory_md():
+    """Materialized current theory: supported claims only. Generated, never hand-edited."""
+    claims, _ = ledger()
+    out = ["# THEORY_CURRENT (generated from ledger; do not edit)\n"]
+    for c in sorted(claims.values(), key=lambda c: c["t"]):
+        if c["status"] == "supported":
+            out.append(f"- **{c['id']}** {c['text']}  _(supports: {', '.join(sorted(c['sup']))})_")
+    return "\n".join(out) + "\n"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("post"); p.add_argument("agent"); p.add_argument("kind"); p.add_argument("text")
+    p.add_argument("--refs", default=""); p.add_argument("--tags", default=""); p.add_argument("--ptr")
+    p = sp.add_parser("artifact"); p.add_argument("path")
+    p = sp.add_parser("digest"); p.add_argument("agent"); p.add_argument("--tags", default="")
+    p = sp.add_parser("show"); p.add_argument("id")
+    p = sp.add_parser("task-new"); p.add_argument("name"); p.add_argument("body")
+    p = sp.add_parser("task-take"); p.add_argument("agent")
+    p = sp.add_parser("task-done"); p.add_argument("agent"); p.add_argument("name")
+    sp.add_parser("score"); sp.add_parser("theory")
+    a = ap.parse_args()
+    split = lambda s: [x for x in s.split(",") if x]
+    if a.cmd == "post":
+        print(post(a.agent, a.kind, a.text, split(a.refs), split(a.tags), a.ptr))
+    elif a.cmd == "artifact":
+        print(artifact(a.path))
+    elif a.cmd == "digest":
+        print(digest(a.agent, split(a.tags)))
+    elif a.cmd == "show":
+        claims, msgs = ledger()
+        m = msgs[a.id]
+        print(fmt(m))
+        for x in msgs.values():
+            if a.id in x["refs"]:
+                print("  " + fmt(x))
+    elif a.cmd == "task-new":
+        print(task_new(a.name, a.body))
+    elif a.cmd == "task-take":
+        print(task_take(a.agent))
+    elif a.cmd == "task-done":
+        task_done(a.agent, a.name)
+    elif a.cmd == "score":
+        print(json.dumps(score()))
+    elif a.cmd == "theory":
+        (Path(__file__).parent / "THEORY_CURRENT.md").write_text(theory_md())
+        print("wrote THEORY_CURRENT.md")
+
+
+if __name__ == "__main__":
+    main()
