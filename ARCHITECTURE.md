@@ -64,19 +64,20 @@ to `open`, so a crashed agent never blocks work.
 9. **Karpathy coding rules** (`KARPATHY.md`). They aim for smaller diffs, fewer rewrites
    and no speculative code.
 
-## 6. About "a JEPA-like model for yes/no"
-JEPA (LeCun) is a self-supervised way to learn embeddings. It does not classify
-anything out of the box. What it would give you is a frozen encoder with a small
-trained probe on top. `gate.py` uses the practical version of that idea:
-- **Duplicate and relevance checks.** These are embedding-similarity questions. Today
-  `gate.py` uses stdlib TF-IDF cosine. A sentence-embedding model would do better and
-  can be swapped in.
-- **Entails and contradicts checks.** These need a tiny NLI cross-encoder
-  (`cross-encoder/nli-deberta-v3-xsmall`, ~70M params). It runs on CPU in
-  milliseconds at no token cost. Without it, these checks return `unsure` and go to
-  the LLM.
-- **Later.** Train a logistic probe on (embedding, LLM label) pairs from
-  `gate_labels.jsonl`. That is the JEPA-style recipe, distilled from your own swarm.
+## 6. Yes/no gate: local checks -> Jev -> LLM
+Each yes/no question goes to the cheapest tier that can answer it with confidence:
+1. **Local, free.** Duplicate and relevance checks use TF-IDF cosine. Entails and
+   contradicts checks use a small NLI model if it is installed.
+2. **Jev** (TypeSafe AI, Sept 2026). A "System One" decision model: it does not
+   generate text. It returns a calibrated probability of "yes" in one pass, priced
+   per input token with no output charge. It is available through Cloudflare
+   Workers AI and AI/ML API. Use it for semantic judgments the local tier marks
+   `unsure`, for example "does this evidence undermine claim X?" or "is this
+   challenge answered by this resolve?". Threshold the probability: confident ->
+   answer; middling -> escalate.
+3. **The agent's own LLM turn.** Only when Jev is also uncertain.
+Every tier-3 answer is logged to `mem/gate_labels.jsonl`. Those rows let you check
+Jev's calibration on this domain and tune the thresholds.
 
 ## 7. Theory "metric"
 `bus.py score` gives the theory's `health` = (supported − contested) / claims, plus a
