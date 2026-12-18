@@ -5,47 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research panel</title>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e3e1db;--acc:#3b5bdb;
---ok:#2b8a3e;--warn:#c27c0e;--bad:#c92a2a;--soft:#efeee9;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1d1d1b;--ink:#ecebe6;--mute:#9a988f;--line:#2f2e2b;
---acc:#7c9cff;--ok:#51cf66;--warn:#fcc419;--bad:#ff6b6b;--soft:#262523}}
+:root{--bg:#f4f3ef;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e3e1db;--acc:#3b5bdb;--soft:#efeee9;
+--ok:#2f9e44;--warn:#e8590c;--bad:#e03131;--canvas1:#fbfaf7;--canvas2:#efede6;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1b1b1a;--ink:#ecebe6;--mute:#9a988f;--line:#2e2d2a;--acc:#7c9cff;--soft:#252422;
+--ok:#51cf66;--warn:#ff922b;--bad:#ff6b6b;--canvas1:#1f1f1d;--canvas2:#121211}}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:2}
-h1{font-size:16px;margin:0 12px 0 0;font-weight:600}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px;font-weight:600}
-.chip{padding:3px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--mute)}.chip b{color:var(--ink);font-variant-numeric:tabular-nums}
-.sp{flex:1}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px 20px}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
-.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.ag{border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:var(--card)}
-.ag:hover{border-color:var(--mute)}.ag.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.ag .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ag .nm{font-weight:600}
-.ag .ps{color:var(--mute);font-size:12px}.ag .md{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+header{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}header>*{flex-shrink:0}
+h1{font-size:16px;margin:0 10px 0 0;font-weight:650;letter-spacing:-.01em}h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:0;font-weight:600}
+.chip{padding:2px 9px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--mute);white-space:nowrap}.chip b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sp{flex:1}button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:4px 11px;cursor:pointer;font-size:12.5px}
+.btn:hover{border-color:var(--mute)}.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri{background:var(--ink);color:var(--bg);border:0;border-radius:7px;padding:6px 13px;cursor:pointer}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;padding:16px 20px 0}
+#views>div{display:none}#views>div.on{display:block}
+/* network */
+#net{width:100%;max-height:600px;display:block;border-radius:10px;background:radial-gradient(circle at 50% 50%,var(--canvas1),var(--canvas2))}
+#net text{font:600 12px system-ui;fill:var(--ink);pointer-events:none}#net text.sub{font:500 10px system-ui;fill:var(--mute)}
+#net .edge{fill:none;stroke-linecap:round;opacity:.55;transition:opacity .2s}#net .edge:hover{opacity:1}
+#net .bridge{fill:none;stroke-dasharray:5 6;opacity:.85;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+#net .node{cursor:pointer}#net .node circle.body{stroke:var(--card);stroke-width:3}
+#net .node.sel circle.body{stroke:var(--ink)}#net .ring{fill:none;stroke-width:2;opacity:.0}
+#net .node.running .ring{opacity:.7;animation:pulse 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}
+#net.focus .edge:not(.hot),#net.focus .bridge:not(.hot){opacity:.07}#net.focus .edge.hot{opacity:1}
+#net .commons circle{fill:var(--soft);stroke:var(--line);stroke-width:1.5;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11.5px;color:var(--mute)}.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}.ln{width:16px;height:3px;border-radius:2px;display:inline-block}
+/* crosswalk */
+.cw{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:11.5px}
+.cw th{font-weight:600;color:var(--mute);text-align:left;padding:4px 6px;font-size:11px}.cw th.term{font:600 11.5px var(--mono);color:var(--ink);width:15%}
+.cw td{border-radius:6px;padding:5px 6px;vertical-align:top;cursor:pointer;position:relative;border:1px solid transparent;height:46px;transition:background .4s}
+.cw td:hover{border-color:var(--mute)}.cw td .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink);opacity:.85}
+.cw td.open{border:1px dashed var(--line)}.cw td.open .tx{color:var(--mute);font-style:italic}
+.cw td .n{position:absolute;right:4px;bottom:3px;font:600 10px var(--mono);color:var(--ink);opacity:.7}
+.cw td.flash{animation:flash 1.6s ease-out}@keyframes flash{0%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+/* agents grid */
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ag{border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;border-left-width:4px}.ag:hover{border-color:var(--mute)}
+.ag.sel{box-shadow:0 0 0 1px var(--acc)}.ag .top{display:flex;justify-content:space-between;gap:8px}.ag .nm{font-weight:650}
+.ag .ps{color:var(--mute);font-size:12px}.md{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px;height:fit-content}
 .ag .last{font:12px/1.4 var(--mono);color:var(--mute);margin-top:6px;height:3.9em;overflow:hidden;word-break:break-word}
 .ag .meta{display:flex;gap:10px;font-size:11px;color:var(--mute);margin-top:6px;flex-wrap:wrap}.ag .task{color:var(--acc)}
-.tabs{display:flex;gap:4px;margin-bottom:10px}.tab{border:1px solid var(--line);background:none;color:var(--mute);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
-.tab.on{color:var(--ink);border-color:var(--ink)}
-#detail{display:flex;flex-direction:column}#pane{overflow:auto;max-height:62vh;min-height:300px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+/* detail */
+#detail{display:flex;flex-direction:column}#pane{overflow:auto;height:580px}
 .ev{padding:6px 0;border-bottom:1px dashed var(--line);word-break:break-word;white-space:pre-wrap}
 .ev .lb{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-right:6px}
-.ev.think{color:var(--mute);font-style:italic}.ev.tool,.ev.result,.ev.err{font:12px/1.45 var(--mono)}
-.ev.tool{color:var(--acc)}.ev.result{color:var(--mute);max-height:4.4em;overflow:hidden;cursor:pointer}.ev.result.open{max-height:none}
-.ev.err{color:var(--bad)}.ev.start,.ev.end{font-size:12px;color:var(--mute);text-align:center}
-pre.notes{white-space:pre-wrap;font:12px/1.5 var(--mono);margin:0}
-.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 20px 20px}
+.ev.think{color:var(--mute);font-style:italic}.ev.tool,.ev.result,.ev.err{font:12px/1.45 var(--mono)}.ev.tool{color:var(--acc)}
+.ev.result{color:var(--mute);max-height:4.4em;overflow:hidden;cursor:pointer}.ev.result.open{max-height:none}.ev.err{color:var(--bad)}
+.ev.start,.ev.end{font-size:12px;color:var(--mute);text-align:center}pre.notes{white-space:pre-wrap;font:12px/1.5 var(--mono);margin:0}
+/* timeline */
+.tl{padding:16px 20px 0}#tl{width:100%;display:block}#tl text{font:600 11px system-ui;fill:var(--mute)}#tl .dt{cursor:pointer}
+/* lower */
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:16px 20px 20px}
 .list{max-height:46vh;overflow:auto}.row{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
-.row .who{font-weight:600;margin-right:6px}.row .id{font:11px var(--mono);color:var(--mute);margin-right:6px}
-.k{font-size:10px;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:1px 5px;margin-right:6px;background:var(--soft);color:var(--mute)}
-.k.claim,.k.prediction{color:var(--acc)}.k.challenge{color:var(--bad)}.k.support,.k.resolve{color:var(--ok)}.k.evidence{color:var(--warn)}
-.st{font-size:11px;font-weight:600}.st.supported{color:var(--ok)}.st.contested{color:var(--bad)}.st.proposed{color:var(--mute)}
-.tags{font-size:11px;color:var(--mute)}input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
-.filters{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.filters input{flex:1;min-width:120px}
+.row .who{font-weight:650;margin-right:6px}.row .id{font:11px var(--mono);color:var(--mute);margin-right:6px}
+.k{font-size:10px;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:1px 5px;margin-right:6px;color:#fff}
+.st{font-size:11px;font-weight:650}.st.supported{color:var(--ok)}.st.contested{color:var(--bad)}.st.proposed{color:var(--mute)}
+.tags{font-size:11px;color:var(--mute)}input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.filters{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.filters input{flex:1;min-width:120px}
+.fchip{font-size:12px;background:var(--soft);border-radius:99px;padding:2px 10px;cursor:pointer}.fchip:hover{text-decoration:line-through}
 .tk h3{font-size:12px;margin:10px 0 4px;color:var(--mute)}.tk div{font:12px var(--mono);padding:2px 0}
-button.pri{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
-#steer{display:none;padding:0 20px 16px}#steer.on{display:block}#steer form{display:grid;grid-template-columns:140px 1fr 1fr 1fr;gap:8px;align-items:start}#steer form button{justify-self:start}
-#steer textarea{grid-column:1/-1;min-height:60px}#msg{font-size:12px;color:var(--mute);margin-top:6px}
+#steer{display:none;padding:16px 20px 0}#steer.on{display:block}#steer form{display:grid;grid-template-columns:140px 1fr 1fr 1fr;gap:8px}
+#steer textarea{grid-column:1/-1;min-height:60px}#steer form button{justify-self:start}#msg{font-size:12px;color:var(--mute);margin-top:6px}
 .empty{color:var(--mute);font-size:13px;padding:10px 0}
-@media (max-width:1000px){main,.lower{grid-template-columns:1fr}#steer form{grid-template-columns:1fr}
+#tip{position:fixed;pointer-events:none;z-index:10;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:9px;
+padding:8px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;white-space:pre-wrap}
+#tip b{font-weight:650}#tip .m{color:var(--mute);margin-top:4px;border-top:1px solid var(--line);padding-top:4px}
+@media (max-width:1100px){.hero,.lower{grid-template-columns:1fr}#pane{height:420px}#steer form{grid-template-columns:1fr}
 header{flex-wrap:nowrap;overflow-x:auto}header>*{flex-shrink:0}}
 </style>
 <!--SNAPSHOT-->
@@ -58,46 +89,74 @@ header{flex-wrap:nowrap;overflow-x:auto}header>*{flex-shrink:0}}
   <span class="chip">contested <b id="s-con">–</b></span>
   <span class="chip">predictions <b id="s-pred">–</b></span>
   <span class="chip">health <b id="s-health">–</b></span>
+  <span class="chip">messages <b id="s-msgs">–</b></span>
+  <span class="chip">bridges <b id="s-br">–</b></span>
   <span class="chip">tasks <b id="s-tasks">–</b></span>
   <span class="chip">tokens <b id="s-tok">–</b></span>
   <span class="sp"></span>
-  <span class="chip" id="jev"></span>
-  <span class="chip" id="live"></span>
+  <span class="chip" id="jev"></span><span class="chip" id="live"></span>
   <button class="pri" id="steerbtn">Steer</button>
 </header>
-<div id="steer">
+<div id="steer"><section>
+  <h2 style="margin-bottom:10px">Post as human</h2>
+  <form id="f">
+    <select name="kind"><option value="task">task</option><option value="question">question</option><option value="claim">claim</option>
+      <option value="evidence">evidence</option><option value="challenge">challenge</option><option value="support">support</option>
+      <option value="prediction">prediction</option><option value="note">note</option></select>
+    <input name="name" placeholder="task name (tasks only)">
+    <input name="tags" placeholder="tags, or a task's field: neuro, shaivism…">
+    <input name="refs" placeholder="refs: claim ids, comma-separated">
+    <textarea name="text" placeholder="Up to 400 characters (tasks may be longer)"></textarea>
+    <button class="pri">Post</button>
+  </form><div id="msg"></div>
+</section></div>
+
+<div class="hero">
   <section>
-    <h2>Post as human</h2>
-    <form id="f">
-      <select name="kind">
-        <option value="task">task</option><option value="question">question</option><option value="claim">claim</option>
-        <option value="evidence">evidence</option><option value="challenge">challenge</option><option value="support">support</option>
-        <option value="prediction">prediction</option><option value="note">note</option>
-      </select>
-      <input name="name" placeholder="task name (tasks only)">
-      <input name="tags" placeholder="tags or task 'for': neuro, shaivism…">
-      <input name="refs" placeholder="refs: claim ids, comma-separated">
-      <textarea name="text" placeholder="Up to 400 characters (tasks may be longer)"></textarea>
-      <button class="pri">Post</button>
-    </form>
-    <div id="msg"></div>
+    <div class="bar">
+      <button class="btn on" data-v="network">Network</button>
+      <button class="btn" data-v="crosswalk">Crosswalk</button>
+      <button class="btn" data-v="agents">Agents</button>
+      <span class="sp"></span>
+      <span id="netctl" class="bar" style="margin:0">
+        <button class="btn on" data-l="edges">Interactions</button>
+        <button class="btn on" data-l="bridges">Bridges</button>
+        <button class="btn on" data-l="flow">Live flow</button>
+        <button class="btn" id="replay">▶ Replay</button>
+        <select id="speed" title="replay speed"><option value="4">1×</option><option value="12" selected>3×</option><option value="40">10×</option></select>
+      </span>
+    </div>
+    <div id="views">
+      <div class="on" id="v-network">
+        <svg id="net" viewBox="0 0 640 600"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="v-crosswalk">
+        <div class="tags" style="margin-bottom:8px">Each cell is a proposed mapping from CROSSWALK.md. Colour shows how much the panel is discussing that quantity in that field; cells flash when a new message lands. Dashed cells are open questions. Click a cell to see its messages.</div>
+        <div style="overflow:auto"><table class="cw" id="cw"></table></div>
+      </div>
+      <div id="v-agents"><div class="agents" id="agents"></div></div>
+    </div>
+  </section>
+  <section id="detail">
+    <div class="bar"><h2 id="dtitle">Select an agent</h2></div>
+    <div class="bar">
+      <button class="btn on tab" data-t="activity">Activity</button>
+      <button class="btn tab" data-t="notes">Notes</button>
+      <button class="btn tab" data-t="posts">Posts</button>
+    </div>
+    <div id="pane"><div class="empty">Click an agent in the network to watch its reasoning, tool calls and results live.</div></div>
   </section>
 </div>
-<main>
-  <section><h2>Agents</h2><div class="agents" id="agents"></div></section>
-  <section id="detail">
-    <h2 id="dtitle">Select an agent</h2>
-    <div class="tabs">
-      <button class="tab on" data-t="activity">Activity</button>
-      <button class="tab" data-t="notes">Notes</button>
-      <button class="tab" data-t="posts">Posts</button>
-    </div>
-    <div id="pane"><div class="empty">Click an agent to watch its reasoning, tool calls and results live.</div></div>
-  </section>
-</main>
+
+<div class="tl"><section>
+  <div class="bar"><h2>Timeline</h2><span class="tags">one lane per agent · dots are messages, coloured by kind · hover to read, click to open the agent</span></div>
+  <svg id="tl"></svg>
+</section></div>
+
 <div class="lower">
   <section><h2>Message feed</h2>
-    <div class="filters"><input id="ff" placeholder="filter: text, agent, tag, kind"></div>
+    <div class="filters"><input id="ff" placeholder="filter: text, agent, tag, kind"><span id="fchip"></span></div>
     <div class="list" id="feed"></div></section>
   <section><h2>Claims</h2>
     <div class="filters"><select id="cf"><option value="">all</option><option>contested</option><option>proposed</option><option>supported</option></select>
@@ -105,92 +164,329 @@ header{flex-wrap:nowrap;overflow-x:auto}header>*{flex-shrink:0}}
     <div class="list" id="claims"></div></section>
   <section class="tk"><h2>Tasks</h2><div class="list" id="tasks"></div></section>
 </div>
+<div id="tip"></div>
+
 <script>
 const SNAP = window.SNAPSHOT || null;
-let S = null, sel = null, tab = "activity", act = {};
+const FIELD_COLORS = {math:"#4c6ef5",physics:"#15aabf",neuro:"#e64980",bio:"#40c057",ai:"#f59f00",shaivism:"#fd7e14",
+  philosophy:"#be4bdb",integrator:"#868e96",human:"#212529",commons:"#adb5bd"};
+const KIND_COLORS = {claim:"#4c6ef5",prediction:"#7048e8",evidence:"#f59f00",support:"#2f9e44",challenge:"#e03131",
+  resolve:"#0ca678",question:"#ae3ec9",answer:"#d6336c",note:"#868e96"};
+const FIELDS = ["math","physics","neuro","bio","ai","shaivism","philosophy"];
 const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function sv(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; }
 const ago = s => s == null ? "–" : s < 60 ? s + "s" : s < 3600 ? Math.floor(s/60) + "m" : Math.floor(s/3600) + "h";
 const fmtK = n => n >= 1e6 ? (n/1e6).toFixed(1) + "M" : n >= 1e3 ? (n/1e3).toFixed(1) + "k" : String(n);
-const COLORS = {"running":"var(--ok)","quiet":"var(--warn)","stopped":"var(--mute)","not started":"var(--line)"};
+const STATUS = {"running":"var(--ok)","quiet":"var(--warn)","stopped":"var(--mute)","not started":"var(--line)"};
 
-async function load(){
-  if (SNAP) { S = SNAP; S.agents.forEach(a => act[a.name] = a.activity || []); }
-  else { try { S = await (await fetch("/api/state")).json(); } catch(e){ $("live").textContent = "disconnected"; return; } }
-  render();
+let S = null, CW = null, H = [], byId = {}, G = null, sel = null, tab = "activity", act = {};
+let layers = {edges:true, bridges:true, flow:true}, view = "network", replaying = false, replayIdx = 0, idFilter = null;
+let lastT = 0, cwRegex = [];
+
+/* ---------- model: fold messages into a communication graph ---------- */
+function emptyGraph(){ return {edges:new Map(), bridges:new Map(), posts:{}, cells:[], n:0, nb:0}; }
+function fieldOf(name){
+  if (name === "human") return "human";
+  const a = S && S.agents.find(x => x.name === name);
+  return a ? a.tags[0] : "commons";
 }
-function render(){
-  const sc = S.score;
-  $("s-claims").textContent = sc.claims; $("s-sup").textContent = sc.supported; $("s-con").textContent = sc.contested;
-  $("s-pred").textContent = sc.predictions; $("s-health").textContent = sc.health;
-  $("s-tasks").textContent = `${S.tasks.open.length} open · ${S.tasks.taken.length} active · ${S.tasks.done.length} done`;
-  const tok = S.agents.reduce((a,x) => a + x.tokens.in + x.tokens.out + x.tokens.cache_read, 0);
-  const cost = S.agents.reduce((a,x) => a + (x.cost || 0), 0);
-  $("s-tok").textContent = fmtK(tok) + (cost ? ` · $${cost.toFixed(2)}` : "");
-  $("jev").textContent = S.jev ? "jevos ready" : "jevos off";
-  $("live").textContent = SNAP ? "snapshot " + new Date(S.t*1000).toLocaleString() : "live · " + new Date(S.t*1000).toLocaleTimeString();
-  renderAgents(); renderFeed(); renderClaims(); renderTasks();
-  if (tab !== "activity") renderPane();
+function ownerOf(field){ const a = S.agents.find(x => x.tags[0] === field); return a ? a.name : null; }
+function targetsOf(m){
+  const t = [...new Set(m.refs.map(r => byId[r] && byId[r].from).filter(x => x && x !== m.from))];
+  return t.length ? t : ["commons"];
 }
+function bridgePairs(m){
+  if (!m.tags.includes("bridge")) return [];
+  const fs = [...new Set(m.tags.filter(t => FIELDS.includes(t)))], out = [];
+  for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) {
+    const a = ownerOf(fs[i]), b = ownerOf(fs[j]);
+    if (a && b && a !== b) out.push([fs[i], fs[j], a, b]);
+  }
+  return out;
+}
+function cellsOf(m){
+  const out = [];
+  if (!CW) return out;
+  const fset = new Set([...m.tags, fieldOf(m.from)]);
+  CW.terms.forEach((t, i) => {
+    if (!cwRegex[i].test(m.text)) return;
+    CW.cols.forEach((c, j) => { if (c.fields.some(f => fset.has(f))) out.push([i, j]); });
+  });
+  return out;
+}
+function fold(m, animate){
+  G.n++; G.posts[m.from] = (G.posts[m.from] || 0) + 1;
+  for (const t of targetsOf(m)) {
+    const key = m.from + ">" + t;
+    const e = G.edges.get(key) || {a:m.from, b:t, count:0, kinds:{}, msgs:[]};
+    e.count++; e.kinds[m.kind] = (e.kinds[m.kind] || 0) + 1; e.msgs.push(m.id);
+    G.edges.set(key, e);
+    if (animate && layers.flow) particle(m.from, t, KIND_COLORS[m.kind] || "#888");
+  }
+  for (const [fa, fb, a, b] of bridgePairs(m)) {
+    const key = [fa, fb].sort().join("|");
+    const br = G.bridges.get(key) || {fa, fb, a, b, count:0, msgs:[]};
+    br.count++; br.msgs.push(m.id); G.bridges.set(key, br); G.nb++;
+    if (animate && layers.flow) { particle(a, b, FIELD_COLORS[fb], true); particle(b, a, FIELD_COLORS[fa], true); }
+  }
+  for (const [i, j] of cellsOf(m)) {
+    G.cells[i] = G.cells[i] || []; G.cells[i][j] = G.cells[i][j] || [];
+    G.cells[i][j].push(m.id);
+    if (animate) flashCell(i, j);
+  }
+}
+function rebuild(upTo){ G = emptyGraph(); H.slice(0, upTo == null ? H.length : upTo).forEach(m => fold(m, false)); }
+
+/* ---------- network view ---------- */
+const C = {x:320, y:300}, RAD = 235;
+let pos = {};
+function layout(){
+  const ring = [...S.agents.map(a => a.name), "human"];
+  pos = {commons:{x:C.x, y:C.y}};
+  ring.forEach((n, i) => { const a = -Math.PI/2 + i * 2 * Math.PI / ring.length; pos[n] = {x:C.x + RAD*Math.cos(a), y:C.y + RAD*Math.sin(a)}; });
+}
+function curve(a, b, bend){
+  const p = pos[a], q = pos[b]; if (!p || !q) return null;
+  const mx = (p.x+q.x)/2, my = (p.y+q.y)/2, dx = q.x-p.x, dy = q.y-p.y;
+  return `M${p.x},${p.y} Q${mx - dy*bend},${my + dx*bend} ${q.x},${q.y}`;
+}
+function bridgeCurve(a, b){
+  const p = pos[a], q = pos[b]; const mx = (p.x+q.x)/2, my = (p.y+q.y)/2;
+  const cx = C.x + (mx - C.x)*0.15, cy = C.y + (my - C.y)*0.15;
+  return `M${p.x},${p.y} Q${cx},${cy} ${q.x},${q.y}`;
+}
+function dominant(kinds){ return Object.entries(kinds).sort((a,b) => b[1]-a[1])[0][0]; }
+function nodeR(n){ return n === "commons" ? 30 : 17 + Math.min(n === "human" ? 7 : 14, Math.sqrt(G.posts[n] || 0) * 2.2); }
+function drawNet(){
+  const svg = $("net"); svg.replaceChildren();
+  const defs = sv("defs", {}, svg);
+  const glow = sv("filter", {id:"glow", x:"-50%", y:"-50%", width:"200%", height:"200%"}, defs);
+  sv("feGaussianBlur", {stdDeviation:"2.5", result:"b"}, glow);
+  const fm = sv("feMerge", {}, glow); sv("feMergeNode", {in:"b"}, fm); sv("feMergeNode", {in:"SourceGraphic"}, fm);
+  const gB = sv("g", {id:"g-bridges"}, svg), gE = sv("g", {id:"g-edges"}, svg), gN = sv("g", {id:"g-nodes"}, svg);
+  sv("g", {id:"g-flow"}, svg);
+  if (layers.bridges) {
+    let gi = 0;
+    for (const br of G.bridges.values()) {
+      const p = pos[br.a], q = pos[br.b]; if (!p || !q) continue;
+      const id = "bg" + (gi++);
+      const lg = sv("linearGradient", {id, gradientUnits:"userSpaceOnUse", x1:p.x, y1:p.y, x2:q.x, y2:q.y}, defs);
+      sv("stop", {offset:"0", "stop-color":FIELD_COLORS[fieldOf(br.a)]}, lg); sv("stop", {offset:"1", "stop-color":FIELD_COLORS[fieldOf(br.b)]}, lg);
+      const path = sv("path", {d:bridgeCurve(br.a, br.b), class:"bridge", stroke:`url(#${id})`, "stroke-width":1.5 + Math.log2(1+br.count)*1.6, filter:"url(#glow)"}, gB);
+      path.dataset.a = br.a; path.dataset.b = br.b;
+      hover(path, () => tipMsgs(`<b>Bridge: ${esc(br.fa)} ↔ ${esc(br.fb)}</b>\n${br.count} bridge post${br.count>1?"s":""}`, br.msgs));
+      path.onclick = () => setFilter(`bridge ${br.fa} ↔ ${br.fb}`, br.msgs);
+    }
+  }
+  if (layers.edges) {
+    for (const e of G.edges.values()) {
+      const d = curve(e.a, e.b, e.b === "commons" ? 0.06 : 0.16); if (!d) continue;
+      const k = dominant(e.kinds);
+      const path = sv("path", {d, class:"edge", stroke:KIND_COLORS[k], "stroke-width":1.2 + Math.log2(1+e.count)*1.8}, gE);
+      path.dataset.a = e.a; path.dataset.b = e.b;
+      const breakdown = Object.entries(e.kinds).map(([k,v]) => `${v} ${k}`).join(", ");
+      hover(path, () => tipMsgs(`<b>${esc(e.a)} → ${esc(e.b === "commons" ? "shared memory" : e.b)}</b>\n${esc(breakdown)}`, e.msgs));
+      path.onclick = () => setFilter(`${e.a} → ${e.b === "commons" ? "shared memory" : e.b}`, e.msgs);
+    }
+  }
+  // commons
+  const cm = sv("g", {class:"commons"}, gN);
+  sv("circle", {cx:C.x, cy:C.y, r:nodeR("commons")}, cm);
+  const t1 = sv("text", {x:C.x, y:C.y-2, "text-anchor":"middle"}, cm); t1.textContent = "shared";
+  const t2 = sv("text", {x:C.x, y:C.y+12, "text-anchor":"middle", class:"sub"}, cm); t2.textContent = "memory";
+  hover(cm, () => tip(`<b>Shared memory</b>\nPosts that reply to no one land here: new claims, evidence, notes.\n${[...G.edges.values()].filter(e => e.b === "commons").reduce((a,e) => a+e.count, 0)} posts`));
+  cm.onclick = () => { const ids = [...G.edges.values()].filter(e => e.b === "commons").flatMap(e => e.msgs); setFilter("posts to shared memory", ids); };
+  // ring nodes
+  for (const n of Object.keys(pos)) {
+    if (n === "commons") continue;
+    const p = pos[n], a = S.agents.find(x => x.name === n), f = fieldOf(n), r = nodeR(n);
+    const g = sv("g", {class:"node" + (n === sel ? " sel" : "") + (a && a.status === "running" ? " running" : "")}, gN);
+    sv("circle", {cx:p.x, cy:p.y, r:r+3, class:"ring", stroke:FIELD_COLORS[f]}, g);
+    sv("circle", {cx:p.x, cy:p.y, r, class:"body", fill:FIELD_COLORS[f]}, g);
+    if (a) sv("circle", {cx:p.x + r*0.72, cy:p.y - r*0.72, r:4.5, fill:STATUS[a.status], stroke:"var(--card)", "stroke-width":1.5}, g);
+    const out = p.y < C.y - 10 ? -1 : 1;
+    const ly = p.y + out*(r + 14) + (out < 0 ? -2 : 4);
+    const tl = sv("text", {x:p.x, y:ly, "text-anchor":"middle"}, g); tl.textContent = n;
+    const ts = sv("text", {x:p.x, y:ly + 12*out*(out<0?-1:1) + (out<0? -24:0), "text-anchor":"middle", class:"sub"}, g);
+    ts.textContent = a ? a.persona.replace(/_/g, " ") : "you";
+    if (out < 0) { tl.setAttribute("y", p.y - r - 22); ts.setAttribute("y", p.y - r - 9); }
+    else { tl.setAttribute("y", p.y + r + 16); ts.setAttribute("y", p.y + r + 29); }
+    hover(g, () => {
+      focusNode(n, true);
+      const ins = [...G.edges.values()].filter(e => e.b === n).reduce((s,e) => s+e.count, 0);
+      return tip(esc(`${n} ${a ? "· " + a.persona.replace(/_/g," ") + " · " + a.model : "· you"}\n` +
+        (a ? `${a.status}${a.task ? " · working on " + a.task : ""}\n` : "") +
+        `${G.posts[n] || 0} posts · ${ins} replies received` + (a && a.last ? `\n\nlast: ${a.last.slice(0,160)}` : "")));
+    }, () => focusNode(n, false));
+    g.onclick = () => { if (a) selectAgent(n); else setFilter("posts by you", H.filter(m => m.from === "human").map(m => m.id)); };
+  }
+}
+function focusNode(n, on){
+  const svg = $("net"); svg.classList.toggle("focus", on);
+  svg.querySelectorAll(".edge,.bridge").forEach(p => p.classList.toggle("hot", on && (p.dataset.a === n || p.dataset.b === n)));
+}
+function particle(a, b, color, isBridge){
+  if (view !== "network" || !pos[a] || !pos[b]) return;
+  const g = $("g-flow"); if (!g || g.childElementCount > 80) return;
+  const path = sv("path", {d: isBridge ? bridgeCurve(a, b) : curve(a, b, b === "commons" ? 0.06 : 0.16), fill:"none", stroke:"none"}, g);
+  const base = isBridge ? 5 : 6.5;
+  const trail = [0, 1, 2, 3].map(j => sv("circle", {r: base * (1 - j*0.2), fill:color, opacity: 1 - j*0.24, filter: j ? "" : "url(#glow)"}, g));
+  const L = path.getTotalLength(), t0 = performance.now(), dur = isBridge ? 1700 : 1300;
+  (function step(now){
+    const k = Math.min(1, (now - t0) / dur);
+    trail.forEach((c, j) => {
+      const kk = Math.max(0, k - j*0.045), e = kk < .5 ? 2*kk*kk : 1 - Math.pow(-2*kk + 2, 2)/2;
+      const pt = path.getPointAtLength(e * L); c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y);
+    });
+    if (k < 1) requestAnimationFrame(step);
+    else { path.remove(); trail.forEach(c => c.remove()); ripple(b, color); }
+  })(t0);
+}
+function ripple(n, color){
+  const p = pos[n], g = $("g-flow"); if (!p || !g) return;
+  const c = sv("circle", {cx:p.x, cy:p.y, r:nodeR(n), fill:"none", stroke:color, "stroke-width":2.5}, g);
+  const t0 = performance.now();
+  (function step(now){
+    const k = Math.min(1, (now - t0) / 700);
+    c.setAttribute("r", nodeR(n) + 18*k); c.setAttribute("opacity", 1 - k);
+    if (k < 1) requestAnimationFrame(step); else c.remove();
+  })(t0);
+}
+function drawLegend(){
+  const L = $("legend"); L.replaceChildren();
+  const fields = [...new Set(S.agents.map(a => a.tags[0]))].concat(["human"]);
+  fields.forEach(f => { const s = el("span"); const w = el("i", "sw"); w.style.background = FIELD_COLORS[f] || "#999"; s.append(w, f); L.append(s); });
+  L.append(el("span", null, "·"));
+  Object.entries(KIND_COLORS).forEach(([k, c]) => { const s = el("span"); const w = el("i", "ln"); w.style.background = c; s.append(w, k); L.append(s); });
+  const s = el("span"); const w = el("i", "ln"); w.style.background = "linear-gradient(90deg,#e64980,#4c6ef5)"; s.append(w, "bridge (dashed)"); L.append(s);
+}
+
+/* ---------- crosswalk view ---------- */
+function drawCrosswalk(){
+  const T = $("cw"); T.replaceChildren(); if (!CW) return;
+  const hr = el("tr"); hr.append(el("th", "term", "quantity"));
+  CW.cols.forEach(c => hr.append(el("th", null, c.name))); T.append(hr);
+  let max = 1; G.cells.forEach(r => r && r.forEach(c => { if (c) max = Math.max(max, c.length); }));
+  CW.terms.forEach((t, i) => {
+    const tr = el("tr"); tr.append(el("th", "term", t.label));
+    CW.cols.forEach((c, j) => {
+      const txt = t.cells[j] || "", ids = (G.cells[i] && G.cells[i][j]) || [];
+      const open = !txt || txt === "—" || txt.includes("?");
+      const td = el("td", open ? "open" : null); td.id = `cw-${i}-${j}`;
+      const col = FIELD_COLORS[c.fields[0]] || "#888";
+      td.style.background = ids.length ? `color-mix(in srgb, ${col} ${10 + Math.round(55*ids.length/max)}%, transparent)` : "";
+      td.append(el("div", "tx", open && (!txt || txt === "—") ? "open" : txt));
+      if (ids.length) td.append(el("span", "n", ids.length));
+      hover(td, () => tipMsgs(`<b>${esc(t.label)} · ${esc(c.name)}</b>\n${esc(txt || "open: no mapping yet")}\n${ids.length} message${ids.length === 1 ? "" : "s"}`, ids));
+      td.onclick = () => setFilter(`${t.label} in ${c.name}`, ids);
+      tr.append(td);
+    });
+    T.append(tr);
+  });
+}
+function flashCell(i, j){
+  const td = $(`cw-${i}-${j}`); if (!td) return;
+  td.classList.remove("flash"); void td.offsetWidth; td.classList.add("flash");
+}
+
+/* ---------- timeline ---------- */
+function drawTimeline(){
+  const svg = $("tl"); svg.replaceChildren();
+  const lanes = [...S.agents.map(a => a.name), "human"], W = Math.max(600, svg.clientWidth || 1000), LH = 22, top = 8, left = 70;
+  svg.setAttribute("viewBox", `0 0 ${W} ${lanes.length*LH + top + 6}`); svg.style.height = (lanes.length*LH + top + 6) + "px";
+  const shown = replaying ? H.slice(0, replayIdx) : H;
+  if (!shown.length) { const t = sv("text", {x:left, y:top+14}, svg); t.textContent = "No messages yet."; return; }
+  const t0 = shown[0].t, t1 = Math.max(shown[shown.length-1].t, t0 + 1), X = t => left + (W - left - 12) * (t - t0) / (t1 - t0);
+  lanes.forEach((n, i) => {
+    const y = top + i*LH + LH/2;
+    sv("line", {x1:left, x2:W-6, y1:y, y2:y, stroke:"var(--line)"}, svg);
+    const lab = sv("text", {x:0, y:y+4}, svg); lab.textContent = n; lab.setAttribute("fill", FIELD_COLORS[fieldOf(n)]);
+  });
+  shown.forEach(m => {
+    const i = lanes.indexOf(m.from); if (i < 0) return;
+    const d = sv("circle", {cx:X(m.t), cy:top + i*LH + LH/2, r:4.5, fill:KIND_COLORS[m.kind] || "#888", class:"dt", stroke:"var(--card)", "stroke-width":1}, svg);
+    hover(d, () => tip(`<b>${esc(m.from)}</b> ${esc(m.kind)} · ${new Date(m.t*1000).toLocaleTimeString()}\n${esc(m.text)}`));
+    d.onclick = () => { if (m.from !== "human") selectAgent(m.from); setFilter(`message ${m.id}`, [m.id, ...H.filter(x => x.refs.includes(m.id)).map(x => x.id)]); };
+  });
+}
+
+/* ---------- tooltip ---------- */
+const TIP = $("tip");
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function tip(html){ TIP.innerHTML = html; TIP.style.display = "block"; }
+function tipMsgs(head, ids){
+  const ms = ids.slice(-3).reverse().map(id => byId[id]).filter(Boolean);
+  tip(head + (ms.length ? `<div class="m">${ms.map(m => `<b>${esc(m.from)}</b> ${esc(m.kind)}: ${esc(m.text.slice(0, 140))}`).join("\n")}</div>` : ""));
+}
+function hover(node, show, hide){
+  node.addEventListener("mouseenter", show);
+  node.addEventListener("mousemove", e => { TIP.style.left = Math.min(e.clientX + 14, innerWidth - 380) + "px"; TIP.style.top = Math.min(e.clientY + 14, innerHeight - 160) + "px"; });
+  node.addEventListener("mouseleave", () => { TIP.style.display = "none"; if (hide) hide(); });
+}
+/* Everything interpolated into tooltip HTML goes through esc(): agent output is untrusted. */
+
+/* ---------- agents, detail, feed, claims, tasks ---------- */
 function renderAgents(){
   const box = $("agents"); box.replaceChildren();
   S.agents.forEach(a => {
-    const c = el("div", "ag" + (a.name === sel ? " sel" : ""));
-    const top = el("div", "top"), l = el("div");
-    const d = el("span", "dot"); d.style.background = COLORS[a.status]; d.title = a.status;
-    l.append(d, el("span", "nm", a.name), " ", el("span", "ps", a.persona.replace(/_/g, " ")));
-    top.append(l, el("span", "md", a.model)); c.append(top);
+    const c = el("div", "ag" + (a.name === sel ? " sel" : "")); c.style.borderLeftColor = FIELD_COLORS[a.tags[0]] || "var(--line)";
+    const top = el("div", "top"), l = el("div"), d = el("span", "dot"); d.style.background = STATUS[a.status];
+    l.append(d, el("span", "nm", a.name), " ", el("span", "ps", a.persona.replace(/_/g, " "))); top.append(l, el("span", "md", a.model)); c.append(top);
     c.append(el("div", "last", a.last || (a.status === "not started" ? "not started" : "…")));
-    const m = el("div", "meta");
-    if (a.task) m.append(el("span", "task", "▸ " + a.task));
-    m.append(el("span", null, a.status + (a.idle_s != null ? " · " + ago(a.idle_s) + " ago" : "")),
-             el("span", null, a.posts + " posts"),
+    const m = el("div", "meta"); if (a.task) m.append(el("span", "task", "▸ " + a.task));
+    m.append(el("span", null, a.status + (a.idle_s != null ? " · " + ago(a.idle_s) + " ago" : "")), el("span", null, a.posts + " posts"),
              el("span", null, fmtK(a.tokens.in + a.tokens.out + a.tokens.cache_read) + " tok"));
-    c.append(m);
-    c.onclick = () => { sel = a.name; renderAgents(); pollAgent(true); };
-    box.append(c);
+    c.append(m); c.onclick = () => selectAgent(a.name); box.append(c);
   });
 }
+function selectAgent(n){ sel = n; if (view === "network") drawNet(); else if (view === "agents") renderAgents(); pollAgent(true); }
 function evNode(e){
-  const n = el("div", "ev " + e.k);
-  const label = {think:"thinking", say:"says", tool:"runs", result:"result", err:"error"}[e.k];
-  if (label) n.append(el("span", "lb", label));
-  n.append(e.x);
+  const n = el("div", "ev " + e.k), label = {think:"thinking", say:"says", tool:"runs", result:"result", err:"error"}[e.k];
+  if (label) n.append(el("span", "lb", label)); n.append(e.x);
   if (e.k === "result") n.onclick = () => n.classList.toggle("open");
   return n;
 }
 function renderPane(){
-  const p = $("pane");
-  if (!sel) return;
-  const a = S.agents.find(x => x.name === sel);
-  $("dtitle").textContent = `${a.name} · ${a.persona.replace(/_/g," ")} · ${a.tags.join(", ")}`;
+  const p = $("pane"); if (!sel) return;
+  const a = S.agents.find(x => x.name === sel); if (!a) return;
+  $("dtitle").textContent = `${a.name} · ${a.persona.replace(/_/g," ")} · ${a.status}`;
+  $("dtitle").style.color = FIELD_COLORS[a.tags[0]];
   const nearBottom = p.scrollHeight - p.scrollTop - p.clientHeight < 60;
   p.replaceChildren();
   if (tab === "activity") {
     const evs = act[sel] || [];
     if (!evs.length) p.append(el("div", "empty", "No activity yet. It appears here as soon as the agent starts."));
-    evs.forEach(e => p.append(evNode(e)));
-    if (nearBottom) p.scrollTop = p.scrollHeight;
+    evs.forEach(e => p.append(evNode(e))); if (nearBottom) p.scrollTop = p.scrollHeight;
   } else if (tab === "notes") {
     p.append(a.notes ? el("pre", "notes", a.notes) : el("div", "empty", "No notes yet (mem/notes/" + sel + ".md)."));
   } else {
-    const posts = S.feed.filter(m => m.from === sel);
+    const posts = H.filter(m => m.from === sel).reverse();
     if (!posts.length) p.append(el("div", "empty", "No posts yet."));
     posts.forEach(m => p.append(msgNode(m)));
   }
 }
+function kindBadge(k){ const b = el("span", "k", k); b.style.background = KIND_COLORS[k] || "#888"; return b; }
 function msgNode(m){
-  const r = el("div", "row");
-  r.append(el("span", "id", m.id), el("span", "who", m.from), el("span", "k " + m.kind, m.kind));
-  if (m.refs.length) r.append(el("span", "id", "→ " + m.refs.join(",")));
+  const r = el("div", "row"), who = el("span", "who", m.from); who.style.color = FIELD_COLORS[fieldOf(m.from)];
+  r.append(el("span", "id", m.id), who, kindBadge(m.kind));
+  if (m.refs.length) r.append(el("span", "id", "→ " + m.refs.map(x => byId[x] ? byId[x].from + ":" + x : x).join(", ")));
   r.append(m.text);
   if (m.ptr) r.append(" ", el("span", "id", "[" + m.ptr + "]"));
   if (m.tags.length) r.append(" ", el("span", "tags", "#" + m.tags.join(" #")));
   return r;
 }
+function setFilter(label, ids){
+  idFilter = {label, ids:new Set(ids)};
+  const c = el("span", "fchip", "× " + label); c.title = "clear filter"; c.onclick = () => { idFilter = null; $("fchip").replaceChildren(); renderFeed(); };
+  $("fchip").replaceChildren(c); renderFeed();
+  $("feed").scrollTop = 0; $("feed").closest("section").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
 function renderFeed(){
   const q = $("ff").value.toLowerCase(), box = $("feed"); box.replaceChildren();
-  const rows = S.feed.filter(m => !q || [m.text, m.from, m.kind, m.tags.join(" "), m.id].join(" ").toLowerCase().includes(q));
+  const rows = [...H].reverse().filter(m => (!idFilter || idFilter.ids.has(m.id)) &&
+    (!q || [m.text, m.from, m.kind, m.tags.join(" "), m.id].join(" ").toLowerCase().includes(q))).slice(0, 300);
   if (!rows.length) box.append(el("div", "empty", "No messages."));
   rows.forEach(m => box.append(msgNode(m)));
 }
@@ -199,9 +495,9 @@ function renderClaims(){
   const rows = S.claims.filter(c => (!f || c.status === f) && (!q || (c.text + c.id + c.tags.join(" ")).toLowerCase().includes(q)));
   if (!rows.length) box.append(el("div", "empty", "No claims."));
   rows.forEach(c => {
-    const r = el("div", "row");
-    r.append(el("span", "st " + c.status, c.status), " ", el("span", "id", c.id), el("span", "k " + c.kind, c.kind), c.text);
+    const r = el("div", "row"); r.append(el("span", "st " + c.status, c.status), " ", el("span", "id", c.id), kindBadge(c.kind), c.text);
     r.append(el("div", "tags", `by ${c.from} · supports: ${c.sup.join(", ") || "none"} · open challenges: ${c.chal} · evidence: ${c.ev}`));
+    r.style.cursor = "pointer"; r.onclick = () => setFilter(`thread ${c.id}`, [c.id, ...H.filter(m => m.refs.includes(c.id)).map(m => m.id)]);
     box.append(r);
   });
 }
@@ -212,27 +508,97 @@ function renderTasks(){
     S.tasks[k].forEach(n => box.append(el("div", null, n.replace("@", "  ← "))));
   });
 }
+function renderHeader(){
+  const sc = S.score;
+  $("s-claims").textContent = sc.claims; $("s-sup").textContent = sc.supported; $("s-con").textContent = sc.contested;
+  $("s-pred").textContent = sc.predictions; $("s-health").textContent = sc.health; $("s-msgs").textContent = G.n; $("s-br").textContent = G.nb;
+  $("s-tasks").textContent = `${S.tasks.open.length} open · ${S.tasks.taken.length} active · ${S.tasks.done.length} done`;
+  const tok = S.agents.reduce((a,x) => a + x.tokens.in + x.tokens.out + x.tokens.cache_read, 0), cost = S.agents.reduce((a,x) => a + (x.cost || 0), 0);
+  $("s-tok").textContent = fmtK(tok) + (cost ? ` · $${cost.toFixed(2)}` : "");
+  $("jev").textContent = S.jev ? "jevos ready" : "jevos off";
+  $("live").textContent = SNAP ? "snapshot " + new Date(S.t*1000).toLocaleString() : (replaying ? "replaying…" : "live · " + new Date(S.t*1000).toLocaleTimeString());
+}
+function drawView(){ if (view === "network") drawNet(); else if (view === "crosswalk") drawCrosswalk(); else renderAgents(); }
+
+/* ---------- data loading ---------- */
+function ingest(msgs, animate){
+  for (const m of msgs) {
+    if (byId[m.id]) continue;
+    byId[m.id] = m; H.push(m); lastT = Math.max(lastT, m.t);
+    if (!replaying) fold(m, animate);
+  }
+}
+async function boot(){
+  if (SNAP) { S = SNAP; CW = SNAP.crosswalk; S.agents.forEach(a => act[a.name] = a.activity || []); }
+  else { S = await (await fetch("/api/state")).json(); CW = await (await fetch("/api/crosswalk")).json(); }
+  cwRegex = CW.terms.map(t => new RegExp(t.pattern, "i"));
+  layout(); G = emptyGraph();
+  ingest(SNAP ? SNAP.history : await (await fetch("/api/history")).json(), false);
+  drawLegend(); refresh();
+  if (!SNAP) { setInterval(tick, 2500); setInterval(pollAgent, 2000); }
+}
+function refresh(){ renderHeader(); drawView(); drawTimeline(); renderFeed(); renderClaims(); renderTasks(); if (tab !== "activity") renderPane(); }
+async function tick(){
+  try {
+    const [st, hist] = await Promise.all([fetch("/api/state").then(r => r.json()), fetch("/api/history?since=" + lastT).then(r => r.json())]);
+    const rosterChanged = !S || st.agents.map(a => a.name).join() !== S.agents.map(a => a.name).join();
+    S = st; if (rosterChanged) { layout(); drawLegend(); }
+    const fresh = hist.filter(m => !byId[m.id]);
+    if (fresh.length && view === "network" && !replaying) { drawNet(); }  // so particle paths exist
+    ingest(fresh, true);
+    // redraw static layers after particles have mostly flown
+    if (!replaying) setTimeout(() => { if (view !== "network" || !fresh.length) drawView(); else drawNet(); }, fresh.length ? 1300 : 0);
+    renderHeader(); drawTimeline(); renderFeed(); renderClaims(); renderTasks(); if (tab !== "activity") renderPane();
+  } catch (e) { $("live").textContent = "disconnected"; }
+}
 async function pollAgent(force){
   if (!sel) return;
   if (!SNAP) { try { act[sel] = (await (await fetch("/api/agent/" + sel)).json()).activity; } catch(e){} }
   if (force || tab === "activity") renderPane();
 }
+
+/* ---------- replay ---------- */
+let replayTimer = null;
+function startReplay(){
+  if (replaying) return stopReplay();
+  replaying = true; replayIdx = 0; G = emptyGraph(); $("replay").textContent = "■ Stop"; $("replay").classList.add("on");
+  drawView(); drawTimeline(); renderHeader();
+  replayTimer = setInterval(() => {
+    if (replayIdx >= H.length) return stopReplay();
+    fold(H[replayIdx++], true);
+    if (view === "crosswalk") drawCrosswalk();
+    if (replayIdx % 3 === 0 || replayIdx === H.length) { drawTimeline(); renderHeader(); }
+    if (view === "network" && replayIdx % 4 === 0) setTimeout(() => replaying && drawNet(), 1150);
+  }, 1000 / +$("speed").value);
+}
+function stopReplay(){
+  clearInterval(replayTimer); replaying = false; rebuild();
+  $("replay").textContent = "▶ Replay"; $("replay").classList.remove("on"); refresh();
+}
+
+/* ---------- controls ---------- */
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-v]").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  view = b.dataset.v; document.querySelectorAll("#views>div").forEach(d => d.classList.toggle("on", d.id === "v-" + view));
+  $("netctl").style.visibility = view === "agents" ? "hidden" : "visible"; drawView();
+});
+document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { layers[b.dataset.l] = !layers[b.dataset.l]; b.classList.toggle("on"); drawNet(); });
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tab").forEach(x => x.classList.remove("on")); b.classList.add("on"); tab = b.dataset.t; renderPane();
 });
+$("replay").onclick = startReplay;
 $("ff").oninput = renderFeed; $("cf").onchange = renderClaims; $("cq").oninput = renderClaims;
 $("steerbtn").onclick = () => $("steer").classList.toggle("on");
 if (SNAP) $("steerbtn").style.display = "none";
 $("f").onsubmit = async ev => {
   ev.preventDefault();
-  const d = Object.fromEntries(new FormData(ev.target));
-  if (d.kind === "task") { d.for = d.tags; }
-  const r = await (await fetch("/api/post", {method: "POST", body: JSON.stringify(d)})).json();
+  const d = Object.fromEntries(new FormData(ev.target)); if (d.kind === "task") d.for = d.tags;
+  const r = await (await fetch("/api/post", {method:"POST", body:JSON.stringify(d)})).json();
   $("msg").textContent = r.error ? "Error: " + r.error : "Posted " + r.ok;
-  if (!r.error) { ev.target.text.value = ""; load(); }
+  if (!r.error) { ev.target.text.value = ""; tick(); }
 };
-load();
-if (!SNAP) { setInterval(load, 3000); setInterval(pollAgent, 2000); }
+addEventListener("resize", () => drawTimeline());
+boot();
 </script>
 </body>
 </html>

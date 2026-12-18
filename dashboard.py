@@ -8,7 +8,7 @@
 Reads, never writes, except POST /api/post, which lets the human steer by posting
 to the bus as `human` (tasks, questions, claims, evidence, support, challenge).
 """
-import argparse, json, os, time, urllib.request
+import argparse, json, os, re, time, urllib.parse, urllib.request
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -93,6 +93,46 @@ class Tail:
 
 TAILS = {}
 
+# Crosswalk heatmap: which theory quantity is being discussed, in which field.
+# Patterns are matched (JS-side) against message text; columns against message tags + author's field.
+TERM_PATTERNS = {
+    "T, awareness": r"\bT\b|awareness|temperature",
+    "p_i, branch weights": r"\bp_i\b|branch weight|branches",
+    "E_i = F[ψ_i]": r"\bE_i\b|free energy|F\[ψ",
+    "S, entropy": r"\bS\b|entropy",
+    "R, boundary width": r"\bR\b|boundary|width",
+    "N, attention budget": r"\bN\b|budget|normalis|normaliz",
+    "κ, anchor stiffness": r"κ|kappa|anchor",
+    "D, noise": r"\bD\b|noise",
+    "ψ = √ρ e^{iθ}": r"ψ|\bpsi\b|order parameter|Lagrangian",
+    "ρ, light": r"ρ|\brho\b|prakasha|\blight\b",
+    "θ, phase": r"θ|theta|\bphase\b|vimarsha",
+    "T_c, symmetry break": r"T_c|symmetry.break|Mexican hat|Goldstone|critical",
+    "Droplet (self)": r"droplet|Q-ball|self-bound|purusha",
+    "Knot (matter)": r"\bknots?\b|vortex|vortices|winding|Kibble",
+    "Layers / minima of F": r"\blayers?\b|minima|tattva",
+    "Layer jump": r"\bjumps?\b|tunnel|Kramers|Coleman|bubble|shaktipata",
+    "Phase lock (oneness)": r"phase.lock|oneness|synchron",
+    "Gaussian overlap (swap puzzle)": r"Gaussian|overlap|swap|Bhattacharyya",
+}
+COLUMN_FIELDS = {"Math / physics": ["math", "physics"], "Neuroscience": ["neuro"], "Biology": ["bio"],
+                 "AI / ML": ["ai"], "Kashmir Shaivism": ["shaivism"], "Other philosophy": ["philosophy"]}
+
+
+def crosswalk():
+    rows = [l for l in (ROOT / "CROSSWALK.md").read_text().splitlines() if l.startswith("|")]
+    cells = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
+    head, body = cells(rows[0]), [cells(l) for l in rows[2:]]
+    cols = [{"name": h, "fields": COLUMN_FIELDS.get(h, [])} for h in head[1:]]
+    terms = [{"label": r[0], "pattern": TERM_PATTERNS.get(r[0], re.escape(r[0])), "cells": r[1:]} for r in body]
+    return {"cols": cols, "terms": terms}
+
+
+def history(since=0.0):
+    _, msgs = bus.ledger()
+    return [{k: m[k] for k in ("id", "t", "from", "kind", "refs", "tags", "text")} | {"ptr": m.get("ptr")}
+            for m in sorted(msgs.values(), key=lambda m: m["t"]) if m["t"] > since]
+
 
 def alive(name):
     p = LOGS / f"{name}.pid"
@@ -136,8 +176,11 @@ def state(detail_all=False):
     cl = [{"id": c["id"], "from": c["from"], "kind": c["kind"], "text": c["text"], "status": c["status"],
            "sup": sorted(c["sup"]), "chal": len(c["open_ch"]), "ev": len(c["ev"]), "tags": c["tags"]}
           for c in sorted(claims.values(), key=lambda c: (c["status"] != "contested", -c["t"]))]
-    return {"t": now, "score": bus.score(), "jev": jev_up(), "agents": agents, "tasks": tasks,
-            "feed": feed, "claims": cl}
+    out = {"t": now, "score": bus.score(), "jev": jev_up(), "agents": agents, "tasks": tasks,
+           "feed": feed, "claims": cl}
+    if detail_all:
+        out |= {"history": history(), "crosswalk": crosswalk()}
+    return out
 
 
 def activity(name):
@@ -159,6 +202,11 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, (ROOT / "dashboard.html").read_bytes(), "text/html; charset=utf-8")
         if self.path == "/api/state":
             return self._send(200, state())
+        if self.path.startswith("/api/history"):
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            return self._send(200, history(float(q.get("since", ["0"])[0])))
+        if self.path == "/api/crosswalk":
+            return self._send(200, crosswalk())
         if self.path.startswith("/api/agent/"):
             return self._send(200, activity(self.path.rsplit("/", 1)[1]))
         self._send(404, {"error": "not found"})
