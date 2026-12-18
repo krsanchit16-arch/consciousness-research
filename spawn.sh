@@ -29,7 +29,7 @@ grep -v '^#' "${1:-agents.tsv}" | while IFS=$'\t' read -r name persona model tag
     --permission-mode acceptEdits \
     --allowedTools "Bash(python3 bus.py *)" "Bash(python3 gate.py *)" "Bash(cat *)" "Bash(grep *)" \
                    "Bash(python3 experiments/*)" Read Write Edit Glob Grep WebSearch WebFetch \
-    > "logs/$name.log" 2>&1 &
+    --output-format stream-json --verbose > "logs/$name.jsonl" 2> "logs/$name.err" &
   echo $! > "logs/$name.pid"
   echo "started $name ($persona, $model) pid $!"
 done

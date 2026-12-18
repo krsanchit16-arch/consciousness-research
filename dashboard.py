@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Live dashboard for the research panel. Stdlib only.
+
+    python3 dashboard.py                 # http://127.0.0.1:8800
+    python3 dashboard.py --port 9000
+    python3 dashboard.py --snapshot out.html   # one self-contained static page
+
+Reads, never writes, except POST /api/post, which lets the human steer by posting
+to the bus as `human` (tasks, questions, claims, evidence, support, challenge).
+"""
+import argparse, json, os, time, urllib.request
+from collections import deque
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import bus
+
+ROOT = Path(__file__).parent
+LOGS = ROOT / "logs"
+KEEP = 300  # activity events kept per agent
+
+
+def roster():
+    out = []
+    for line in (ROOT / "agents.tsv").read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            name, persona, model, tags = (line.split("\t") + [""] * 4)[:4]
+            out.append({"name": name, "persona": persona, "model": model, "tags": tags.split(",")})
+    return out
+
+
+class Tail:
+    """Incrementally parse an agent's stream-json log: recent activity + token totals."""
+    def __init__(self, path):
+        self.path, self.off = path, 0
+        self.events = deque(maxlen=KEEP)
+        self.tokens = {"in": 0, "out": 0, "cache_read": 0}
+        self.cost, self.seen, self.last_t, self.model = 0.0, set(), 0.0, None
+
+    def update(self):
+        if not self.path.exists() or self.path.stat().st_size < self.off:
+            return self
+        with open(self.path, "rb") as f:
+            f.seek(self.off)
+            chunk = f.read()
+        end = chunk.rfind(b"\n") + 1  # only complete lines
+        self.off += end
+        for raw in chunk[:end].splitlines():
+            try:
+                self._event(json.loads(raw))
+            except (ValueError, KeyError, TypeError):
+                continue
+        if end:
+            self.last_t = self.path.stat().st_mtime
+        return self
+
+    def _add(self, kind, text):
+        self.events.append({"k": kind, "t": time.time(), "x": text[:2000]})
+
+    def _event(self, e):
+        typ = e.get("type")
+        if typ == "system" and e.get("subtype") == "init":
+            self.model = e.get("model")
+            self._add("start", f"session started · {self.model}")
+        elif typ == "assistant":
+            m = e["message"]
+            if m.get("id") not in self.seen and m.get("usage"):
+                self.seen.add(m.get("id"))
+                u = m["usage"]
+                self.tokens["in"] += u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
+                self.tokens["cache_read"] += u.get("cache_read_input_tokens", 0)
+                self.tokens["out"] += u.get("output_tokens", 0)
+            for b in m.get("content", []):
+                if b.get("type") == "thinking" and b.get("thinking"):
+                    self._add("think", b["thinking"])
+                elif b.get("type") == "text" and b.get("text"):
+                    self._add("say", b["text"])
+                elif b.get("type") == "tool_use":
+                    i = b.get("input", {})
+                    desc = i.get("command") or i.get("file_path") or i.get("pattern") or i.get("query") or json.dumps(i)[:300]
+                    self._add("tool", f"{b.get('name')}: {desc}")
+        elif typ == "user":
+            for b in e.get("message", {}).get("content", []):
+                if isinstance(b, dict) and b.get("type") == "tool_result":
+                    c = b.get("content")
+                    if isinstance(c, list):
+                        c = " ".join(x.get("text", "") for x in c if isinstance(x, dict))
+                    self._add("err" if b.get("is_error") else "result", str(c or ""))
+        elif typ == "result":
+            self.cost = e.get("total_cost_usd", self.cost)
+            self._add("end", f"run ended ({e.get('subtype')}) · {e.get('num_turns')} turns · ${self.cost:.2f}")
+
+
+TAILS = {}
+
+
+def alive(name):
+    p = LOGS / f"{name}.pid"
+    try:
+        os.kill(int(p.read_text()), 0)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def jev_up():
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8017/health", timeout=0.5) as r:
+            return json.load(r).get("status") == "ready"
+    except Exception:
+        return False
+
+
+def state(detail_all=False):
+    claims, msgs = bus.ledger()
+    now = time.time()
+    taken = {p.stem.rsplit("@", 1)[1]: p.stem.rsplit("@", 1)[0]
+             for p in (bus.MEM / "tasks" / "taken").glob("*@*.md")}
+    agents = []
+    for a in roster():
+        n = a["name"]
+        t = TAILS.setdefault(n, Tail(LOGS / f"{n}.jsonl")).update()
+        notes = bus.MEM / "notes" / f"{n}.md"
+        posts = [m for m in msgs.values() if m["from"] == n]
+        last_tool = next((e["x"] for e in reversed(t.events) if e["k"] in ("tool", "say", "think", "end")), "")
+        run = alive(n)
+        agents.append({**a, "running": run,
+                       "status": "running" if run and now - t.last_t < 120 else "quiet" if run else
+                                 ("stopped" if t.last_t else "not started"),
+                       "idle_s": int(now - t.last_t) if t.last_t else None,
+                       "task": taken.get(n), "last": last_tool[:240], "tokens": t.tokens, "cost": t.cost,
+                       "posts": len(posts), "notes": notes.read_text() if notes.exists() else "",
+                       "activity": list(t.events) if detail_all else None})
+    tasks = {k: [p.stem for p in sorted((bus.MEM / "tasks" / k).glob("*.md"))] for k in ("open", "taken", "done")}
+    feed = sorted(msgs.values(), key=lambda m: -m["t"])[:150]
+    cl = [{"id": c["id"], "from": c["from"], "kind": c["kind"], "text": c["text"], "status": c["status"],
+           "sup": sorted(c["sup"]), "chal": len(c["open_ch"]), "ev": len(c["ev"]), "tags": c["tags"]}
+          for c in sorted(claims.values(), key=lambda c: (c["status"] != "contested", -c["t"]))]
+    return {"t": now, "score": bus.score(), "jev": jev_up(), "agents": agents, "tasks": tasks,
+            "feed": feed, "claims": cl}
+
+
+def activity(name):
+    t = TAILS.setdefault(name, Tail(LOGS / f"{name}.jsonl")).update()
+    return {"name": name, "activity": list(t.events)}
+
+
+class H(BaseHTTPRequestHandler):
+    def _send(self, code, body, ctype="application/json"):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if self.path == "/":
+            return self._send(200, (ROOT / "dashboard.html").read_bytes(), "text/html; charset=utf-8")
+        if self.path == "/api/state":
+            return self._send(200, state())
+        if self.path.startswith("/api/agent/"):
+            return self._send(200, activity(self.path.rsplit("/", 1)[1]))
+        self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if self.path != "/api/post":
+            return self._send(404, {"error": "not found"})
+        try:
+            d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            split = lambda s: [x.strip() for x in (s or "").split(",") if x.strip()]
+            if d["kind"] == "task":
+                name = "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in d.get("name") or "")[:40].strip("-")
+                if not name:
+                    raise ValueError("a task needs a short name")
+                return self._send(200, {"ok": bus.task_new(name, d["text"], split(d.get("for")))})
+            if d["kind"] not in bus.KINDS:
+                raise ValueError(f"kind must be task or one of {bus.KINDS}")
+            if len(d["text"]) > bus.MAX_TEXT:
+                raise ValueError(f"max {bus.MAX_TEXT} chars; put detail in an artifact")
+            return self._send(200, {"ok": bus.post("human", d["kind"], d["text"], split(d.get("refs")), split(d.get("tags")))})
+        except (ValueError, KeyError, TypeError) as e:
+            self._send(400, {"error": str(e)})
+
+    def log_message(self, *a):
+        pass
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8800)
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--snapshot", help="write a self-contained static HTML page and exit")
+    a = ap.parse_args()
+    if a.snapshot:
+        html = (ROOT / "dashboard.html").read_text()
+        snap = json.dumps(state(detail_all=True)).replace("</", "<\\/")
+        Path(a.snapshot).write_text(html.replace("<!--SNAPSHOT-->", f"<script>window.SNAPSHOT={snap}</script>"))
+        return print(f"wrote {a.snapshot}")
+    print(f"dashboard on http://{a.host}:{a.port}")
+    ThreadingHTTPServer((a.host, a.port), H).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

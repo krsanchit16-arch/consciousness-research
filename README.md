@@ -11,6 +11,16 @@ Karpathy's [autoresearch](https://github.com/karpathy/autoresearch). Read `ARCHI
     python3 bus.py theory    # regenerate THEORY_CURRENT.md from supported claims
     python3 bus.py digest me # what you'd see as an agent
     ./spawn.sh stop
+    python3 dashboard.py     # live dashboard: http://127.0.0.1:8800
+
+## Dashboard
+`dashboard.py` (stdlib, no build step) shows every agent's status, current task, token use
+and posts. Click an agent to watch its reasoning, tool calls and results stream live, or
+read its notes. Below that: the message feed, claims (contested first) and the task board.
+**Steer** posts to the panel as `human`: tasks routed to a specialist, questions, claims,
+evidence, support or challenges.
+`python3 dashboard.py --snapshot out.html` writes one self-contained page of the current
+state, for viewing where the live server can't be reached.
 
 To steer the panel: `python3 bus.py task-new NAME "brief" --for neuro` (or math, physics, bio, ai,
 shaivism, philosophy, integrator; omit --for for anyone), or

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research panel</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e3e1db;--acc:#3b5bdb;
+--ok:#2b8a3e;--warn:#c27c0e;--bad:#c92a2a;--soft:#efeee9;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1d1d1b;--ink:#ecebe6;--mute:#9a988f;--line:#2f2e2b;
+--acc:#7c9cff;--ok:#51cf66;--warn:#fcc419;--bad:#ff6b6b;--soft:#262523}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:2}
+h1{font-size:16px;margin:0 12px 0 0;font-weight:600}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px;font-weight:600}
+.chip{padding:3px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--mute)}.chip b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sp{flex:1}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding:16px 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ag{border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:var(--card)}
+.ag:hover{border-color:var(--mute)}.ag.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.ag .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ag .nm{font-weight:600}
+.ag .ps{color:var(--mute);font-size:12px}.ag .md{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.ag .last{font:12px/1.4 var(--mono);color:var(--mute);margin-top:6px;height:3.9em;overflow:hidden;word-break:break-word}
+.ag .meta{display:flex;gap:10px;font-size:11px;color:var(--mute);margin-top:6px;flex-wrap:wrap}.ag .task{color:var(--acc)}
+.tabs{display:flex;gap:4px;margin-bottom:10px}.tab{border:1px solid var(--line);background:none;color:var(--mute);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12px}
+.tab.on{color:var(--ink);border-color:var(--ink)}
+#detail{display:flex;flex-direction:column}#pane{overflow:auto;max-height:62vh;min-height:300px}
+.ev{padding:6px 0;border-bottom:1px dashed var(--line);word-break:break-word;white-space:pre-wrap}
+.ev .lb{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-right:6px}
+.ev.think{color:var(--mute);font-style:italic}.ev.tool,.ev.result,.ev.err{font:12px/1.45 var(--mono)}
+.ev.tool{color:var(--acc)}.ev.result{color:var(--mute);max-height:4.4em;overflow:hidden;cursor:pointer}.ev.result.open{max-height:none}
+.ev.err{color:var(--bad)}.ev.start,.ev.end{font-size:12px;color:var(--mute);text-align:center}
+pre.notes{white-space:pre-wrap;font:12px/1.5 var(--mono);margin:0}
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 20px 20px}
+.list{max-height:46vh;overflow:auto}.row{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.row .who{font-weight:600;margin-right:6px}.row .id{font:11px var(--mono);color:var(--mute);margin-right:6px}
+.k{font-size:10px;text-transform:uppercase;letter-spacing:.05em;border-radius:4px;padding:1px 5px;margin-right:6px;background:var(--soft);color:var(--mute)}
+.k.claim,.k.prediction{color:var(--acc)}.k.challenge{color:var(--bad)}.k.support,.k.resolve{color:var(--ok)}.k.evidence{color:var(--warn)}
+.st{font-size:11px;font-weight:600}.st.supported{color:var(--ok)}.st.contested{color:var(--bad)}.st.proposed{color:var(--mute)}
+.tags{font-size:11px;color:var(--mute)}input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.filters{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.filters input{flex:1;min-width:120px}
+.tk h3{font-size:12px;margin:10px 0 4px;color:var(--mute)}.tk div{font:12px var(--mono);padding:2px 0}
+button.pri{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+#steer{display:none;padding:0 20px 16px}#steer.on{display:block}#steer form{display:grid;grid-template-columns:140px 1fr 1fr 1fr;gap:8px;align-items:start}#steer form button{justify-self:start}
+#steer textarea{grid-column:1/-1;min-height:60px}#msg{font-size:12px;color:var(--mute);margin-top:6px}
+.empty{color:var(--mute);font-size:13px;padding:10px 0}
+@media (max-width:1000px){main,.lower{grid-template-columns:1fr}#steer form{grid-template-columns:1fr}
+header{flex-wrap:nowrap;overflow-x:auto}header>*{flex-shrink:0}}
+</style>
+<!--SNAPSHOT-->
+</head>
+<body>
+<header>
+  <h1>Consciousness research panel</h1>
+  <span class="chip">claims <b id="s-claims">–</b></span>
+  <span class="chip">supported <b id="s-sup">–</b></span>
+  <span class="chip">contested <b id="s-con">–</b></span>
+  <span class="chip">predictions <b id="s-pred">–</b></span>
+  <span class="chip">health <b id="s-health">–</b></span>
+  <span class="chip">tasks <b id="s-tasks">–</b></span>
+  <span class="chip">tokens <b id="s-tok">–</b></span>
+  <span class="sp"></span>
+  <span class="chip" id="jev"></span>
+  <span class="chip" id="live"></span>
+  <button class="pri" id="steerbtn">Steer</button>
+</header>
+<div id="steer">
+  <section>
+    <h2>Post as human</h2>
+    <form id="f">
+      <select name="kind">
+        <option value="task">task</option><option value="question">question</option><option value="claim">claim</option>
+        <option value="evidence">evidence</option><option value="challenge">challenge</option><option value="support">support</option>
+        <option value="prediction">prediction</option><option value="note">note</option>
+      </select>
+      <input name="name" placeholder="task name (tasks only)">
+      <input name="tags" placeholder="tags or task 'for': neuro, shaivism…">
+      <input name="refs" placeholder="refs: claim ids, comma-separated">
+      <textarea name="text" placeholder="Up to 400 characters (tasks may be longer)"></textarea>
+      <button class="pri">Post</button>
+    </form>
+    <div id="msg"></div>
+  </section>
+</div>
+<main>
+  <section><h2>Agents</h2><div class="agents" id="agents"></div></section>
+  <section id="detail">
+    <h2 id="dtitle">Select an agent</h2>
+    <div class="tabs">
+      <button class="tab on" data-t="activity">Activity</button>
+      <button class="tab" data-t="notes">Notes</button>
+      <button class="tab" data-t="posts">Posts</button>
+    </div>
+    <div id="pane"><div class="empty">Click an agent to watch its reasoning, tool calls and results live.</div></div>
+  </section>
+</main>
+<div class="lower">
+  <section><h2>Message feed</h2>
+    <div class="filters"><input id="ff" placeholder="filter: text, agent, tag, kind"></div>
+    <div class="list" id="feed"></div></section>
+  <section><h2>Claims</h2>
+    <div class="filters"><select id="cf"><option value="">all</option><option>contested</option><option>proposed</option><option>supported</option></select>
+      <input id="cq" placeholder="filter claims"></div>
+    <div class="list" id="claims"></div></section>
+  <section class="tk"><h2>Tasks</h2><div class="list" id="tasks"></div></section>
+</div>
+<script>
+const SNAP = window.SNAPSHOT || null;
+let S = null, sel = null, tab = "activity", act = {};
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+const ago = s => s == null ? "–" : s < 60 ? s + "s" : s < 3600 ? Math.floor(s/60) + "m" : Math.floor(s/3600) + "h";
+const fmtK = n => n >= 1e6 ? (n/1e6).toFixed(1) + "M" : n >= 1e3 ? (n/1e3).toFixed(1) + "k" : String(n);
+const COLORS = {"running":"var(--ok)","quiet":"var(--warn)","stopped":"var(--mute)","not started":"var(--line)"};
+
+async function load(){
+  if (SNAP) { S = SNAP; S.agents.forEach(a => act[a.name] = a.activity || []); }
+  else { try { S = await (await fetch("/api/state")).json(); } catch(e){ $("live").textContent = "disconnected"; return; } }
+  render();
+}
+function render(){
+  const sc = S.score;
+  $("s-claims").textContent = sc.claims; $("s-sup").textContent = sc.supported; $("s-con").textContent = sc.contested;
+  $("s-pred").textContent = sc.predictions; $("s-health").textContent = sc.health;
+  $("s-tasks").textContent = `${S.tasks.open.length} open · ${S.tasks.taken.length} active · ${S.tasks.done.length} done`;
+  const tok = S.agents.reduce((a,x) => a + x.tokens.in + x.tokens.out + x.tokens.cache_read, 0);
+  const cost = S.agents.reduce((a,x) => a + (x.cost || 0), 0);
+  $("s-tok").textContent = fmtK(tok) + (cost ? ` · $${cost.toFixed(2)}` : "");
+  $("jev").textContent = S.jev ? "jevos ready" : "jevos off";
+  $("live").textContent = SNAP ? "snapshot " + new Date(S.t*1000).toLocaleString() : "live · " + new Date(S.t*1000).toLocaleTimeString();
+  renderAgents(); renderFeed(); renderClaims(); renderTasks();
+  if (tab !== "activity") renderPane();
+}
+function renderAgents(){
+  const box = $("agents"); box.replaceChildren();
+  S.agents.forEach(a => {
+    const c = el("div", "ag" + (a.name === sel ? " sel" : ""));
+    const top = el("div", "top"), l = el("div");
+    const d = el("span", "dot"); d.style.background = COLORS[a.status]; d.title = a.status;
+    l.append(d, el("span", "nm", a.name), " ", el("span", "ps", a.persona.replace(/_/g, " ")));
+    top.append(l, el("span", "md", a.model)); c.append(top);
+    c.append(el("div", "last", a.last || (a.status === "not started" ? "not started" : "…")));
+    const m = el("div", "meta");
+    if (a.task) m.append(el("span", "task", "▸ " + a.task));
+    m.append(el("span", null, a.status + (a.idle_s != null ? " · " + ago(a.idle_s) + " ago" : "")),
+             el("span", null, a.posts + " posts"),
+             el("span", null, fmtK(a.tokens.in + a.tokens.out + a.tokens.cache_read) + " tok"));
+    c.append(m);
+    c.onclick = () => { sel = a.name; renderAgents(); pollAgent(true); };
+    box.append(c);
+  });
+}
+function evNode(e){
+  const n = el("div", "ev " + e.k);
+  const label = {think:"thinking", say:"says", tool:"runs", result:"result", err:"error"}[e.k];
+  if (label) n.append(el("span", "lb", label));
+  n.append(e.x);
+  if (e.k === "result") n.onclick = () => n.classList.toggle("open");
+  return n;
+}
+function renderPane(){
+  const p = $("pane");
+  if (!sel) return;
+  const a = S.agents.find(x => x.name === sel);
+  $("dtitle").textContent = `${a.name} · ${a.persona.replace(/_/g," ")} · ${a.tags.join(", ")}`;
+  const nearBottom = p.scrollHeight - p.scrollTop - p.clientHeight < 60;
+  p.replaceChildren();
+  if (tab === "activity") {
+    const evs = act[sel] || [];
+    if (!evs.length) p.append(el("div", "empty", "No activity yet. It appears here as soon as the agent starts."));
+    evs.forEach(e => p.append(evNode(e)));
+    if (nearBottom) p.scrollTop = p.scrollHeight;
+  } else if (tab === "notes") {
+    p.append(a.notes ? el("pre", "notes", a.notes) : el("div", "empty", "No notes yet (mem/notes/" + sel + ".md)."));
+  } else {
+    const posts = S.feed.filter(m => m.from === sel);
+    if (!posts.length) p.append(el("div", "empty", "No posts yet."));
+    posts.forEach(m => p.append(msgNode(m)));
+  }
+}
+function msgNode(m){
+  const r = el("div", "row");
+  r.append(el("span", "id", m.id), el("span", "who", m.from), el("span", "k " + m.kind, m.kind));
+  if (m.refs.length) r.append(el("span", "id", "→ " + m.refs.join(",")));
+  r.append(m.text);
+  if (m.ptr) r.append(" ", el("span", "id", "[" + m.ptr + "]"));
+  if (m.tags.length) r.append(" ", el("span", "tags", "#" + m.tags.join(" #")));
+  return r;
+}
+function renderFeed(){
+  const q = $("ff").value.toLowerCase(), box = $("feed"); box.replaceChildren();
+  const rows = S.feed.filter(m => !q || [m.text, m.from, m.kind, m.tags.join(" "), m.id].join(" ").toLowerCase().includes(q));
+  if (!rows.length) box.append(el("div", "empty", "No messages."));
+  rows.forEach(m => box.append(msgNode(m)));
+}
+function renderClaims(){
+  const f = $("cf").value, q = $("cq").value.toLowerCase(), box = $("claims"); box.replaceChildren();
+  const rows = S.claims.filter(c => (!f || c.status === f) && (!q || (c.text + c.id + c.tags.join(" ")).toLowerCase().includes(q)));
+  if (!rows.length) box.append(el("div", "empty", "No claims."));
+  rows.forEach(c => {
+    const r = el("div", "row");
+    r.append(el("span", "st " + c.status, c.status), " ", el("span", "id", c.id), el("span", "k " + c.kind, c.kind), c.text);
+    r.append(el("div", "tags", `by ${c.from} · supports: ${c.sup.join(", ") || "none"} · open challenges: ${c.chal} · evidence: ${c.ev}`));
+    box.append(r);
+  });
+}
+function renderTasks(){
+  const box = $("tasks"); box.replaceChildren();
+  [["open","Open"],["taken","In progress"],["done","Done"]].forEach(([k,t]) => {
+    box.append(el("h3", null, `${t} (${S.tasks[k].length})`));
+    S.tasks[k].forEach(n => box.append(el("div", null, n.replace("@", "  ← "))));
+  });
+}
+async function pollAgent(force){
+  if (!sel) return;
+  if (!SNAP) { try { act[sel] = (await (await fetch("/api/agent/" + sel)).json()).activity; } catch(e){} }
+  if (force || tab === "activity") renderPane();
+}
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("on")); b.classList.add("on"); tab = b.dataset.t; renderPane();
+});
+$("ff").oninput = renderFeed; $("cf").onchange = renderClaims; $("cq").oninput = renderClaims;
+$("steerbtn").onclick = () => $("steer").classList.toggle("on");
+if (SNAP) $("steerbtn").style.display = "none";
+$("f").onsubmit = async ev => {
+  ev.preventDefault();
+  const d = Object.fromEntries(new FormData(ev.target));
+  if (d.kind === "task") { d.for = d.tags; }
+  const r = await (await fetch("/api/post", {method: "POST", body: JSON.stringify(d)})).json();
+  $("msg").textContent = r.error ? "Error: " + r.error : "Posted " + r.ok;
+  if (!r.error) { ev.target.text.value = ""; load(); }
+};
+load();
+if (!SNAP) { setInterval(load, 3000); setInterval(pollAgent, 2000); }
+</script>
+</body>
+</html>
