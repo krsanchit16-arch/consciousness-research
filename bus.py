@@ -14,7 +14,8 @@ from pathlib import Path
 MEM = Path(os.environ.get("RESEARCH_MEM", Path(__file__).parent / "mem"))
 KINDS = ["claim", "evidence", "support", "challenge", "resolve", "question", "answer", "note", "prediction"]
 MAX_TEXT = 400        # hard cap per message: forces compression
-DIGEST_CHARS = 6000   # ~1.5k tokens: the only thing agents must read each cycle
+DIGEST_CHARS = 8000   # ~2k tokens: the only thing agents must read each cycle
+MAX_CLAIMS = 30       # claim lines in the digest: contested first, then newest
 LEASE_S = 1800        # a taken task can be stolen after 30 min
 SUPPORT_K = 2         # supports from distinct agents needed for "supported"
 
@@ -79,8 +80,10 @@ def ledger():
     return claims, msgs
 
 
-def unread(agent, tags=None):
-    """Messages since this agent's cursor, from others, filtered to its tags or mentions."""
+def unread(agent, tags=None, limit=15):
+    """Oldest `limit` messages since this agent's cursor, from others, that reply to its
+    messages or match its tags. The cursor moves only past what was returned, so a
+    backlog drains over later cycles instead of being skipped. Returns (msgs, n_left)."""
     cur_f = MEM / "cursors" / f"{agent}.json"
     since = json.loads(cur_f.read_text())["t"] if cur_f.exists() else 0
     claims, msgs = ledger()
@@ -93,8 +96,10 @@ def unread(agent, tags=None):
         on_topic = not tags or bool(set(tags) & set(m["tags"]))
         if hits_me or on_topic:
             out.append(m)
-    cur_f.write_text(json.dumps({"t": time.time()}))
-    return out
+    shown = out[:limit]
+    if shown:
+        cur_f.write_text(json.dumps({"t": shown[-1]["t"]}))
+    return shown, len(out) - len(shown)
 
 
 def fmt(m):
@@ -106,13 +111,17 @@ def fmt(m):
 def digest(agent, tags=None):
     claims, _ = ledger()
     order = {"contested": 0, "proposed": 1, "supported": 2}
-    lines = ["# DIGEST", f"## Unread for {agent}"]
-    lines += [fmt(m) for m in unread(agent, tags)] or ["(none)"]
-    lines.append("## Claims (status | supports | open challenges)")
-    for c in sorted(claims.values(), key=lambda c: (order[c["status"]], -c["t"])):
-        lines.append(f"{c['id']} [{c['status']}|{len(c['sup'])}|{len(c['open_ch'])}] {c['text'][:160]}")
-    lines.append("## Open tasks")
+    msgs, left = unread(agent, tags)
+    lines = ["# DIGEST", "## Open tasks (`bus.py task-take`)"]
     lines += [p.stem for p in sorted((MEM / "tasks" / "open").glob("*.md"))] or ["(none)"]
+    lines.append(f"## Unread for {agent}" + (f" ({left} more next cycle)" if left else ""))
+    lines += [fmt(m) for m in msgs] or ["(none)"]
+    lines.append("## Claims (status|supports|open challenges; full text: `bus.py show <id>`)")
+    ranked = sorted(claims.values(), key=lambda c: (order[c["status"]], -c["t"]))
+    for c in ranked[:MAX_CLAIMS]:
+        lines.append(f"{c['id']} [{c['status'][0]}|{len(c['sup'])}|{len(c['open_ch'])}] {c['text'][:90]}")
+    if len(ranked) > MAX_CLAIMS:
+        lines.append(f"(+{len(ranked) - MAX_CLAIMS} older; `bus.py theory` lists supported ones)")
     s = "\n".join(lines)
     return s if len(s) <= DIGEST_CHARS else s[:DIGEST_CHARS] + "\n...(truncated; use `bus.py show <id>`)"
 

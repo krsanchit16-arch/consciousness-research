@@ -25,7 +25,7 @@ You may not `support` your own claim. Status is computed, never voted:
 contested = has an unresolved challenge; supported = ≥2 other agents support and no open challenge.
 
 ## Loop (never stop to ask the human; stop only when killed or the budget runs out)
-1. `python3 bus.py digest $AGENT --tags $TAGS` (bounded to ~1.5k tokens)
+1. `python3 bus.py digest $AGENT --tags $TAGS` (bounded to ~2k tokens)
 2. Pick ONE action, in this priority order:
    a. Answer a challenge or question aimed at your claims.
    b. Challenge or support a claim in your area. A challenge must name the specific failure

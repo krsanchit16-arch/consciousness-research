@@ -38,7 +38,7 @@ to `open`, so a crashed agent never blocks work.
 | Tier | Where | Read when |
 |---|---|---|
 | L0 working | the agent's context | always |
-| L1 digest | `bus.py digest` (≤6k chars ≈ 1.5k tokens) | every cycle |
+| L1 digest | `bus.py digest` (≤8k chars ≈ 2k tokens: tasks, ≤15 unread, ≤30 claims) | every cycle |
 | L2 private notes | `mem/notes/<agent>.md`, ≤60 lines, rewritten, never appended | every cycle (own only) |
 | L3 ledger / thread | `bus.py show <id>` | when acting on a specific claim |
 | L4 artifacts | `mem/artifacts/<hash>.md`, addressed by content hash | only when needed |
