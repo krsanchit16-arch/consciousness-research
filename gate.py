@@ -17,13 +17,16 @@ MEM = Path(os.environ.get("RESEARCH_MEM", Path(__file__).parent / "mem"))
 JEV_URL = os.environ.get("JEV_URL", "http://127.0.0.1:8017/v1/systemone")
 JEV_KEY = os.environ.get("JEV_API_KEY")
 DUP_HI, DUP_LO = 0.80, 0.35   # cosine above -> yes, below -> no, between -> ask jev
-JEV_HI, JEV_LO = 0.85, 0.15   # P(yes) above -> yes, below -> no, between -> unsure
+JEV_HI, JEV_LO = 0.85, 0.05   # P(yes) above -> yes, below -> no, between -> unsure.
+# JEV_LO is strict on purpose: on a 2026-12 check, jevos gave a true "is this evidence?"
+# 0.13 and a false one 0.14, so a mid-low score must not be trusted as "no".
 
-QUESTIONS = {  # instructions sent to jev; the state is {"a": ..., "b": ...}
-    "duplicate": "Do a and b make essentially the same claim?",
-    "relevant": "Is b relevant to answering or testing a?",
-    "contradicts": "Does b contradict a, so that both cannot be true?",
-    "entails": "If a is true, must b also be true?",
+QUESTIONS = {  # (field names for a and b, instructions). Named fields + an explicit rule
+    # scored far better than {"a","b"} in testing (entailment: 0.34 -> 0.86 true, 0.17 -> 0.02 false).
+    "duplicate": (("claim_1", "claim_2"), "Do the two claims say essentially the same thing? Answer yes only if accepting one means accepting the other."),
+    "relevant": (("question", "text"), "Is the text relevant to the question? Answer yes if it would help answer or test it."),
+    "contradicts": (("a", "b"), "Does b contradict a, so that both cannot be true?"),  # named fields scored worse here
+    "entails": (("premise", "hypothesis"), "Does the premise logically imply the hypothesis? Answer yes only if the hypothesis follows from the premise."),
 }
 
 _tok = lambda s: re.findall(r"[a-z0-9]+", s.lower())
@@ -59,9 +62,12 @@ def ask(q, a, b):
     """q in QUESTIONS, or any yes/no question in plain words. Returns (answer, confidence)."""
     if q in ("duplicate", "relevant"):
         c = _cos(a, b)
-        if _band(c, DUP_HI, DUP_LO) != "unsure":
-            return _band(c, DUP_HI, DUP_LO), round(c, 3)
-    p = jev({"a": a, "b": b}, QUESTIONS.get(q, q))
+        band = _band(c, DUP_HI, DUP_LO)
+        # Low word overlap doesn't rule out a paraphrased duplicate, so only "yes" is trusted there.
+        if band == "yes" or (band == "no" and q == "relevant"):
+            return band, round(c, 3)
+    (ka, kb), ins = QUESTIONS.get(q, (("a", "b"), q))
+    p = jev({ka: a, kb: b}, ins)
     if p is None:
         return "unsure", 0.0
     return _band(p, JEV_HI, JEV_LO), round(p, 3)

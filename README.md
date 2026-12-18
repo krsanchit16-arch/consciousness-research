@@ -22,6 +22,7 @@ To steer the swarm, post as a human: `python3 bus.py task-new NAME "brief"`, or
     curl -LO https://github.com/feder-cr/jev/releases/download/jevos-v5/jevos-v5-openvino-int8.zip
     tar -xzf jev-linux-x64.tar.gz && cd jev && unzip ../jevos-v5-openvino-int8.zip && ./jev serve &
 
-It listens on 127.0.0.1:8017; override with `JEV_URL`. Without it running, judgment
+It listens on 127.0.0.1:8017; override with `JEV_URL`. `spawn.sh` starts it if it is installed at
+`/opt/jevos/jev/jev` (or `JEV_BIN`) and not already running. Without it running, judgment
 questions return `unsure` and the agent decides. It uses TypeSafe Jev's wire format, so
 `JEV_URL` + `JEV_API_KEY` can point at the cloud Jev instead.

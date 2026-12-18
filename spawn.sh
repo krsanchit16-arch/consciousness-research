@@ -11,6 +11,13 @@ if [[ "${1:-}" == "stop" ]]; then
   exit 0
 fi
 
+# Yes/no gate model: start jevos if installed and not already up (see README).
+JEV_BIN="${JEV_BIN:-/opt/jevos/jev/jev}"
+if [[ -x "$JEV_BIN" ]] && ! curl -sf http://127.0.0.1:8017/health >/dev/null; then
+  (cd "$(dirname "$JEV_BIN")" && ./jev serve > "$OLDPWD/logs/jevos.log" 2>&1 &)
+  echo "started jevos"
+fi
+
 grep -v '^#' "${1:-agents.tsv}" | while IFS=$'\t' read -r name role model tags; do
   [[ -z "$name" ]] && continue
   prompt="You are agent $name. Role: $role. Tags: $tags. Follow the agent program in your system prompt, with \$AGENT=$name and \$TAGS=$tags. Begin."
