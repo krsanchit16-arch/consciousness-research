@@ -22,9 +22,12 @@ independent referee (sonnet, no tools) rates every new claim, prediction, challe
 piece of evidence for novelty (0-3), promise (0-3) and soundness (0-2). Supports from
 agents in *other* fields raise an item's value; an open challenge halves it. Only agents
 with at least one finding that clears `fund_if` (novelty>=2, promise>=2, sound>=1) get
-money next round, split by value per dollar. An agent unfunded for 2 rounds is retired,
-and its seat goes to a new copy of the field adding the most value (max 3 seats per
-field; the integrator is protected). The team cap is hard: no round starts past it.
+money next round, split by value per dollar. An agent unfunded for 2 rounds is paused and
+its money goes to the funded agents; its conversation is kept, and it is revived when a new
+task for its field is opened and nobody in that field is active. At least 4 fields (one of
+them philosophy or Shaivism) stay active, the extras as reviewers on $0.20 a round; the
+integrator is protected. A new seat is added only for overflow: a funded agent spent its whole
+budget and left an open task for its own field (max 3 seats per field). The team cap is hard.
 
     TEAM_BUDGET_USD=20 python3 fund.py run   # team cap in USD (default in funding.json)
     python3 fund.py status                   # round, spend, per-agent value and budget

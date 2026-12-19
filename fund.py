@@ -22,9 +22,12 @@ Scoring, per agent per round
      promise>=2, sound>=1). Otherwise it gets nothing, however much it posted.
   4. Next round's tranche (tranche_fraction of what is left) is split among fundable agents
      in proportion to value per dollar spent, at most max_share each.
-  5. Not fundable for retire_after_rounds rounds in a row: retired (unless protected).
-     Its seat goes to a new instance of the field with the most value so far
-     (at most max_per_role seats per field), which starts on probation_usd.
+  5. Not fundable for retire_after_rounds rounds in a row: paused (unless protected), and its
+     money goes to the funded agents. Its conversation is kept; it is revived on probation when a
+     task for its field is opened and nobody in that field is active. At least min_fields fields
+     and one keep_one_of field stay active; agents kept for that get floor_usd as reviewers.
+  6. A new seat only for overflow: a funded agent spent saturated_at of its budget and left an open
+     task for its own field. The new instance (max max_per_role per field) starts on probation_usd.
 
 Breakthroughs
   An item rated at breakthrough.bar (default 3/3/2) with min_cross_supports supports from
@@ -262,35 +265,60 @@ def allocate(st, res):
         s["value_total"] = round(s["value_total"] + a["value"], 3)
         s["dry"] = 0 if a["fundable"] else s["dry"] + 1
         st["roles"][r["persona"]] = round(st["roles"].get(r["persona"], 0) + a["value"], 3)
-    # retire agents with nothing fundable for retire_after_rounds rounds, give the seat to the best field
-    keep = []
+    # 1. pause agents with nothing fundable for retire_after_rounds rounds; their money goes to the rest.
+    #    Keep at least min_fields fields and one of keep_one_of active, so cross-field review still works.
+    field = lambda r: r["tags"].split(",")[0]
+    keep, floor = [], set()
     for i, r in enumerate(roster):
         s = st["agents"][r["name"]]
-        if s["dry"] < CFG["retire_after_rounds"] or r["name"] in CFG["protected"]:
+        if r["name"] in CFG["protected"]:
+            keep.append(r); floor.add(r["name"]); continue
+        if s["dry"] < CFG["retire_after_rounds"]:
             keep.append(r); continue
+        rest = keep + roster[i + 1:]
+        if (len({field(x) for x in rest}) < CFG["min_fields"]
+                or (r["persona"] in CFG["keep_one_of"] and not any(x["persona"] in CFG["keep_one_of"] for x in rest))):
+            keep.append(r); floor.add(r["name"]); continue   # kept as a reviewer on a small budget
         subprocess.run(["./spawn.sh", "stop", r["name"]], cwd=ROOT, capture_output=True)
-        st["retired"].append(r["name"]); log("retired", agent=r["name"], persona=r["persona"], dry_rounds=s["dry"])
-        msg = f"Round {st['round']}: retired {r['name']} ({r['persona']}): no novel, promising finding for {s['dry']} rounds."
-        active = keep + roster[i + 1:]
-        seats = lambda p: sum(x["persona"] == p for x in active)
-        tmpl = next((x for p in sorted(st["roles"], key=lambda p: -st["roles"][p]) if st["roles"][p] > 0
-                     and seats(p) < CFG["max_per_role"] for x in active if x["persona"] == p), None)
-        if tmpl:
-            prefix, k = re.sub(r"\d+$", "", tmpl["name"]), 2
-            while f"{prefix}{k}" in st["persona_of"]:
-                k += 1
-            new = {**tmpl, "name": f"{prefix}{k}"}
-            keep.append(new); st["persona_of"][new["name"]] = new["persona"]
-            st["agents"][new["name"]] = {"dry": 0, "budget": 0, "value_total": 0, "probation": True,
-                                         "fundable": False, "vpd": 0, "value": 0, "best": None, "items": 0}
-            log("added", agent=new["name"], persona=new["persona"], replaces=r["name"])
-            msg += f" Seat goes to {new['name']} ({new['persona']}), the field adding most value."
-        bus.post("funder", "note", msg[:400], tags=["funding"])
+        st["retired"].append(r["name"]); st.setdefault("rows", {})[r["name"]] = r
+        st.setdefault("paused_at", {})[r["name"]] = time.time()
+        log("paused", agent=r["name"], persona=r["persona"], dry_rounds=s["dry"])
+        bus.post("funder", "note", f"Round {st['round']}: paused {r['name']} ({r['persona']}): no novel, promising "
+                 f"finding for {s['dry']} rounds. Its budget goes to the funded agents. It is revived if a task "
+                 f"for {field(r)} is opened and nobody in that field is active.", tags=["funding"])
+    open_for = lambda f, since=0: [t for t in (bus.MEM / "tasks" / "open").glob("*.md")
+                                   if f in bus._task_for(t) and t.stat().st_mtime > since]
+    # 2. revive a paused agent when its field has open work and nobody active to do it
+    for n in list(st["retired"]):
+        r = st.get("rows", {}).get(n)
+        if r and open_for(field(r), st["paused_at"][n]) and not any(field(x) == field(r) for x in keep):
+            keep.append(r); st["retired"].remove(n)
+            st["agents"][n] |= {"dry": 0, "probation": True}
+            log("revived", agent=n)
+            bus.post("funder", "note", f"Round {st['round']}: revived {n} on a trial budget: open {field(r)} tasks.", tags=["funding"])
+    # 3. a new seat only for overflow: a funded agent spent its whole budget and handed a lead to its own field
+    for r in list(keep):
+        s = st["agents"][r["name"]]
+        used = spent(r["name"]) - s.get("spent_at_round", 0)
+        if not (s["fundable"] and s["budget"] >= 0.1 and used >= CFG["saturated_at"] * s["budget"]
+                and open_for(field(r)) and sum(field(x) == field(r) for x in keep) < CFG["max_per_role"]):
+            continue
+        prefix, k = re.sub(r"\d+$", "", r["name"]), 2
+        while f"{prefix}{k}" in st["persona_of"]:
+            k += 1
+        new = {**r, "name": f"{prefix}{k}"}
+        keep.append(new); st["persona_of"][new["name"]] = new["persona"]
+        st["agents"][new["name"]] = {"dry": 0, "budget": 0, "value_total": 0, "probation": True,
+                                     "fundable": False, "vpd": 0, "value": 0, "best": None, "items": 0}
+        log("added", agent=new["name"], persona=new["persona"], overflow_from=r["name"])
+        bus.post("funder", "note", f"Round {st['round']}: {r['name']} used its whole budget and left {field(r)} "
+                 f"leads open; new seat {new['name']} starts on them (trial budget).", tags=["funding"])
     write_roster(keep)
     # split the tranche
     fund = {r["name"]: st["agents"][r["name"]]["vpd"] for r in keep if st["agents"][r["name"]]["fundable"]}
     probation = [r["name"] for r in keep if st["agents"][r["name"]]["probation"]]
-    budgets = {n: min(CFG["probation_usd"], tranche / max(1, len(keep))) for n in probation}
+    budgets = {n: round(min(CFG["probation_usd"], tranche / max(1, len(keep))), 2) for n in probation}
+    budgets |= {n: round(min(CFG["floor_usd"], tranche / max(1, len(keep))), 2) for n in floor if n not in fund}
     rest = tranche - sum(budgets.values())
     tot = sum(fund.values()) or 1
     for n, v in fund.items():

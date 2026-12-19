@@ -83,8 +83,12 @@ Budget follows results, not seats. A round = agents run on their tranche, then s
 3. **Allocation.** Each round spends at most 40% of what's left (a reserve is kept for
    the referee). Agents with a fundable finding share it by value per dollar, each
    capped at 40%. Everyone else gets zero.
-4. **Selection.** Two unfunded rounds in a row retire an agent; the seat is refilled
-   with the field adding most value (probation budget, max 3 per field).
+4. **Selection, redistribute-first.** Two unfunded rounds in a row pause an agent; its money
+   goes to the funded agents, its conversation is kept, and a new task for its field (with
+   nobody in that field active) revives it. At least `min_fields` fields and one of
+   `keep_one_of` stay active; those kept only for the mix, and protected agents, get
+   `floor_usd` as reviewers. New seats are for overflow only: a funded agent used
+   `saturated_at` of its budget and left an open task for its own field.
 5. **Breakthroughs.** Referee nominates (3/3/2 + 2 cross-field supports, unchallenged); the
    human accepts with `fund.py reward`. Reward: bonus research budget (raises the cap by the
    same amount) and an unscored free-time session, under a separate `reward_pool_usd`.

@@ -12,6 +12,13 @@
  "retire_after_rounds": 2,
  "probation_usd": 0.4,
  "max_per_role": 3,
+ "min_fields": 4,
+ "keep_one_of": [
+  "comparative_philosopher",
+  "shaivism_scholar"
+ ],
+ "floor_usd": 0.2,
+ "saturated_at": 0.9,
  "protected": [
   "int1"
  ],
