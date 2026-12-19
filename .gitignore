@@ -15,3 +15,4 @@ demo/frames/
 demo/list.txt
 demo/STOP
 .venv/
+demo/record.log

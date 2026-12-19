@@ -41,3 +41,13 @@ potential V ∝ -exp(-√2 d/ξ)/d (ξ = healing length) — short range, not 1/
 only for ξ→∞ (c_s→0). The acoustic metric gives kinematics (waves on curved effective metric),
 not Einstein dynamics (Barceló, Liberati, Visser, Living Rev. Rel. 14, 3 (2011)); and Bogoliubov
 dispersion ω²=c_s²k²+(ħ_c k²/2m)² breaks Lorentz invariance above k~1/ξ.
+
+## A2. Sources for 7/3 and 1.3–2.8 (task check-math-kz)
+- 7/3 = inhomogeneous KZ (IKZM) prediction for vortices in harmonic-trapped BEC: del Campo, Retzker,
+  Plenio, arXiv:1010.6190 (NJP 2011). Not the homogeneous value (≈2/3).
+- Rabga et al. (Shin group), arXiv:2305.19483: 87Rb, exponent varies with trap: 2.24(9) harmonic
+  (≈7/3), 2.6(1) elongated quartic profile. Low end ~1.3–1.4: Donadello et al. arXiv:1605.02982
+  (Trento) — to verify in full text.
+- Counterpoint: Liu et al. arXiv:2004.09642 simulations: those quenches effectively homogeneous KZ.
+Verdict: numbers in THEORY §8 are real but are trap-geometry (IKZM) exponents; transfer to brains
+requires a density gradient analogue. Homogeneous 3D XY: α≈2/3 (Navon 2015).
