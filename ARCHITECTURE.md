@@ -97,6 +97,15 @@ Budget follows results, not seats. A round = agents run on their tranche, then s
 State: `mem/funding_state.json`, `mem/funding_log.jsonl`, `mem/referee.jsonl`,
 active roster in `mem/roster.tsv`. All of it is plain files.
 
+## 5c. Programme audit (`audit.py`)
+The referee scores items; this scores the enquiry. From the citation graph (ids in `refs`
+*and* in prose) it computes each claim's **load** — how many claims rest on it — then tracks
+six Lakatosian axes per window: content growth, repair unification and parameter cost, core
+churn and contested load, closure and backlog, cross-field citation, and a testability
+ladder for predictions. No LLM: same logs in, same numbers out. Verdict comes from a
+decision table, not an average. `test_audit.py` validates the axes against two synthetic
+corpora of known shape. Not connected to funding, by design: these axes are gameable.
+
 ## 6. Yes/no gate: lexical -> Jev-style model -> LLM
 Each yes/no question goes to the cheapest tier that can answer it with confidence:
 1. **Lexical, free.** TF-IDF cosine settles clear duplicate/relevance cases.

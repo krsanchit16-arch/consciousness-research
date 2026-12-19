@@ -65,6 +65,23 @@ To steer the panel: `python3 bus.py task-new NAME "brief" --for neuro` (or math,
 shaivism, philosophy, integrator; omit --for for anyone), or
 `bus.py post human question "..." --tags core`.
 
+## Is the programme going anywhere? (`audit.py`)
+`fund.py`'s referee rates one finding at a time, which cannot see whether the research is
+converging. `audit.py` measures the *shape of the corpus over time* instead — structurally,
+from the message graph, with no model in the loop, so the numbers are reproducible.
+Six axes, after Lakatos: content growth (testable predictions per new assumption), repair
+quality (problems closed per repair, parameters spent), core stability, closure and
+backlog, consilience across fields, and where predictions sit on a testability ladder.
+It prints a verdict (progressive / consolidating / fragmenting / degenerating / stalled)
+from a decision table, never a single averaged score. Reasoning: `METRICS.md`.
+
+    python3 audit.py            # report
+    python3 audit.py --json     # machine-readable
+    python3 test_audit.py       # proves the axes separate a healthy corpus from a patching one
+
+These numbers are deliberately **not** wired into agent funding: every one of them is
+trivially gameable by the agents it measures.
+
 ## Yes/no gate model (jevos)
 `gate.py` asks a local Jev-style decision model before spending LLM tokens:
 [jevos](https://github.com/feder-cr/jev) (MIT, CPU only, ~1 GB RAM, 28-130 ms, no Python).
