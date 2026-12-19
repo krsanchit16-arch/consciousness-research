@@ -131,6 +131,12 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
 .tk .taken{color:var(--gold)}.tk .done{color:var(--mute);text-decoration:line-through}
 .empty{color:var(--mute);font:12px var(--mono);padding:10px 0;letter-spacing:.06em}
 /* ---------- steer ---------- */
+.ctlbar{display:flex;gap:6px;align-items:center}.ctlbar .btn{padding:5px 10px}
+.btn.play{border-color:var(--ok);color:var(--ok)}.btn.pause{border-color:var(--gold);color:var(--gold)}.btn.stop{border-color:var(--bad);color:var(--bad)}
+.btn.arm{background:rgba(255,77,109,.2);color:#fff}.btn:disabled{opacity:.3;cursor:default}
+.ctlrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.ctlrow b{color:var(--gold);font-weight:400}.ctlrow .sub{flex-basis:100%}
+#ctlmsg{font:11px var(--mono);color:var(--gold);letter-spacing:.06em;min-height:1.4em;margin-top:6px}
 #steer{display:none}#steer.on{display:block;animation:fadein .3s}#steer form{display:grid;grid-template-columns:150px 1fr 1fr 1fr;gap:8px;margin-top:10px}
 #steer textarea{grid-column:1/-1;min-height:64px}#steer form .btn{justify-self:start}#msg{font:12px var(--mono);color:var(--gold);margin-top:6px}
 /* ---------- caption, tooltip, boot ---------- */
@@ -231,6 +237,14 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
           <div class="mini"><small>TASKS ACTIVE</small><b id="m-tasks">0</b></div>
           <div class="mini"><small>OPEN MAPPINGS</small><b id="m-open">0</b></div>
         </div>
+        <div class="ctlrow" id="allctl" title="all agents">
+          <span class="sub">ALL AGENTS · cap <b id="s-cap">–</b> per agent per run</span>
+          <button class="btn play" data-a="start" title="start or continue every agent">▶ Start</button>
+          <button class="btn pause" data-a="pause" title="freeze every agent: no tokens spent">⏸ Pause</button>
+          <button class="btn play" data-a="resume" title="unfreeze every agent">⏵ Resume</button>
+          <button class="btn stop" data-a="stop" title="end every agent process">⏹ Stop</button>
+        </div>
+        <div id="ctlmsg"></div>
       </section>
       <section class="hud" id="detail">
         <h2 id="dtitle">Agent feed // select a node</h2>
@@ -238,6 +252,8 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
           <button class="btn on tab" data-t="activity">Activity</button>
           <button class="btn tab" data-t="notes">Notes</button>
           <button class="btn tab" data-t="posts">Posts</button>
+          <span class="sp"></span>
+          <span class="ctlbar" id="agctl"></span>
         </div>
         <div id="pane"><div class="empty">Click an agent in the field to stream its reasoning, commands and results.</div></div>
       </section>
@@ -269,7 +285,7 @@ const FIELD_COLORS = {math:"#6e8bff",physics:"#38e1ff",neuro:"#ff5fa2",bio:"#5df
   philosophy:"#c77dff",integrator:"#b8c7d6",human:"#ffffff",commons:"#5ee7ff"};
 const KIND_COLORS = {claim:"#6e8bff",prediction:"#9d7bff",evidence:"#ffc145",support:"#4dffb0",challenge:"#ff4d6d",
   resolve:"#2ef2d0",question:"#d07bff",answer:"#ff7bc0",note:"#8fa9bf"};
-const STATUS = {"running":"#4dffb0","quiet":"#ffc145","stopped":"#6f93a8","not started":"#2a4152"};
+const STATUS = {"running":"#4dffb0","quiet":"#ffc145","paused":"#c77dff","stopped":"#6f93a8","not started":"#2a4152"};
 const FIELDS = ["math","physics","neuro","bio","ai","shaivism","philosophy"];
 const EQUATIONS = ["p_i = e^(−E_i/T) / Z", "dR/dt = kP − λR", "ψ = √ρ · e^(iθ)", "V = −μ²ρ + λρ² + gρ³",
   "τ ≈ τ₀ · e^(U/T)", "R² ≈ D / κ", "B = 27π²σ⁴ / 2ε³", "n = ∮∇θ·dℓ / 2π", "c_s = √(2λρ̄K) / ħ_c", "S = −Σ p_i ln p_i"];
@@ -673,7 +689,7 @@ function renderPane(){
   const p = $("pane"); if (!sel) return;
   const a = S.agents.find(x => x.name === sel); if (!a) return;
   $("dtitle").textContent = `${a.name} // ${pretty(a.persona)} // ${a.status}`;
-  $("dtitle").style.color = FIELD_COLORS[a.tags[0]];
+  $("dtitle").style.color = FIELD_COLORS[a.tags[0]]; renderAgentCtl();
   const nearBottom = p.scrollHeight - p.scrollTop - p.clientHeight < 60;
   p.replaceChildren();
   if (tab === "activity") {
@@ -747,6 +763,7 @@ function renderHeader(){
   $("jev").replaceChildren(); const j = el("span", S.jev ? "on" : null); j.append(el("i"), S.jev ? "JEVOS GATE ONLINE" : "JEVOS GATE OFFLINE"); $("jev").append(j);
   $("live").textContent = SNAP ? "SNAPSHOT " + new Date(S.t*1000).toLocaleString() : (replaying ? "REPLAYING…" : "SYNC " + new Date(S.t*1000).toLocaleTimeString());
   $("mode").textContent = SNAP ? "SNAPSHOT" : replaying ? "REPLAY" : "LIVE";
+  $("s-cap").textContent = S.budget != null ? "$" + S.budget : "–";
   setNum("m-on", S.agents.filter(a => a.status === "running").length); setNum("m-tasks", S.tasks.taken.length); setNum("m-open", openCells());
   drawGauge(); drawFlux();
 }
@@ -789,6 +806,29 @@ async function pollAgent(force){
   if (force || tab === "activity") renderPane();
 }
 
+/* ===== agent controls: spawn.sh start|pause|resume|stop ===== */
+async function ctl(agent, action, btn){
+  if (action === "stop" && !btn.classList.contains("arm")) {   // two clicks to stop
+    btn.classList.add("arm"); btn.dataset.t = btn.textContent; btn.textContent = "Confirm ⏹";
+    setTimeout(() => { btn.classList.remove("arm"); btn.textContent = btn.dataset.t; }, 3000); return;
+  }
+  btn.classList.remove("arm"); if (btn.dataset.t) btn.textContent = btn.dataset.t;
+  $("ctlmsg").textContent = "▸ " + action + " " + agent + "…";
+  try {
+    const r = await (await fetch("/api/ctl", {method:"POST", body:JSON.stringify({agent, action})})).json();
+    $("ctlmsg").textContent = (r.error ? "✕ " + r.error : "▸ " + r.ok.split("\n").slice(-2).join(" · ")).slice(0, 160);
+  } catch (e) { $("ctlmsg").textContent = "✕ link lost"; }
+  tick();
+}
+function renderAgentCtl(){
+  const box = $("agctl"); box.replaceChildren();
+  const a = sel && S.agents.find(x => x.name === sel); if (!a || !S.live) return;
+  const on = a.status !== "stopped" && a.status !== "not started";
+  const btns = on ? (a.status === "paused" ? [["resume","⏵ Resume","play"]] : [["pause","⏸ Pause","pause"]]).concat([["stop","⏹ Stop","stop"]])
+                  : [["start", a.status === "stopped" ? "▶ Continue" : "▶ Start", "play"]];
+  btns.forEach(([act, label, cls]) => { const b = el("button", "btn " + cls, label); b.onclick = () => ctl(sel, act, b); box.append(b); });
+}
+
 /* ===== replay ===== */
 let replayTimer = null;
 function startReplay(){
@@ -829,7 +869,8 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
 $("replay").onclick = startReplay;
 $("ff").oninput = renderFeed; $("cf").onchange = renderClaims; $("cq").oninput = renderClaims;
 $("steerbtn").onclick = () => $("steer").classList.toggle("on");
-if (SNAP) $("steerbtn").style.display = "none";
+if (SNAP) { $("steerbtn").style.display = "none"; $("allctl").style.display = "none"; }
+document.querySelectorAll("#allctl [data-a]").forEach(b => b.onclick = () => ctl("all", b.dataset.a, b));
 $("f").onsubmit = async ev => {
   ev.preventDefault();
   const d = Object.fromEntries(new FormData(ev.target)); if (d.kind === "task") d.for = d.tags;

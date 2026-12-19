@@ -6,9 +6,13 @@
     python3 dashboard.py --snapshot out.html   # one self-contained static page
 
 Reads, never writes, except POST /api/post, which lets the human steer by posting
-to the bus as `human` (tasks, questions, claims, evidence, support, challenge).
+to the bus as `human` (tasks, questions, claims, evidence, support, challenge), and
+POST /api/ctl, which runs `spawn.sh start|pause|resume|stop` for one agent or all.
+
+Before exposing it beyond localhost (e.g. through a tunnel), set a key:
+    DASH_KEY=$(openssl rand -hex 16) python3 dashboard.py   # open http://host:8800/?key=$DASH_KEY
 """
-import argparse, json, os, re, time, urllib.parse, urllib.request
+import argparse, hmac, json, os, re, subprocess, time, urllib.parse, urllib.request
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -135,12 +139,14 @@ def history(since=0.0):
 
 
 def alive(name):
-    p = LOGS / f"{name}.pid"
+    """None if not running, else "paused" or "running"."""
     try:
-        os.kill(int(p.read_text()), 0)
-        return True
-    except (OSError, ValueError):
-        return False
+        pid = int((LOGS / f"{name}.pid").read_text())
+        os.kill(pid, 0)
+        st = (Path("/proc") / str(pid) / "stat").read_text().rsplit(")", 1)[1].split()[0]
+        return "paused" if st == "T" else "running"
+    except (OSError, ValueError, IndexError):
+        return None
 
 
 def jev_up():
@@ -165,7 +171,8 @@ def state(detail_all=False):
         last_tool = next((e["x"] for e in reversed(t.events) if e["k"] in ("tool", "say", "think", "end")), "")
         run = alive(n)
         agents.append({**a, "running": run,
-                       "status": "running" if run and now - t.last_t < 120 else "quiet" if run else
+                       "status": "paused" if run == "paused" else
+                                 "running" if run and now - t.last_t < 120 else "quiet" if run else
                                  ("stopped" if t.last_t else "not started"),
                        "idle_s": int(now - t.last_t) if t.last_t else None,
                        "task": taken.get(n), "last": last_tool[:240], "tokens": t.tokens, "cost": t.cost,
@@ -176,7 +183,8 @@ def state(detail_all=False):
     cl = [{"id": c["id"], "from": c["from"], "kind": c["kind"], "text": c["text"], "status": c["status"],
            "sup": sorted(c["sup"]), "chal": len(c["open_ch"]), "ev": len(c["ev"]), "tags": c["tags"]}
           for c in sorted(claims.values(), key=lambda c: (c["status"] != "contested", -c["t"]))]
-    out = {"t": now, "score": bus.score(), "jev": jev_up(), "agents": agents, "tasks": tasks,
+    out = {"t": now, "score": bus.score(), "jev": jev_up(), "agents": agents, "live": True,
+           "budget": float(os.environ.get("BUDGET_USD", "2")), "tasks": tasks,
            "feed": feed, "claims": cl}
     if detail_all:
         out |= {"history": history(), "crosswalk": crosswalk()}
@@ -188,18 +196,44 @@ def activity(name):
     return {"name": name, "activity": list(t.events)}
 
 
+KEY = os.environ.get("DASH_KEY", "")
+ACTIONS = ("start", "pause", "resume", "stop")
+
+
+def control(agent, action):
+    """Run spawn.sh for one agent or all ("all")."""
+    names = [a["name"] for a in roster()]
+    if action not in ACTIONS or (agent != "all" and agent not in names):
+        raise ValueError(f"action must be one of {ACTIONS}; agent 'all' or one of {names}")
+    r = subprocess.run(["./spawn.sh", action] + ([] if agent == "all" else [agent]), cwd=ROOT,
+                       capture_output=True, text=True, timeout=60, start_new_session=False)
+    return (r.stdout + r.stderr).strip() or "nothing to do"
+
+
 class H(BaseHTTPRequestHandler):
-    def _send(self, code, body, ctype="application/json"):
+    def _send(self, code, body, ctype="application/json", cookie=None):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
+        if cookie:
+            self.send_header("Set-Cookie", f"key={cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000")
         self.end_headers()
         self.wfile.write(data)
 
+    def _authed(self):
+        """With DASH_KEY set, every request needs it: ?key= once, then the cookie."""
+        if not KEY:
+            return True
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("key", [""])[0]
+        c = dict(x.strip().split("=", 1) for x in (self.headers.get("Cookie") or "").split(";") if "=" in x).get("key", "")
+        return hmac.compare_digest(q, KEY) or hmac.compare_digest(c, KEY)
+
     def do_GET(self):
-        if self.path == "/":
-            return self._send(200, (ROOT / "dashboard.html").read_bytes(), "text/html; charset=utf-8")
+        if not self._authed():
+            return self._send(401, b"locked: open the link with ?key=...", "text/plain")
+        if urllib.parse.urlparse(self.path).path == "/":
+            return self._send(200, (ROOT / "dashboard.html").read_bytes(), "text/html; charset=utf-8", cookie=KEY or None)
         if self.path == "/api/state":
             return self._send(200, state())
         if self.path.startswith("/api/history"):
@@ -212,10 +246,14 @@ class H(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def do_POST(self):
-        if self.path != "/api/post":
+        if not self._authed():
+            return self._send(401, {"error": "locked"})
+        if self.path not in ("/api/post", "/api/ctl"):
             return self._send(404, {"error": "not found"})
         try:
             d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if self.path == "/api/ctl":
+                return self._send(200, {"ok": control(d["agent"], d["action"])})
             split = lambda s: [x.strip() for x in (s or "").split(",") if x.strip()]
             if d["kind"] == "task":
                 name = "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in d.get("name") or "")[:40].strip("-")
@@ -227,7 +265,7 @@ class H(BaseHTTPRequestHandler):
             if len(d["text"]) > bus.MAX_TEXT:
                 raise ValueError(f"max {bus.MAX_TEXT} chars; put detail in an artifact")
             return self._send(200, {"ok": bus.post("human", d["kind"], d["text"], split(d.get("refs")), split(d.get("tags")))})
-        except (ValueError, KeyError, TypeError) as e:
+        except (ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as e:
             self._send(400, {"error": str(e)})
 
     def log_message(self, *a):
@@ -242,7 +280,7 @@ def main():
     a = ap.parse_args()
     if a.snapshot:
         html = (ROOT / "dashboard.html").read_text()
-        snap = json.dumps(state(detail_all=True)).replace("</", "<\\/")
+        snap = json.dumps(state(detail_all=True) | {"live": False}).replace("</", "<\\/")
         Path(a.snapshot).write_text(html.replace("<!--SNAPSHOT-->", f"<script>window.SNAPSHOT={snap}</script>"))
         return print(f"wrote {a.snapshot}")
     print(f"dashboard on http://{a.host}:{a.port}")

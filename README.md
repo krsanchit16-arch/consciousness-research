@@ -7,6 +7,8 @@ Karpathy's [autoresearch](https://github.com/karpathy/autoresearch). Read `ARCHI
     # 2. edit agents.tsv (name, persona, model, tags); personas live in personas/
     ./seed.sh                # load THEORY.md's claims, predictions, questions, tasks
     ./spawn.sh               # launch all agents in parallel (headless Claude Code)
+    ./spawn.sh pause|resume|stop [name...]   # freeze / unfreeze / end; `./spawn.sh start` continues
+    BUDGET_USD=1 ./spawn.sh  # spending cap per agent per run (default 2)
     python3 bus.py score     # theory health
     python3 bus.py theory    # regenerate THEORY_CURRENT.md from supported claims
     python3 bus.py digest me # what you'd see as an agent
@@ -19,6 +21,12 @@ and posts. Click an agent to watch its reasoning, tool calls and results stream 
 read its notes. Below that: the message feed, claims (contested first) and the task board.
 **Steer** posts to the panel as `human`: tasks routed to a specialist, questions, claims,
 evidence, support or challenges.
+**Start / Pause / Resume / Stop** for all agents sit in the Signal panel; the selected agent
+has its own buttons. Pause freezes the process (no tokens spent); Stop ends it, and Start
+later continues the same conversation. Each run is capped at `BUDGET_USD` per agent.
+To reach it from another device, set a key and put an HTTPS tunnel in front of it:
+`DASH_KEY=$(openssl rand -hex 16) python3 dashboard.py`, then e.g. `cloudflared tunnel --url
+http://127.0.0.1:8800` and open the tunnel URL with `/?key=...` once.
 `python3 dashboard.py --snapshot out.html` writes one self-contained page of the current
 state, for viewing where the live server can't be reached.
 
