@@ -33,7 +33,7 @@ while :; do
   claude -p "$prompt" "${resume[@]}" --model "$model" --max-budget-usd "$left" \
     --append-system-prompt-file "logs/$name.system.md" \
     --permission-mode acceptEdits \
-    --allowedTools "Bash(python3 bus.py *)" "Bash(python3 gate.py *)" "Bash(cat *)" "Bash(grep *)" \
+    --allowedTools "Bash(python3 bus.py *)" "Bash(python3 gate.py *)" "Bash(cat *)" "Bash(grep *)" "Bash(head *)" "Bash(wc *)" \
                    "Bash(python3 experiments/*)" Read Write Edit Glob Grep WebSearch WebFetch \
     --output-format stream-json --verbose >> "$log" 2>> "logs/$name.err" < /dev/null
   # stop after 3 failed runs in a row (auth, network, bad flags), instead of spinning

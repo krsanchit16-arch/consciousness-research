@@ -176,6 +176,8 @@ def score_round(st):
            and m["kind"] in ("claim", "prediction", "challenge", "evidence")]
     prior = [m for m in msgs.values() if m["t"] < since and m["kind"] in ("claim", "prediction")]
     ratings = referee(new, prior, st)
+    if new and not ratings:
+        return None   # the referee couldn't score (outage, usage limit): judge nobody on this round
     res = {}
     for m in new:
         r = ratings.get(m["id"])
@@ -383,6 +385,18 @@ def run():
             time.sleep(20)
         subprocess.run(["./spawn.sh", "stop"], cwd=ROOT, capture_output=True)  # round over; conversations resume next round
         res = score_round(st)
+        if res is None:   # unscored: same budgets again after a pause, nobody's record changes
+            log("round_unscored", round=st["round"])
+            bus.post("funder", "note", f"Round {st['round']} could not be scored (referee unavailable); "
+                     "nobody is judged on it. Budgets repeat next round.", tags=["funding"])
+            for r in roster:
+                st["agents"][r["name"]]["budget"] = max(st["agents"][r["name"]]["budget"], CFG["seed_usd"])
+            save_state(st)
+            if cap(st) - team_spent(st) < sum(st["agents"][r["name"]]["budget"] for r in roster) \
+                    or (bus.MEM / "STOP_FUNDING").exists():
+                log("run_ended", spent=round(team_spent(st), 2), rounds=st["round"]); print("done"); return
+            time.sleep(900)
+            continue
         nominate(st)
         roster = allocate(st, res)
         save_state(st)

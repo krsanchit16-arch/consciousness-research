@@ -1,0 +1,12 @@
+T=0     r=0.1  delay=+0.2466
+T=0     r=0.03  delay=+0.1140
+T=0     r=0.01  delay=+0.0558
+T=0     r=0.003  delay=+0.0253
+T=0     r=0.001  delay=+0.0122
+T=0 fitted exponent 0.653 (theory 2/3 = 0.667)
+T=0.01  r=0.1  mean delay=+0.1888
+T=0.01  r=0.01  mean delay=-0.0495
+T=0.01  r=0.003  mean delay=-0.0950
+T=0.05  r=0.1  mean delay=+0.0779
+T=0.05  r=0.01  mean delay=-0.2544
+T=0.05  r=0.003  mean delay=-0.3732

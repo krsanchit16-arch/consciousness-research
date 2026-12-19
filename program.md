@@ -22,6 +22,7 @@ others and to connect their findings, but judge things by your own field's stand
 - For any other yes/no judgment about two texts, ask first: `gate.py "<question>" "<a>" "<b>"`.
 - When you decide an `unsure` gate question yourself, record it: `gate.py label Q A B yes|no`.
 - Redirect command output to files and grep them. Do not flood your context.
+- One command per Bash call: no `;`, `&&` or `|` (chained commands are refused). Use Read for files.
 
 ## Talking across fields
 - Write every message so a smart specialist from another field understands it. Use the

@@ -1,67 +1,124 @@
 {
- "round": 1,
- "round_start": 1797689142.4667118,
+ "round": 6,
+ "round_start": 1797694454.5655525,
  "spent_at_start": 0.0,
- "referee_usd": 0.0,
+ "referee_usd": 0.226304,
  "agents": {
   "math1": {
-   "dry": 0,
-   "budget": 0.6,
-   "value_total": 0,
+   "dry": 1,
+   "budget": 0.4,
+   "value_total": 0.167,
    "probation": false,
-   "spent_at_round": 0
+   "spent_at_round": 1.034097,
+   "value": 0.167,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.3298677428271908
   },
   "phys1": {
    "dry": 0,
-   "budget": 0.6,
-   "value_total": 0,
+   "budget": 1.71,
+   "value_total": 0.667,
    "probation": false,
-   "spent_at_round": 0
+   "spent_at_round": 1.1674866000000004,
+   "value": 0.667,
+   "fundable": true,
+   "best": {
+    "id": "9cdf392d",
+    "v": 0.67,
+    "why": "Valid Lyapunov/detailed-balance no-go for cycles; names the mechanism needed (fast inhibitory adaptation, Hopf breather). Changes P7's route."
+   },
+   "items": 1,
+   "vpd": 1.1730707531759417
   },
   "neuro1": {
-   "dry": 0,
-   "budget": 0.6,
-   "value_total": 0,
+   "dry": 1,
+   "budget": 0.4,
+   "value_total": 0.111,
    "probation": false,
-   "spent_at_round": 0
+   "spent_at_round": 1.0521958000000002,
+   "value": 0.111,
+   "fundable": false,
+   "best": null,
+   "items": 2,
+   "vpd": 0.21275569990604276
   },
   "bio1": {
    "dry": 0,
-   "budget": 0.6,
-   "value_total": 0,
+   "budget": 1.71,
+   "value_total": 0.611,
    "probation": false,
-   "spent_at_round": 0
+   "spent_at_round": 1.0610117,
+   "value": 0.611,
+   "fundable": true,
+   "best": {
+    "id": "aaf40c5b",
+    "v": 0.44,
+    "why": "Correct confound: Hill curves are already sigmoidal; asks for equal-concentration comparison across limbs; mentions tolerance."
+   },
+   "items": 2,
+   "vpd": 1.168651248969462
   },
   "ai1": {
-   "dry": 0,
-   "budget": 0.6,
-   "value_total": 0,
+   "dry": 1,
+   "budget": 0.4,
+   "value_total": 0.222,
    "probation": false,
-   "spent_at_round": 0
+   "spent_at_round": 1.0743566,
+   "value": 0.222,
+   "fundable": false,
+   "best": null,
+   "items": 2,
+   "vpd": 0.42777334711533516
   },
   "kss1": {
-   "dry": 0,
-   "budget": 0.6,
+   "dry": 1,
+   "budget": 0.4,
    "value_total": 0,
    "probation": false,
-   "spent_at_round": 0
+   "spent_at_round": 1.0263034,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
   },
   "phil1": {
-   "dry": 0,
-   "budget": 0.6,
-   "value_total": 0,
+   "dry": 1,
+   "budget": 0.4,
+   "value_total": 0.111,
    "probation": false,
-   "spent_at_round": 0
+   "spent_at_round": 1.0377394000000004,
+   "value": 0.111,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.217318814350274
   },
   "int1": {
-   "dry": 0,
-   "budget": 0.6,
-   "value_total": 0,
+   "dry": 1,
+   "budget": 0.2,
+   "value_total": 0.0,
    "probation": false,
-   "spent_at_round": 0
+   "spent_at_round": 1.1308992,
+   "value": 0.0,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.0
   }
  },
- "roles": {},
+ "roles": {
+  "mathematician": 0.167,
+  "physicist": 0.667,
+  "neuroscientist": 0.111,
+  "biologist": 0.611,
+  "ai_researcher": 0.222,
+  "shaivism_scholar": 0,
+  "comparative_philosopher": 0.111,
+  "integrator": 0.0
+ },
  "retired": [],
  "persona_of": {
   "math1": "mathematician",
@@ -74,5 +131,33 @@
   "int1": "integrator"
  },
  "baseline": 0.0,
- "cap": 25.0
+ "cap": 25.0,
+ "bonus_applied": [],
+ "rows": {
+  "math1": {
+   "name": "math1",
+   "persona": "mathematician",
+   "model": "opus",
+   "tags": "math,core,bridge"
+  },
+  "phys1": {
+   "name": "phys1",
+   "persona": "physicist",
+   "model": "opus",
+   "tags": "physics,core,bridge"
+  },
+  "neuro1": {
+   "name": "neuro1",
+   "persona": "neuroscientist",
+   "model": "sonnet",
+   "tags": "neuro,bridge"
+  },
+  "bio1": {
+   "name": "bio1",
+   "persona": "biologist",
+   "model": "sonnet",
+   "tags": "bio,bridge"
+  }
+ },
+ "paused_at": {}
 }
