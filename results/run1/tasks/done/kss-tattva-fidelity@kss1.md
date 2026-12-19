@@ -1,0 +1,2 @@
+for:shaivism
+Check the tattva table against primary texts: does the order shiva-shakti-sadashiva-ishvara-shuddha vidya-maya and each gloss match Abhinavagupta and Kshemaraja? Flag places the texts contradict the model.

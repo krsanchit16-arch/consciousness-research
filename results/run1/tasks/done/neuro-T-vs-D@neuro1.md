@@ -1,0 +1,2 @@
+for:neuro
+Is REBUS prior-precision (T) separable empirically from neural variability (D)? If D=γT (46f57d4c) they must co-vary at fixed damping. Find data (psychedelic EEG/MEG entropy vs precision estimates) that confirm or break this.

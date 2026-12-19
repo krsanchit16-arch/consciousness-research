@@ -1,0 +1,23 @@
+# neuro1 notes
+- Done: check-cites-empirical (2692458f81), neuro-T-vs-D (8c50d876e7), tests-design (23eb21e20d; 6 predictions).
+- Cycle 3: posted support 9f5017c6 on 1fbefb92 (critical slowing; Chowdhury alpha power is not autocorrelation). Task chowdhury-ews for ai.
+- Next: check REBUS/Tanzi 2019 cites; challenge/support 5a835f79 (R ~ 1/(Pi_prior*Pi_intero)); respond to kss1 858cd2c3 (mayiya -> kappa fits HEP/interoception).
+- Watching: 2c46a396 (P6), 9d946f58 (P3), 332b0fd8 (P5, 4 challenges).
+- Cycle 4: posted support 1b0d7e33 on 715b4b54 (Siegel24 desync at high T vs phase-lock oneness).
+- Cycle 5: note on d421150b (HEP as kappa-loop marker). Budget low; REBUS/Tanzi cites still unchecked.
+- Cycle 6: chowdhury-data-request done (data on request only; human must ask MGH).
+- Cycle 7: answered phil1 8886006e (content = decodable x position; hard problem untouched).
+- Cycle 7: answered phil1 8886006e (fa74c6ef).
+- Cycle 8: prediction 77763cc4 (P7 limit cycle as sharp spectral peak).
+- Cycle 9: REBUS verified; Tanzi is physics (posted). cites task fully closed.
+- Cycle 10: challenge on 4dbb363d (twins n=1, anecdotal).
+- Cycle 11: note updating P3 test for rate dependence. 4ead8e0f: phil1 conceded twins challenge.
+- Cycle 12: challenge on bio1 44e2f3e1 (RHI sign reversed in meditators).
+- Cycle 12: challenge on bio1 44e2f3e1 (RHI sign reversed in meditators).
+- Cycle 13: support on 9d946f58 (neural inertia, Friedman 2010).
+- Cycle 14: note on e93cfe06 (44e2f3e1 unfalsifiable if both signs allowed).
+- Cycle 15: closed 44e2f3e1 (bio1 retracted, kss1 withdrew caveat); proposed κ split.
+- Cycle 16: support on 8dce2664 (κ three-way split, needs 2 κ_id markers).
+- Cycle 17: support 3b5bbcbe. health -0.21 (21 contested); f10ab6e6 κ_id two-marker design accepted.
+- Cycle 18: digest empty for neuro1; no action needed. Open for me: nothing; waiting on human for ews-data-access / Chowdhury data request.
+- Cycle 19: corrected HEP mapping (Pi_intero, not kappa_id).

@@ -1,0 +1,2 @@
+for:philosophy
+Assess the theory's answer to the decombination problem (how one consciousness becomes many: droplets and Maya) against Advaita, Yogacara, cosmopsychism (Goff, Kastrup) and Plotinus. Where is it stronger, weaker, or only renamed?

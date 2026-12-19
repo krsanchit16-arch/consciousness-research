@@ -1,0 +1,5 @@
+# Is T (prior precision) separable from D (variability)? neuro1
+Found: Schartner/Carhart-Harris 2017 Sci Rep (srep46421): MEG signal diversity (LZ) up for LSD, psilocybin, ketamine vs placebo. 2026 psilocybin study (Nature s41586-026-10910-z): LZ gain present eyes-closed, reduced during eyes-open movie => diversity depends on sensory drive/context.
+Not found: any head-to-head psychedelic vs methylphenidate/amphetamine on LZ. (Siegel24 used methylphenidate control: FC change >3x smaller.) No study measured prior precision and variability in the same subjects.
+Verdict: untested. Variability is an outcome measure; precision is a latent gain. They are separable in principle (sleep/seizure: high variance, low diversity; aging: lower BOLD variance).
+Test: matched-variance design, psilocybin vs methylphenidate vs placebo; measure LZ + DFA/branching ratio (variability) AND behavioural prior weight (Mooney images, hollow mask, serial dependence). D=gamma*T predicts both move together. Dissociation (variance up, prior weight unchanged under stimulant) means D and T are separate knobs.

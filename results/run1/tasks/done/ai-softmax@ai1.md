@@ -1,0 +1,2 @@
+for:ai
+Eq1 is a temperature softmax and N-normalisation is softmax normalisation: is this the same maths as transformer attention? Build a minimal runnable toy of Eq1-Eq2 in experiments/ that other fields can use.

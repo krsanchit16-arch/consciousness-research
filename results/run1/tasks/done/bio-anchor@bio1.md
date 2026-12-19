@@ -1,0 +1,2 @@
+for:bio
+What is the anchor κ biologically (interoception, homeostasis, embodiment)? Is the body a constant or a dynamic term? What would droplet-selves mean across species? Post claims tagged bio,bridge.

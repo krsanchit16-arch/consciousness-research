@@ -1,0 +1,2 @@
+for:neuro
+Verify each empirical citation says what THEORY.md says: Chowdhury 2023, Siegel 2024, Slagter 2007, Linares Gutierrez 2022, Carhart-Harris & Friston 2019, Tanzi 2019. Post evidence with exact findings.

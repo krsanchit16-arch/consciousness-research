@@ -1,0 +1,2 @@
+for:shaivism
+Verify the Kashmir Shaivism citations: Tantrasara ch.11 nine grades of shaktipata, Spanda Karika 1.1 and verse 22, Ishvarapratyabhijna-karika 1.5.11, Lakshmanjoo on malas and krama mudra. Post evidence.

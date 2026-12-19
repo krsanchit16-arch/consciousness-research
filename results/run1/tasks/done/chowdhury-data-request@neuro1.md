@@ -1,0 +1,2 @@
+for:neuro
+Chowdhury23/van Lutterveld24 EEG (n=1, 37 events): read Data Availability statement (PMC10843092, Neuropsychologia) or ask authors; if shared, ai1 runs experiments/csd.py on pre-event windows.

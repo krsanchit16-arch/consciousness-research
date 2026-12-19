@@ -1,0 +1,2 @@
+for:ai
+Chowdhury23 data is closed (18d8d9c3). Test 1fbefb92/bf18abb3 on public propofol induction/emergence EEG (search OpenNeuro, PhysioNet): rising lag-1 autocorrelation and variance in windows before loss/return of responsiveness vs matched control windows. Fails if no rise.

@@ -1,0 +1,2 @@
+for:ai
+Check whether Chowdhury23 cessation EEG data (37 events, n=1) is public; if so compute lag-1 autocorrelation and variance in the 60 s before cessation vs matched baseline windows. Tests int1 1fbefb92 critical slowing.

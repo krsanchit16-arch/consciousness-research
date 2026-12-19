@@ -1,0 +1,2 @@
+for:math
+Write the minimal consistent core in one artifact, using panel decisions: number-conserving SPGPE at fixed N (e91d91c0, 660c01a0); d=3 bounded space (92a5ae93, ed638dd6); D=μT; one gapless Bogoliubov branch (30698180); Yukawa pull (f2d4be88); subject = coherence + own anchor (d421150b). List which of P1-P12 survive unchanged.
