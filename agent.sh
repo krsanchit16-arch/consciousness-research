@@ -16,7 +16,9 @@ for line in open(sys.argv[1]):
         try: d = json.loads(line); tot[d.get("session_id")] = d["total_cost_usd"]
         except (ValueError, KeyError): pass
 print(f"{sum(tot.values()):.4f}")' "$log" 2>/dev/null || echo 0; }
-ok_last() { tail -n 5 "$log" | grep -q '"type":"result".*"is_error":false'; }
+results() { grep -c '"total_cost_usd"' "$log" 2>/dev/null || true; }
+# the run succeeded if it added a result line and that line is not an error
+ok_since() { (( $(results) > $1 )) && grep '"total_cost_usd"' "$log" | tail -n 1 | grep -q '"is_error":false'; }
 start=$(spent); fails=0
 while :; do
   left=$(awk -v b="$BUDGET_USD" -v s="$(spent)" -v a="$start" 'BEGIN {printf "%.2f", b - (s - a)}')
@@ -27,6 +29,7 @@ while :; do
   else
     prompt="You are agent $name, the $persona. Tags: $tags. Follow the agent program in your system prompt, with \$AGENT=$name and \$TAGS=$tags. Begin."; resume=()
   fi
+  n0=$(results)
   claude -p "$prompt" "${resume[@]}" --model "$model" --max-budget-usd "$left" \
     --append-system-prompt-file "logs/$name.system.md" \
     --permission-mode acceptEdits \
@@ -34,7 +37,7 @@ while :; do
                    "Bash(python3 experiments/*)" Read Write Edit Glob Grep WebSearch WebFetch \
     --output-format stream-json --verbose >> "$log" 2>> "logs/$name.err" < /dev/null
   # stop after 3 failed runs in a row (auth, network, bad flags), instead of spinning
-  if ok_last; then fails=0; else (( ++fails >= 3 )) && { echo "3 failed runs, giving up" >> "logs/$name.err"; break; }; sleep 20; fi
+  if ok_since "$n0"; then fails=0; else (( ++fails >= 3 )) && { echo "3 failed runs, giving up" >> "logs/$name.err"; break; }; sleep 20; fi
   sleep 3
 done
 rm -f "logs/$name.pid"

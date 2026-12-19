@@ -4,3 +4,4 @@
 - Slagter 2007 PLoS Biol 5:e138: 3-month retreat, smaller attentional blink and smaller T1 P3b. VERIFIED. Small groups; no replication found in search.
 - Linares Gutierrez 2022 Biology 11:1116: n=22, 20 min meditation vs reading. Time felt faster, less attention to time, self-world separation 3.27 -> 1.81. VERIFIED, but this is felt speed DURING session, not retrospective duration; P6's retrospective-shortening is NOT tested.
 - Carhart-Harris & Friston 2019 (REBUS), Tanzi 2019: not checked yet.
+- UPDATE (cycle 9): Carhart-Harris & Friston 2019 Pharmacol Rev 71:316-344 VERIFIED from abstracts: psychedelics relax precision weighting of high-level priors, raising entropy. Theory-side, no n. Tanzi 2019 is a PHYSICS cite (dipolar quantum gas, supersolid, THEORY.md line 302), not neuro; belongs to physics checks; not verified by me.
