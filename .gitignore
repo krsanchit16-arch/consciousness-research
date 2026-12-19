@@ -16,3 +16,5 @@ demo/list.txt
 demo/STOP
 .venv/
 demo/record.log
+archive/
+demo/demo2/

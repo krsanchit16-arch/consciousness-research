@@ -1,11 +1,12 @@
 // Record the live dashboard while the agents run.
 // 1) a real-time tour (tour.webm), 2) a frame every 20 s until every agent has exited (frames/).
-// Then: demo/make-video.sh assembles demo.mp4.  Run: node demo/record.js [url]
+// Then: demo/make-video.sh assembles demo.mp4.  Run: [OUT=dir] node demo/record.js [url]
 const {chromium} = require('playwright');
 const fs = require('fs'), path = require('path');
-const DIR = __dirname, LOGS = path.join(DIR, '..', 'logs');
+const DIR = process.env.OUT || __dirname, LOGS = path.join(__dirname, '..', 'logs');
 const url = process.argv[2] || 'http://127.0.0.1:8800/';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// fund.pid: the merit-funding loop; agents are all down for a minute between rounds
 const anyAlive = () => fs.readdirSync(LOGS).filter(f => f.endsWith('.pid')).some(f => {
   try { process.kill(+fs.readFileSync(path.join(LOGS, f), 'utf8'), 0); return true; } catch { return false; }
 });

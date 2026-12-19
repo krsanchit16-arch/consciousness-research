@@ -1,0 +1,78 @@
+{
+ "round": 1,
+ "round_start": 1797689142.4667118,
+ "spent_at_start": 0.0,
+ "referee_usd": 0.0,
+ "agents": {
+  "math1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0
+  },
+  "phys1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0
+  },
+  "neuro1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0
+  },
+  "bio1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0
+  },
+  "ai1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0
+  },
+  "kss1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0
+  },
+  "phil1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0
+  },
+  "int1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0
+  }
+ },
+ "roles": {},
+ "retired": [],
+ "persona_of": {
+  "math1": "mathematician",
+  "phys1": "physicist",
+  "neuro1": "neuroscientist",
+  "bio1": "biologist",
+  "ai1": "ai_researcher",
+  "kss1": "shaivism_scholar",
+  "phil1": "comparative_philosopher",
+  "int1": "integrator"
+ },
+ "baseline": 0.0,
+ "cap": 25.0
+}
