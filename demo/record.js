@@ -9,9 +9,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const anyAlive = () => fs.readdirSync(LOGS).filter(f => f.endsWith('.pid')).some(f => {
   try { process.kill(+fs.readFileSync(path.join(LOGS, f), 'utf8'), 0); return true; } catch { return false; }
 });
+const size = {width: 1600, height: 1000};
 (async () => {
   const b = await chromium.launch();
-  const size = {width: 1600, height: 1000};
+  if (!fs.existsSync(path.join(DIR, 'tour.webm'))) {  // tour once; a restart only adds frames
   const ctx = await b.newContext({viewport: size, recordVideo: {dir: DIR, size}});
   const p = await ctx.newPage();
   await p.goto(url); await sleep(4000);
@@ -24,10 +25,11 @@ const anyAlive = () => fs.readdirSync(LOGS).filter(f => f.endsWith('.pid')).some
   await click('[data-v=agents]'); await sleep(15000);
   await click('[data-v=network]'); await sleep(40000);
   const v = p.video(); await ctx.close(); fs.renameSync(await v.path(), path.join(DIR, 'tour.webm'));
+  }
   // time-lapse
   const fdir = path.join(DIR, 'frames'); fs.mkdirSync(fdir, {recursive: true});
   const p2 = await b.newPage({viewport: size}); await p2.goto(url); await sleep(4000);
-  let i = 0;
+  let i = fs.readdirSync(fdir).length;
   while (true) {
     await p2.screenshot({path: path.join(fdir, String(i++).padStart(5, '0') + '.png')});
     if (i % 3 === 0) await p2.locator('#net .node').nth((i / 3) % 8).dispatchEvent('click').catch(() => {});
