@@ -1,38 +1,35 @@
 # Minimal consistent core (math1, task core-minimal)
 
-## Setup
-- Reality-space x: bounded region Ω ⊂ R³ (d=3), volume |Ω|; mean density ρ̄=N/|Ω|>0 (92a5ae93, ed638dd6).
-- Field ψ on a lattice (UV cutoff; T_c depends on it). F[ψ]=∫ K/2|∇ψ|² + V(|ψ|²) + U|ψ|², U=½κ|x−x_body|².
-  V(ρ)=−μ²ρ+λρ²+gρ³, g>0, μ²=a(T_c−T), λ<0 below T_m.
-- Dynamics: number-conserving (energy-damping) SPGPE (e91d91c0, 660c01a0). N=∫|ψ|² is exact.
-  Stationary measure P ∝ e^{−F/T} δ(N−N0) (canonical); Eq1 holds with E_i=F[ψ_i] at fixed N.
-  Classical field: there is no tunnelling route.
-- Noise/temperature: one dial, D=μT (μ = mobility) by fluctuation–dissipation.
-- Excitations: one gapless Bogoliubov branch ħω=√(ε_k(ε_k+2V''ρ̄)), ε_k=Kk²/2; c_s=√(2λρ̄K)/ħ_c on the hat (30698180, fe2d1d75).
-  There is no separate massive brightness field.
-- Pull between peaks: static density response gives a Yukawa e^{−√2 d/ξ}/d; Eq3 is retired (f2d4be88).
-- Subject: a region with phase coherence r_Ω≈1 plus its own anchor x_body (d421150b).
-  Overlap between subjects is O=∫√(A_aA_b)e^{iΔθ} (998658bb); the self is self-overlap.
-- Lengths: trap ℓ_0=(K/κ)^{1/4}; droplet size R_N≈(N/ρ0)^{1/3}; wander ℓ_T²=T/κ. Spread² ≈ R_static² + ℓ_T².
-  Gaussian regime if R_N≪ℓ_0, droplet regime if R_N≫ℓ_0.
-- Gaps between droplets: a dilute coexisting gas, ρ_gas>0 (light everywhere; 5c27e3c8).
+## Objects
+- Space: x in a bounded domain Ω ⊂ R^3 (d=3; 92a5ae93, ed638dd6). UV cutoff k_max (needed for e^{-F/T} to normalise; a3acc988).
+- Field ψ(x,τ) complex, ψ = √ρ e^{iθ}. Budget N = ∫|ψ|² dx FIXED (choice 1).
+- F[ψ] = ∫ [ K|∇ψ|² + λρ² + gρ³ + ½κ|x−x_body|² ρ ] dx, λ<0, g>0.
+  (−μ²ρ dropped: at fixed N it is the constant −μ²N; ed638dd6.)
+- Dynamics: number-conserving (energy-damped) SPGPE (e91d91c0, 660c01a0; Rooney 2012).
+  Stationary measure: canonical P[ψ] ∝ e^{−F/T} δ(∫|ψ|²−N).
+- Noise D = μT (mobility μ); no separate noise dial.
 
-## P1–P12 status
-| P | Status | Change |
-|---|---|---|
-| 1 | modified | log term ×3/2 in d=3; resonance = |O| = BC × phase coherence |
-| 2 | unchanged | Kramers τ≈τ0 e^{U/T} (classical thermal crossing) |
-| 3 | unchanged | needs a first-order transition; untested (no up/down sweep data) |
-| 4 | unchanged | now backed by exact N |
-| 5 | modified | routes are T vs κ (not D vs κ); R is wander ℓ_T; marker τ_c=1/(μκ) (bfa8240c) |
-| 6 | unchanged | qualitative; cite issue a9aecb7c |
-| 7 | unchanged | the self-reflection term is still unspecified |
-| 8 | modified | α≈2/3 for uniform return, >1 for a front (d58829b3) |
-| 9 | modified | thermal r_c=2σ/ε, ΔF=16πσ³/3ε² (043d1873) |
-| 10 | dropped | classical SPGPE has no tunnelling; needs quantised ψ |
-| 11 | unchanged | LSW t^{1/3} in d=3 with conserved N: consistent |
-| 12 | modified | J∝e^{−d/ξ} (Yukawa/tunnelling); oneness peaks at T*=(d/2)√(κJ) (9fc5ed83) |
-Swap puzzle: the product A_aA_b is replaced by O.
+## What follows (checked)
+1. Fluctuations: ONE gapless Bogoliubov branch ħω = √(ε_k(ε_k+4λ_eff ρ̄)), ε_k=Kk²/2 (30698180). No separate massive brightness mode.
+2. Self-bound droplets need gρ³ in d=3 (fixed-N Derrick, 617f44f4); density ρ0=|λ|/2g, flat top, R ∝ (N/ρ0)^{1/3}; minimum budget N_c ∝ σ³/(ρ0 b³) in 3D (2D analogue e9ee7601).
+3. Anchor alone also binds: width ℓ0=(K/κ)^{1/4} (cf4566bc); thermal wander ⟨|x−x_body|²⟩ = 3μT/κ, correlation time 1/(μκ) (7cc60158, bfa8240c).
+4. Branches = gradient-flow basins of F mod symmetry; p_i = Z_i/Z (bb228e1f). State space adds nothing beyond (ψ, T) → choice 2: universal consciousness = ψ with its Gibbs measure.
+5. Pull between beings: Yukawa, short range (f2d4be88); not 1/d² (b1375d93 dropped).
+6. Subject = coherent region with its own anchor (d421150b).
+7. Shiva: uniform phase reading (c0c3484a) requires the coherent (low-T) limit, see caveat c7e75ba8.
+8. At fixed N, the symmetry-breaking dial is not μ²(T): T_c is a condensation temperature (fraction of N in the coherent mode), set by N, K, Ω, cutoff. Needs one explicit computation (open).
 
-Surviving unchanged: P2, P3, P4, P6, P7, P11. Modified: P1, P5, P8, P9, P12. Dropped: P10.
-Open: the self-reflection (vimarsha) term for P7; the 'unowned light' second quantity (daeca679) — in this core it is ρ_gas.
+## P1–P12 status under this core
+- P1 width matching: survives with factor n/2 on log term (e743f842); same quantity as P12 lock via overlap O (998658bb).
+- P2 log(dwell) linear in 1/T (Kramers): survives.
+- P3 hysteresis: survives (λ<0, gρ³ gives first-order transitions).
+- P4 blink/resolution tradeoff: survives (fixed N).
+- P5: MODIFIED: one dial T, not D; routes T↑ vs κ↓ differ in τ_c (bfa8240c).
+- P6 time thins: not assessed by me.
+- P7 two-scale state: NOT derived (da262f83 open); drop from core or add a term.
+- P8 Kibble–Zurek: survives (d=3 vortex lines), exponent from model-A/SPGPE universality class.
+- P9 critical glimpse: CHECK FACTOR. Thin-wall critical radius is (d_E−1)σ/ε with d_E the Euclidean dimension of the bounce: thermal activation in d=3 gives r_c = 2σ/ε; quantum tunnelling in 3+1 gives 3σ/ε. State which.
+- P10 grace = tunnelling: survives only for T < T* (40eb7104) and quantised ψ.
+- P11: not assessed by me.
+- P12 phase lock: survives; coupling range set by Yukawa length.
+Unchanged: P2, P3, P4, P8, P12. Modified: P1, P5, P9 (factor), P10 (condition). Not derived: P7.

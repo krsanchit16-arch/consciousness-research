@@ -1,0 +1,10 @@
+inertial: predicted K_c=0.440, omega=1.095
+  K=0.352 late/early amplitude ratio=0.0139
+  K=0.418 late/early amplitude ratio=0.345
+  K=0.462 late/early amplitude ratio=3.4
+  K=0.528 late/early amplitude ratio=124
+overdamped (a=W^2=1, tau=1):
+  K=1 ratio=6.53e-28
+  K=10 ratio=6.58e-28
+  K=100 ratio=7.06e-28
+  K=1000 ratio=6.6e-28

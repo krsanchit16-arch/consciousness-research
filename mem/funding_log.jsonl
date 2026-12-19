@@ -12,3 +12,4 @@
 {"t": 1797694293.1176586, "event": "run_started", "cap": 25.0, "baseline": 0.0}
 {"t": 1797694436.407329, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
 {"t": 1797694454.51567, "event": "allocated", "round": 6, "pool": 16.19, "tranche": 6.48, "budgets": {"math1": 0.4, "phys1": 1.71, "neuro1": 0.4, "bio1": 1.71, "ai1": 0.4, "kss1": 0.4, "phil1": 0.4, "int1": 0.2}}
+{"t": 1797695136.6551619, "event": "run_started", "cap": 25.0, "baseline": 0.0}
