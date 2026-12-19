@@ -1,8 +1,8 @@
 {
- "round": 9,
- "round_start": 1797695834.0284898,
+ "round": 14,
+ "round_start": 1797696117.4057033,
  "spent_at_start": 0.0,
- "referee_usd": 0.6309672,
+ "referee_usd": 1.1793299999999998,
  "agents": {
   "math1": {
    "dry": 2,
@@ -17,27 +17,23 @@
    "vpd": 0.0
   },
   "phys1": {
-   "dry": 0,
-   "budget": 0.57,
-   "value_total": 3.445,
+   "dry": 6,
+   "budget": 0.06,
+   "value_total": 3.889,
    "probation": false,
-   "spent_at_round": 3.7783466,
-   "value": 0.667,
-   "fundable": true,
-   "best": {
-    "id": "8e71808f",
-    "v": 0.44,
-    "why": "Shows the theory's central T_c is cutoff-dependent: known classical-field physics, but consequential here. Factors of 2 depend on convention."
-   },
-   "items": 2,
-   "vpd": 0.6933408768820735
+   "spent_at_round": 5.0631216000000006,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
   },
   "neuro1": {
-   "dry": 1,
-   "budget": 0.4,
+   "dry": 7,
+   "budget": 0.06,
    "value_total": 0.555,
    "probation": false,
-   "spent_at_round": 2.5737673000000014,
+   "spent_at_round": 3.366246800000003,
    "value": 0,
    "fundable": false,
    "best": null,
@@ -81,11 +77,11 @@
    "vpd": 0.0
   },
   "phil1": {
-   "dry": 3,
-   "budget": 0.2,
+   "dry": 9,
+   "budget": 0.06,
    "value_total": 0.111,
    "probation": false,
-   "spent_at_round": 1.7916823000000004,
+   "spent_at_round": 2.350875200000001,
    "value": 0,
    "fundable": false,
    "best": null,
@@ -93,27 +89,27 @@
    "vpd": 0.0
   },
   "int1": {
-   "dry": 3,
-   "budget": 0.2,
-   "value_total": 0.0,
+   "dry": 9,
+   "budget": 0.06,
+   "value_total": 0.888,
    "probation": false,
-   "spent_at_round": 1.5173485999999998,
-   "value": 0,
+   "spent_at_round": 2.1682516,
+   "value": 0.333,
    "fundable": false,
    "best": null,
-   "items": 0,
-   "vpd": 0.0
+   "items": 1,
+   "vpd": 1.6666666666666665
   }
  },
  "roles": {
   "mathematician": 0.167,
-  "physicist": 3.445,
+  "physicist": 3.889,
   "neuroscientist": 0.555,
   "biologist": 0.722,
   "ai_researcher": 0.778,
   "shaivism_scholar": 0,
   "comparative_philosopher": 0.111,
-  "integrator": 0.0
+  "integrator": 0.888
  },
  "retired": [
   "math1",

@@ -1,0 +1,9 @@
+round 14 · team $23.78 of $25.00 · referee $1.18
+phys1    physicist                spent $ 5.20  next $0.06  value  0.00 (total  3.89)  dry 6 
+int1     integrator               spent $ 2.30  next $0.06  value  0.33 (total  0.89)  dry 9 
+ai1      ai_researcher            spent $ 1.68  next $0.40  value  0.56 (total  0.78)  dry 2 retired
+bio1     biologist                spent $ 4.11  next $0.40  value  0.00 (total  0.72)  dry 2 retired
+neuro1   neuroscientist           spent $ 3.48  next $0.06  value  0.00 (total  0.56)  dry 7 
+math1    mathematician            spent $ 1.69  next $0.40  value  0.00 (total  0.17)  dry 2 retired
+phil1    comparative_philosopher  spent $ 2.48  next $0.06  value  0.00 (total  0.11)  dry 9 
+kss1     shaivism_scholar         spent $ 1.65  next $0.40  value  0.00 (total  0.00)  dry 2 retired

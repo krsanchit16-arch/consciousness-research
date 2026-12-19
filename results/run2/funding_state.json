@@ -1,0 +1,177 @@
+{
+ "round": 14,
+ "round_start": 1797696117.4057033,
+ "spent_at_start": 0.0,
+ "referee_usd": 1.1793299999999998,
+ "agents": {
+  "math1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.167,
+   "probation": false,
+   "spent_at_round": 1.3509839999999997,
+   "value": 0.0,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.0
+  },
+  "phys1": {
+   "dry": 6,
+   "budget": 0.06,
+   "value_total": 3.889,
+   "probation": false,
+   "spent_at_round": 5.0631216000000006,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "neuro1": {
+   "dry": 7,
+   "budget": 0.06,
+   "value_total": 0.555,
+   "probation": false,
+   "spent_at_round": 3.366246800000003,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "bio1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.722,
+   "probation": false,
+   "spent_at_round": 3.8025085000000005,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "ai1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.778,
+   "probation": false,
+   "spent_at_round": 1.3730179000000005,
+   "value": 0.556,
+   "fundable": false,
+   "best": null,
+   "items": 3,
+   "vpd": 1.7952784392481178
+  },
+  "kss1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 1.3359114999999995,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "phil1": {
+   "dry": 9,
+   "budget": 0.06,
+   "value_total": 0.111,
+   "probation": false,
+   "spent_at_round": 2.350875200000001,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "int1": {
+   "dry": 9,
+   "budget": 0.06,
+   "value_total": 0.888,
+   "probation": false,
+   "spent_at_round": 2.1682516,
+   "value": 0.333,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 1.6666666666666665
+  }
+ },
+ "roles": {
+  "mathematician": 0.167,
+  "physicist": 3.889,
+  "neuroscientist": 0.555,
+  "biologist": 0.722,
+  "ai_researcher": 0.778,
+  "shaivism_scholar": 0,
+  "comparative_philosopher": 0.111,
+  "integrator": 0.888
+ },
+ "retired": [
+  "math1",
+  "ai1",
+  "kss1",
+  "bio1"
+ ],
+ "persona_of": {
+  "math1": "mathematician",
+  "phys1": "physicist",
+  "neuro1": "neuroscientist",
+  "bio1": "biologist",
+  "ai1": "ai_researcher",
+  "kss1": "shaivism_scholar",
+  "phil1": "comparative_philosopher",
+  "int1": "integrator"
+ },
+ "baseline": 0.0,
+ "cap": 25.0,
+ "bonus_applied": [],
+ "rows": {
+  "math1": {
+   "name": "math1",
+   "persona": "mathematician",
+   "model": "opus",
+   "tags": "math,core,bridge"
+  },
+  "phys1": {
+   "name": "phys1",
+   "persona": "physicist",
+   "model": "opus",
+   "tags": "physics,core,bridge"
+  },
+  "neuro1": {
+   "name": "neuro1",
+   "persona": "neuroscientist",
+   "model": "sonnet",
+   "tags": "neuro,bridge"
+  },
+  "bio1": {
+   "name": "bio1",
+   "persona": "biologist",
+   "model": "sonnet",
+   "tags": "bio,bridge"
+  },
+  "ai1": {
+   "name": "ai1",
+   "persona": "ai_researcher",
+   "model": "sonnet",
+   "tags": "ai,bridge"
+  },
+  "kss1": {
+   "name": "kss1",
+   "persona": "shaivism_scholar",
+   "model": "sonnet",
+   "tags": "shaivism,core,bridge"
+  }
+ },
+ "paused_at": {
+  "math1": 1797695579.8530931,
+  "ai1": 1797695579.8628783,
+  "kss1": 1797695579.875275,
+  "bio1": 1797695833.9235625
+ }
+}
