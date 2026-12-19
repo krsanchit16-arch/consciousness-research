@@ -88,7 +88,8 @@ Budget follows results, not seats. A round = agents run on their tranche, then s
    nobody in that field active) revives it. At least `min_fields` fields and one of
    `keep_one_of` stay active; those kept only for the mix, and protected agents, get
    `floor_usd` as reviewers. New seats are for overflow only: a funded agent used
-   `saturated_at` of its budget and left an open task for its own field.
+   `saturated_at` of its budget and opened a task for its own field that round. Only rounds
+   with money count toward pausing; a first miss earns a second-chance `probation_usd`.
 5. **Breakthroughs.** Referee nominates (3/3/2 + 2 cross-field supports, unchallenged); the
    human accepts with `fund.py reward`. Reward: bonus research budget (raises the cap by the
    same amount) and an unscored free-time session, under a separate `reward_pool_usd`.

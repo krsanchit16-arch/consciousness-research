@@ -22,12 +22,13 @@ Scoring, per agent per round
      promise>=2, sound>=1). Otherwise it gets nothing, however much it posted.
   4. Next round's tranche (tranche_fraction of what is left) is split among fundable agents
      in proportion to value per dollar spent, at most max_share each.
-  5. Not fundable for retire_after_rounds rounds in a row: paused (unless protected), and its
+  5. Only rounds with money count. After a first miss an agent gets probation_usd for a second try;
+     not fundable for retire_after_rounds funded rounds in a row: paused (unless protected), and its
      money goes to the funded agents. Its conversation is kept; it is revived on probation when a
      task for its field is opened and nobody in that field is active. At least min_fields fields
      and one keep_one_of field stay active; agents kept for that get floor_usd as reviewers.
-  6. A new seat only for overflow: a funded agent spent saturated_at of its budget and left an open
-     task for its own field. The new instance (max max_per_role per field) starts on probation_usd.
+  6. A new seat only for overflow: a funded agent spent saturated_at of its budget and opened a
+     task for its own field this round. The new instance (max max_per_role per field) starts on probation_usd.
 
 Breakthroughs
   An item rated at breakthrough.bar (default 3/3/2) with min_cross_supports supports from
@@ -263,7 +264,8 @@ def allocate(st, res):
         s |= {"value": round(a["value"], 3), "fundable": a["fundable"], "best": a["best"],
               "items": a["items"], "vpd": a["value"] / used}
         s["value_total"] = round(s["value_total"] + a["value"], 3)
-        s["dry"] = 0 if a["fundable"] else s["dry"] + 1
+        had = s.get("budget", 0) >= 0.1   # this round's budget (overwritten below)
+        s["dry"] = 0 if a["fundable"] else s["dry"] + had   # only rounds with money count against you
         st["roles"][r["persona"]] = round(st["roles"].get(r["persona"], 0) + a["value"], 3)
     # 1. pause agents with nothing fundable for retire_after_rounds rounds; their money goes to the rest.
     #    Keep at least min_fields fields and one of keep_one_of active, so cross-field review still works.
@@ -301,7 +303,7 @@ def allocate(st, res):
         s = st["agents"][r["name"]]
         used = spent(r["name"]) - s.get("spent_at_round", 0)
         if not (s["fundable"] and s["budget"] >= 0.1 and used >= CFG["saturated_at"] * s["budget"]
-                and open_for(field(r)) and sum(field(x) == field(r) for x in keep) < CFG["max_per_role"]):
+                and open_for(field(r), st["round_start"]) and sum(field(x) == field(r) for x in keep) < CFG["max_per_role"]):
             continue
         prefix, k = re.sub(r"\d+$", "", r["name"]), 2
         while f"{prefix}{k}" in st["persona_of"]:
@@ -318,6 +320,9 @@ def allocate(st, res):
     fund = {r["name"]: st["agents"][r["name"]]["vpd"] for r in keep if st["agents"][r["name"]]["fundable"]}
     probation = [r["name"] for r in keep if st["agents"][r["name"]]["probation"]]
     budgets = {n: round(min(CFG["probation_usd"], tranche / max(1, len(keep))), 2) for n in probation}
+    retry = [r["name"] for r in keep if 0 < st["agents"][r["name"]]["dry"] < CFG["retire_after_rounds"]
+             and r["name"] not in fund and r["name"] not in floor and r["name"] not in probation]
+    budgets |= {n: round(min(CFG["probation_usd"], tranche / max(1, len(keep))), 2) for n in retry}  # a second chance
     budgets |= {n: round(min(CFG["floor_usd"], tranche / max(1, len(keep))), 2) for n in floor if n not in fund}
     rest = tranche - sum(budgets.values())
     tot = sum(fund.values()) or 1
