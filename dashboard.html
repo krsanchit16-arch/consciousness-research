@@ -281,6 +281,16 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
 
 <script>
 const SNAP = window.SNAPSHOT || null;
+/* Relay mode: a snapshot hosted on claude.ai. Buttons and Steer queue commands in the page's
+   database; Claude applies them in the container at the next refresh (relay.py). */
+const RELAY = !!(SNAP && SNAP.relay);
+let DB = null;
+async function queue(cmd){
+  if (!DB) throw new Error("queue unavailable here: type the command in the Claude chat instead");
+  const id = Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+  await DB.doc("cmds/" + id).set({...cmd, t: Date.now(), status: "pending"});
+  return "queued · applies at next refresh";
+}
 const FIELD_COLORS = {math:"#6e8bff",physics:"#38e1ff",neuro:"#ff5fa2",bio:"#5dff9b",ai:"#ffd24a",shaivism:"#ff9a3c",
   philosophy:"#c77dff",integrator:"#b8c7d6",human:"#ffffff",commons:"#5ee7ff"};
 const KIND_COLORS = {claim:"#6e8bff",prediction:"#9d7bff",evidence:"#ffc145",support:"#4dffb0",challenge:"#ff4d6d",
@@ -761,8 +771,9 @@ function renderHeader(){
   setNum("s-msgs", G.n); setNum("s-br", G.nb);
   setNum("s-tok", S.agents.reduce((a,x) => a + x.tokens.in + x.tokens.out + x.tokens.cache_read, 0), fmtK);
   $("jev").replaceChildren(); const j = el("span", S.jev ? "on" : null); j.append(el("i"), S.jev ? "JEVOS GATE ONLINE" : "JEVOS GATE OFFLINE"); $("jev").append(j);
-  $("live").textContent = SNAP ? "SNAPSHOT " + new Date(S.t*1000).toLocaleString() : (replaying ? "REPLAYING…" : "SYNC " + new Date(S.t*1000).toLocaleTimeString());
-  $("mode").textContent = SNAP ? "SNAPSHOT" : replaying ? "REPLAY" : "LIVE";
+  $("live").textContent = RELAY ? `UPDATED ${new Date(S.t*1000).toLocaleTimeString()} · NEXT ≈ ${new Date((S.t + S.relay*60)*1000).toLocaleTimeString()}`
+    : SNAP ? "SNAPSHOT " + new Date(S.t*1000).toLocaleString() : (replaying ? "REPLAYING…" : "SYNC " + new Date(S.t*1000).toLocaleTimeString());
+  $("mode").textContent = RELAY ? "RELAY" : SNAP ? "SNAPSHOT" : replaying ? "REPLAY" : "LIVE";
   $("s-cap").textContent = S.budget != null ? "$" + S.budget : "–";
   setNum("m-on", S.agents.filter(a => a.status === "running").length); setNum("m-tasks", S.tasks.taken.length); setNum("m-open", openCells());
   drawGauge(); drawFlux();
@@ -815,14 +826,15 @@ async function ctl(agent, action, btn){
   btn.classList.remove("arm"); if (btn.dataset.t) btn.textContent = btn.dataset.t;
   $("ctlmsg").textContent = "▸ " + action + " " + agent + "…";
   try {
+    if (RELAY) { $("ctlmsg").textContent = "▸ " + action + " " + agent + " " + await queue({type:"ctl", agent, action}); return; }
     const r = await (await fetch("/api/ctl", {method:"POST", body:JSON.stringify({agent, action})})).json();
     $("ctlmsg").textContent = (r.error ? "✕ " + r.error : "▸ " + r.ok.split("\n").slice(-2).join(" · ")).slice(0, 160);
-  } catch (e) { $("ctlmsg").textContent = "✕ link lost"; }
-  tick();
+  } catch (e) { $("ctlmsg").textContent = "✕ " + (RELAY ? e.message : "link lost"); }
+  if (!RELAY) tick();
 }
 function renderAgentCtl(){
   const box = $("agctl"); box.replaceChildren();
-  const a = sel && S.agents.find(x => x.name === sel); if (!a || !S.live) return;
+  const a = sel && S.agents.find(x => x.name === sel); if (!a || !(S.live || RELAY)) return;
   const on = a.status !== "stopped" && a.status !== "not started";
   const btns = on ? (a.status === "paused" ? [["resume","⏵ Resume","play"]] : [["pause","⏸ Pause","pause"]]).concat([["stop","⏹ Stop","stop"]])
                   : [["start", a.status === "stopped" ? "▶ Continue" : "▶ Start", "play"]];
@@ -869,11 +881,25 @@ document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
 $("replay").onclick = startReplay;
 $("ff").oninput = renderFeed; $("cf").onchange = renderClaims; $("cq").oninput = renderClaims;
 $("steerbtn").onclick = () => $("steer").classList.toggle("on");
-if (SNAP) { $("steerbtn").style.display = "none"; $("allctl").style.display = "none"; }
+if (SNAP && !RELAY) { $("steerbtn").style.display = "none"; $("allctl").style.display = "none"; }
+if (RELAY) (async () => {
+  DB = await window.claude?.use?.("db").catch(() => null) || null;
+  if (!DB) { $("ctlmsg").textContent = "buttons need the claude.ai page; or type e.g. “pause all” in the chat"; return; }
+  DB.collection("cmds").onSnapshot(q => {
+    const docs = q.docs.map(d => d.data()), pend = docs.filter(c => c.status === "pending").length;
+    const last = docs.filter(c => c.status !== "pending").sort((a, b) => b.t - a.t)[0];
+    $("ctlmsg").textContent = (pend ? `▸ ${pend} queued for next refresh` : "") + (last ? `${pend ? " · " : "▸ "}last applied: ${last.result || last.status}`.slice(0, 160) : "");
+  }, () => {});
+})();
 document.querySelectorAll("#allctl [data-a]").forEach(b => b.onclick = () => ctl("all", b.dataset.a, b));
 $("f").onsubmit = async ev => {
   ev.preventDefault();
   const d = Object.fromEntries(new FormData(ev.target)); if (d.kind === "task") d.for = d.tags;
+  if (RELAY) {
+    try { $("msg").textContent = "▸ " + await queue({type:"post", ...d}); ev.target.text.value = ""; }
+    catch (e) { $("msg").textContent = "✕ " + e.message; }
+    return;
+  }
   const r = await (await fetch("/api/post", {method:"POST", body:JSON.stringify(d)})).json();
   $("msg").textContent = r.error ? "✕ " + r.error : "▸ TRANSMITTED " + r.ok;
   if (!r.error) { ev.target.text.value = ""; tick(); }

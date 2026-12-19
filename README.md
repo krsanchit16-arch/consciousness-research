@@ -5,6 +5,7 @@ Karpathy's [autoresearch](https://github.com/karpathy/autoresearch). Read `ARCHI
 
     # 1. paste your theory into THEORY.md
     # 2. edit agents.tsv (name, persona, model, tags); personas live in personas/
+    python3 -m venv .venv    # spawn.sh also creates it; agents run python inside it
     ./seed.sh                # load THEORY.md's claims, predictions, questions, tasks
     ./spawn.sh               # launch all agents in parallel (headless Claude Code)
     ./spawn.sh pause|resume|stop [name...]   # freeze / unfreeze / end; `./spawn.sh start` continues

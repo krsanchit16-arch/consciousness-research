@@ -155,6 +155,7 @@ def task_take(agent, tags=()):
         dst = MEM / "tasks" / "taken" / f"{p.stem}@{agent}.md"
         try:
             os.rename(p, dst)
+            os.utime(dst)  # the lease starts now (rename keeps the old mtime)
             return f"{p.stem}\n{dst.read_text()}"
         except FileNotFoundError:
             continue
@@ -163,6 +164,7 @@ def task_take(agent, tags=()):
 
 def task_done(agent, name):
     src = MEM / "tasks" / "taken" / f"{name}@{agent}.md"
+    (MEM / "tasks" / "done").mkdir(parents=True, exist_ok=True)
     os.rename(src, MEM / "tasks" / "done" / src.name)
 
 

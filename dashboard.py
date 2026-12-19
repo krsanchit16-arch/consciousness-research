@@ -210,6 +210,21 @@ def control(agent, action):
     return (r.stdout + r.stderr).strip() or "nothing to do"
 
 
+def human_post(d):
+    """Post to the bus as `human`: a task (name, text, for) or any message kind."""
+    split = lambda s: [x.strip() for x in (s or "").split(",") if x.strip()]
+    if d["kind"] == "task":
+        name = "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in d.get("name") or "")[:40].strip("-")
+        if not name:
+            raise ValueError("a task needs a short name")
+        return bus.task_new(name, d["text"], split(d.get("for")))
+    if d["kind"] not in bus.KINDS:
+        raise ValueError(f"kind must be task or one of {bus.KINDS}")
+    if len(d["text"]) > bus.MAX_TEXT:
+        raise ValueError(f"max {bus.MAX_TEXT} chars; put detail in an artifact")
+    return bus.post("human", d["kind"], d["text"], split(d.get("refs")), split(d.get("tags")))
+
+
 class H(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype="application/json", cookie=None):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -254,17 +269,7 @@ class H(BaseHTTPRequestHandler):
             d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             if self.path == "/api/ctl":
                 return self._send(200, {"ok": control(d["agent"], d["action"])})
-            split = lambda s: [x.strip() for x in (s or "").split(",") if x.strip()]
-            if d["kind"] == "task":
-                name = "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in d.get("name") or "")[:40].strip("-")
-                if not name:
-                    raise ValueError("a task needs a short name")
-                return self._send(200, {"ok": bus.task_new(name, d["text"], split(d.get("for")))})
-            if d["kind"] not in bus.KINDS:
-                raise ValueError(f"kind must be task or one of {bus.KINDS}")
-            if len(d["text"]) > bus.MAX_TEXT:
-                raise ValueError(f"max {bus.MAX_TEXT} chars; put detail in an artifact")
-            return self._send(200, {"ok": bus.post("human", d["kind"], d["text"], split(d.get("refs")), split(d.get("tags")))})
+            return self._send(200, {"ok": human_post(d)})
         except (ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as e:
             self._send(400, {"error": str(e)})
 
@@ -277,10 +282,15 @@ def main():
     ap.add_argument("--port", type=int, default=8800)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--snapshot", help="write a self-contained static HTML page and exit")
+    ap.add_argument("--relay", type=int, metavar="MIN", help="with --snapshot: page for claude.ai that queues "
+                    "commands for relay.py; MIN = minutes between refreshes")
     a = ap.parse_args()
     if a.snapshot:
         html = (ROOT / "dashboard.html").read_text()
-        snap = json.dumps(state(detail_all=True) | {"live": False}).replace("</", "<\\/")
+        st = state(detail_all=True) | {"live": False, "relay": a.relay}
+        for ag in st["agents"]:  # keep the page small: recent activity only
+            ag["activity"] = [e | {"x": e["x"][:600]} for e in ag["activity"][-80:]]
+        snap = json.dumps(st).replace("</", "<\\/")
         Path(a.snapshot).write_text(html.replace("<!--SNAPSHOT-->", f"<script>window.SNAPSHOT={snap}</script>"))
         return print(f"wrote {a.snapshot}")
     print(f"dashboard on http://{a.host}:{a.port}")

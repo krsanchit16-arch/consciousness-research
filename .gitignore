@@ -8,3 +8,10 @@ mem/gate_labels.jsonl
 THEORY_CURRENT.md
 __pycache__/
 !.gitkeep
+relay/
+demo/*.webm
+demo/*.mp4
+demo/frames/
+demo/list.txt
+demo/STOP
+.venv/

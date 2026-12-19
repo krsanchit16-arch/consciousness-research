@@ -8,12 +8,15 @@
 #   ./spawn.sh stop   [name...]    end the process; `start` later picks the conversation up again
 #   ./spawn.sh status           (name "all" also means every agent)
 #
-# BUDGET_USD (default 2) caps each run of each agent: Claude Code ends the run when it is spent.
-# Total worst case per start = BUDGET_USD x number of agents.
+# BUDGET_USD (default 2) caps each agent per start: agent.sh keeps the agent working until it is
+# spent, then the agent stops. Total worst case per start = BUDGET_USD x number of agents.
 # agents.tsv columns: name  persona(file in personas/)  model  tags(comma-separated)
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p logs
+# Project virtualenv: agents' `python3 bus.py …` / `gate.py` / experiments run in it.
+[[ -d .venv ]] || python3 -m venv .venv
+export PATH="$PWD/.venv/bin:$PATH"
 BUDGET_USD="${BUDGET_USD:-2}"
 
 cmd=start
@@ -48,19 +51,9 @@ names "$@" | while read -r want; do
   [[ -f "personas/$persona.md" ]] || { echo "no personas/$persona.md for $name" >&2; continue; }
   # One fixed system prompt per agent: program + persona + shared crosswalk (cached across cycles).
   cat program.md "personas/$persona.md" CROSSWALK.md > "logs/$name.system.md"
-  sid=$(grep -o '"session_id": *"[^"]*"' "logs/$name.jsonl" 2>/dev/null | tail -1 | grep -o '[0-9a-f-]\{36\}' || true)
-  if [[ -n $sid ]]; then
-    prompt="Continue the agent program loop where you left off. Read your digest first."; resume=(--resume "$sid")
-  else
-    prompt="You are agent $name, the $persona. Tags: $tags. Follow the agent program in your system prompt, with \$AGENT=$name and \$TAGS=$tags. Begin."; resume=()
-  fi
-  # setsid: the agent and its tool subprocesses form one process group, so pause/stop reach all of them.
-  setsid claude -p "$prompt" "${resume[@]}" --model "$model" --max-budget-usd "$BUDGET_USD" \
-    --append-system-prompt-file "logs/$name.system.md" \
-    --permission-mode acceptEdits \
-    --allowedTools "Bash(python3 bus.py *)" "Bash(python3 gate.py *)" "Bash(cat *)" "Bash(grep *)" \
-                   "Bash(python3 experiments/*)" Read Write Edit Glob Grep WebSearch WebFetch \
-    --output-format stream-json --verbose >> "logs/$name.jsonl" 2>> "logs/$name.err" < /dev/null &
+  # setsid: the agent loop, Claude and its tool subprocesses form one process group,
+  # so pause/stop reach all of them. agent.sh continues the conversation until the budget is spent.
+  BUDGET_USD=$BUDGET_USD setsid ./agent.sh "$name" "$persona" "$model" "$tags" < /dev/null > /dev/null 2>&1 &
   echo $! > "logs/$name.pid"
-  echo "started $name ($persona, $model, \$$BUDGET_USD cap${sid:+, resuming $sid}) pid $!"
+  echo "started $name ($persona, $model, \$$BUDGET_USD cap) pid $!"
 done
