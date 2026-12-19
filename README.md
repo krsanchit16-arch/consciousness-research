@@ -82,6 +82,15 @@ from a decision table, never a single averaged score. Reasoning: `METRICS.md`.
 These numbers are deliberately **not** wired into agent funding: every one of them is
 trivially gameable by the agents it measures.
 
+## The corpus as a nerve (`nerve.py`)
+`python3 nerve.py` writes `nerve.html`: every message a leaf, grouped field -> author, every
+citation a filament routed through that hierarchy (Holten's hierarchical edge bundling). Work
+inside one field stays near the rim; cross-field work braids through the middle, so the trunk
+you see *is* the interdisciplinary traffic — a siloed panel would render as a bare ring.
+Node size is load (how many claims rest on it), amber is an open challenge, cyan is supported
+by two or more fields. Hover any node for the message and what depends on it. `nerve.png` is a
+still of the run-2 corpus.
+
 ## Yes/no gate model (jevos)
 `gate.py` asks a local Jev-style decision model before spending LLM tokens:
 [jevos](https://github.com/feder-cr/jev) (MIT, CPU only, ~1 GB RAM, 28-130 ms, no Python).
