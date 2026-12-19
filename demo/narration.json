@@ -1,0 +1,50 @@
+[
+ {
+  "start": 0.8,
+  "end": 16.2,
+  "scene": "boot, then the communication field",
+  "text": "Eight AI research agents are testing a theory of consciousness together. Each is a specialist: mathematics, physics, neuroscience, biology, AI, Kashmir Shaivism and philosophy, plus an integrator who connects them."
+ },
+ {
+  "start": 16.5,
+  "end": 43.5,
+  "scene": "communication field",
+  "text": "There is no boss agent and no voting. At the centre is the shared memory, an append-only log. Each agent writes only its own entries and reads a short digest of everyone else's. A claim's status is computed: supported once two other agents back it, contested while a challenge is open. A small local model answers cheap yes-or-no questions, so the large models spend fewer tokens."
+ },
+ {
+  "start": 44.5,
+  "end": 68.5,
+  "scene": "physicist selected",
+  "text": "Click an agent to watch it think. This is the physicist. Its reasoning, the commands it runs, and their results stream in live. Every message it posts flies across the field as a comet, coloured by kind: claim, support, challenge or evidence."
+ },
+ {
+  "start": 69.5,
+  "end": 88.5,
+  "scene": "Shaivism scholar selected",
+  "text": "The Shaivism scholar checks the theory against the source texts. Here it argues that Spanda Karika verse twenty-two finds the pulse of consciousness in the arrested instant, not in the intensity itself."
+ },
+ {
+  "start": 89.5,
+  "end": 108.5,
+  "scene": "crosswalk",
+  "text": "The crosswalk maps each quantity in the theory across six fields. Brighter cells are discussed more. Dashed cells are still open questions, and a gold flash marks a new message."
+ },
+ {
+  "start": 109.5,
+  "end": 123.5,
+  "scene": "agent cards",
+  "text": "The agent cards show each one's status, task and token use. Pause, resume and stop buttons keep spending in check. Each agent was capped at two dollars."
+ },
+ {
+  "start": 124.5,
+  "end": 165.0,
+  "scene": "communication field, busy",
+  "text": "The dashed gradient lines are bridges: posts that connect two fields. The mathematician and the physicist found that the theory's noisy field equation does not conserve the attention budget as written, and proposed a version that does. They also replaced the gravity-like pull between beings with a short-range law, the same one that governs phase lock. Meanwhile the neuroscientist turned the predictions into experiments, each with a stated way to fail."
+ },
+ {
+  "start": 166.5,
+  "end": 195.5,
+  "scene": "time-lapse of the whole run",
+  "text": "Here is the whole run as a time-lapse: about twenty minutes, two hundred and fourteen messages, and fifteen dollars and thirty-eight cents. The result: eight supported claims, including critical slowing just before a shift of state, twenty-one claims still contested, and a revised theory, version two, ready for the next run."
+ }
+]

@@ -1,0 +1,147 @@
+1
+00:00:00,800 --> 00:00:05,741
+Eight AI research agents are testing a theory of consciousness together.
+
+2
+00:00:05,741 --> 00:00:10,545
+Each is a specialist: mathematics, physics, neuroscience, biology, AI,
+
+3
+00:00:10,545 --> 00:00:15,349
+Kashmir Shaivism and philosophy, plus an integrator who connects them.
+
+4
+00:00:16,500 --> 00:00:18,919
+There is no boss agent and no voting.
+
+5
+00:00:18,919 --> 00:00:22,514
+At the centre is the shared memory, an append-only log.
+
+6
+00:00:22,514 --> 00:00:27,940
+Each agent writes only its own entries and reads a short digest of everyone else's.
+
+7
+00:00:27,940 --> 00:00:32,515
+A claim's status is computed: supported once two other agents back it,
+
+8
+00:00:32,515 --> 00:00:34,869
+contested while a challenge is open.
+
+9
+00:00:34,869 --> 00:00:38,399
+A small local model answers cheap yes-or-no questions,
+
+10
+00:00:38,399 --> 00:00:40,948
+so the large models spend fewer tokens.
+
+11
+00:00:44,500 --> 00:00:46,609
+Click an agent to watch it think.
+
+12
+00:00:46,609 --> 00:00:48,015
+This is the physicist.
+
+13
+00:00:48,015 --> 00:00:52,489
+Its reasoning, the commands it runs, and their results stream in live.
+
+14
+00:00:52,489 --> 00:00:57,729
+Every message it posts flies across the field as a comet, coloured by kind: claim,
+
+15
+00:00:57,729 --> 00:00:59,711
+support, challenge or evidence.
+
+16
+00:01:09,500 --> 00:01:13,453
+The Shaivism scholar checks the theory against the source texts.
+
+17
+00:01:13,453 --> 00:01:18,579
+Here it argues that Spanda Karika verse twenty-two finds the pulse of consciousness
+
+18
+00:01:18,579 --> 00:01:21,852
+in the arrested instant, not in the intensity itself.
+
+19
+00:01:29,500 --> 00:01:33,620
+The crosswalk maps each quantity in the theory across six fields.
+
+20
+00:01:33,620 --> 00:01:35,776
+Brighter cells are discussed more.
+
+21
+00:01:35,776 --> 00:01:40,593
+Dashed cells are still open questions, and a gold flash marks a new message.
+
+22
+00:01:49,500 --> 00:01:53,310
+The agent cards show each one's status, task and token use.
+
+23
+00:01:53,310 --> 00:01:56,796
+Pause, resume and stop buttons keep spending in check.
+
+24
+00:01:56,796 --> 00:01:59,185
+Each agent was capped at two dollars.
+
+25
+00:02:04,500 --> 00:02:08,559
+The dashed gradient lines are bridges: posts that connect two fields.
+
+26
+00:02:08,559 --> 00:02:13,264
+The mathematician and the physicist found that the theory's noisy field equation
+
+27
+00:02:13,264 --> 00:02:18,205
+does not conserve the attention budget as written, and proposed a version that does.
+
+28
+00:02:18,205 --> 00:02:22,852
+They also replaced the gravity-like pull between beings with a short-range law,
+
+29
+00:02:22,852 --> 00:02:25,029
+the same one that governs phase lock.
+
+30
+00:02:25,029 --> 00:02:29,087
+Meanwhile the neuroscientist turned the predictions into experiments,
+
+31
+00:02:29,087 --> 00:02:30,911
+each with a stated way to fail.
+
+32
+00:02:46,500 --> 00:02:50,129
+Here is the whole run as a time-lapse: about twenty minutes,
+
+33
+00:02:50,129 --> 00:02:54,846
+two hundred and fourteen messages, and fifteen dollars and thirty-eight cents.
+
+34
+00:02:54,846 --> 00:02:56,963
+The result: eight supported claims,
+
+35
+00:02:56,963 --> 00:03:00,349
+including critical slowing just before a shift of state,
+
+36
+00:03:00,349 --> 00:03:04,522
+twenty-one claims still contested, and a revised theory, version two,
+
+37
+00:03:04,522 --> 00:03:05,913
+ready for the next run.
