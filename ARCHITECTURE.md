@@ -73,6 +73,22 @@ to `open`, so a crashed agent never blocks work.
 9. **Karpathy coding rules** (`KARPATHY.md`). They aim for smaller diffs, fewer rewrites
    and no speculative code.
 
+## 5b. Merit funding (`fund.py`)
+Budget follows results, not seats. A round = agents run on their tranche, then stop.
+1. **Referee.** One batched `claude -p --tools ""` call per 40 new items, with a fixed
+   rubric and structured output: novelty, promise, soundness, one-line reason.
+   The referee is not on the panel, so no agent grades itself.
+2. **Value.** novelty x promise / 9, times peer weight (1 + 0.5 per support from
+   another field, up to 3), halved if challenged, zero if unsound.
+3. **Allocation.** Each round spends at most 40% of what's left (a reserve is kept for
+   the referee). Agents with a fundable finding share it by value per dollar, each
+   capped at 40%. Everyone else gets zero.
+4. **Selection.** Two unfunded rounds in a row retire an agent; the seat is refilled
+   with the field adding most value (probation budget, max 3 per field).
+5. **Cap.** `team_budget_usd` / `TEAM_BUDGET_USD`, counted from the run's start.
+State: `mem/funding_state.json`, `mem/funding_log.jsonl`, `mem/referee.jsonl`,
+active roster in `mem/roster.tsv`. All of it is plain files.
+
 ## 6. Yes/no gate: lexical -> Jev-style model -> LLM
 Each yes/no question goes to the cheapest tier that can answer it with confidence:
 1. **Lexical, free.** TF-IDF cosine settles clear duplicate/relevance cases.

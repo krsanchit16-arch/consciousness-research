@@ -26,7 +26,8 @@ KEEP = 300  # activity events kept per agent
 
 def roster():
     out = []
-    for line in (ROOT / "agents.tsv").read_text().splitlines():
+    f = bus.MEM / "roster.tsv"  # fund.py's active roster, if a funded run has started
+    for line in (f if f.exists() else ROOT / "agents.tsv").read_text().splitlines():
         if line.strip() and not line.startswith("#"):
             name, persona, model, tags = (line.split("\t") + [""] * 4)[:4]
             out.append({"name": name, "persona": persona, "model": model, "tags": tags.split(",")})
@@ -183,7 +184,15 @@ def state(detail_all=False):
     cl = [{"id": c["id"], "from": c["from"], "kind": c["kind"], "text": c["text"], "status": c["status"],
            "sup": sorted(c["sup"]), "chal": len(c["open_ch"]), "ev": len(c["ev"]), "tags": c["tags"]}
           for c in sorted(claims.values(), key=lambda c: (c["status"] != "contested", -c["t"]))]
-    out = {"t": now, "score": bus.score(), "jev": jev_up(), "agents": agents, "live": True,
+    fs = bus.MEM / "funding_state.json"
+    funding = None
+    if fs.exists():
+        import fund  # lazy: only for funded runs
+        st = json.loads(fs.read_text())
+        funding = {"round": st["round"], "cap": st.get("cap", fund.CFG["team_budget_usd"]), "spent": round(fund.team_spent(st), 2),
+                   "agents": {n: {k: a.get(k) for k in ("budget", "value", "value_total", "fundable", "dry", "best")}
+                              for n, a in st["agents"].items()}, "retired": st["retired"]}
+    out = {"t": now, "score": bus.score(), "funding": funding, "jev": jev_up(), "agents": agents, "live": True,
            "budget": float(os.environ.get("BUDGET_USD", "2")), "tasks": tasks,
            "feed": feed, "claims": cl}
     if detail_all:

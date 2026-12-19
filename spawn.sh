@@ -21,7 +21,8 @@ BUDGET_USD="${BUDGET_USD:-2}"
 
 cmd=start
 case "${1:-}" in start|pause|resume|stop|status) cmd=$1; shift ;; esac
-roster() { grep -v '^#' agents.tsv | awk -F'\t' 'NF>=4 && $1!=""'; }
+# Active roster: mem/roster.tsv once fund.py manages seats, else agents.tsv.
+roster() { local f=agents.tsv; [[ -f mem/roster.tsv ]] && f=mem/roster.tsv; grep -v '^#' "$f" | awk -F'\t' 'NF>=4 && $1!=""'; }
 names() { if (($#)) && [[ $1 != all ]]; then printf '%s\n' "$@"; else roster | cut -f1; fi; }
 pid_of() { local p; p=$(cat "logs/$1.pid" 2>/dev/null) && kill -0 "$p" 2>/dev/null && echo "$p"; }
 

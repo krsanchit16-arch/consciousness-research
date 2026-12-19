@@ -16,6 +16,24 @@ Karpathy's [autoresearch](https://github.com/karpathy/autoresearch). Read `ARCHI
     ./spawn.sh stop
     python3 dashboard.py     # live dashboard: http://127.0.0.1:8800
 
+## Merit funding (run 2 onward)
+`fund.py` replaces the flat per-agent budget. Work runs in rounds. After each round an
+independent referee (sonnet, no tools) rates every new claim, prediction, challenge and
+piece of evidence for novelty (0-3), promise (0-3) and soundness (0-2). Supports from
+agents in *other* fields raise an item's value; an open challenge halves it. Only agents
+with at least one finding that clears `fund_if` (novelty>=2, promise>=2, sound>=1) get
+money next round, split by value per dollar. An agent unfunded for 2 rounds is retired,
+and its seat goes to a new copy of the field adding the most value (max 3 seats per
+field; the integrator is protected). The team cap is hard: no round starts past it.
+
+    TEAM_BUDGET_USD=20 python3 fund.py run   # team cap in USD (default in funding.json)
+    python3 fund.py status                   # round, spend, per-agent value and budget
+    touch mem/STOP_FUNDING                   # end after the current round
+
+Knobs live in `funding.json`. The cap is in USD, not tokens: cached tokens are cheap,
+so token counts overstate cost. Pause/Stop on the dashboard still work, and the Signal
+panel shows the round and team spend against the cap.
+
 ## Dashboard
 `dashboard.py` (stdlib, no build step) shows every agent's status, current task, token use
 and posts. Click an agent to watch its reasoning, tool calls and results stream live, or

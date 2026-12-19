@@ -238,7 +238,7 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
           <div class="mini"><small>OPEN MAPPINGS</small><b id="m-open">0</b></div>
         </div>
         <div class="ctlrow" id="allctl" title="all agents">
-          <span class="sub">ALL AGENTS · cap <b id="s-cap">–</b> per agent per run</span>
+          <span class="sub" id="capline">ALL AGENTS · cap <b id="s-cap">–</b> per agent per run</span>
           <button class="btn play" data-a="start" title="start or continue every agent">▶ Start</button>
           <button class="btn pause" data-a="pause" title="freeze every agent: no tokens spent">⏸ Pause</button>
           <button class="btn play" data-a="resume" title="unfreeze every agent">⏵ Resume</button>
@@ -685,7 +685,15 @@ function renderAgents(){
     const m = el("div", "meta"); if (a.task) m.append(el("span", "task", "▸ " + a.task));
     m.append(el("span", null, a.status + (a.idle_s != null ? " · " + ago(a.idle_s) : "")), el("span", null, a.posts + " posts"),
              el("span", null, fmtK(a.tokens.in + a.tokens.out + a.tokens.cache_read) + " tok"));
-    c.append(m); c.onclick = () => selectAgent(a.name); box.append(c);
+    const fa = S.funding && S.funding.agents[a.name];
+    if (fa) {
+      const f = el("div", "meta"), v = el("span", fa.fundable ? "task" : null, `value ${(fa.value || 0).toFixed(2)}`);
+      f.append(el("span", null, `next round $${(fa.budget || 0).toFixed(2)}`), v);
+      if (fa.dry) f.append(el("span", null, `${fa.dry} round${fa.dry > 1 ? "s" : ""} unfunded`));
+      if (fa.best) c.title = "best finding: " + fa.best.why;
+      c.append(m, f);
+    } else c.append(m);
+    c.onclick = () => selectAgent(a.name); box.append(c);
   });
 }
 function selectAgent(n){ sel = n; if (view === "network") drawNet(); else if (view === "agents") renderAgents(); pollAgent(true); }
@@ -774,7 +782,10 @@ function renderHeader(){
   $("live").textContent = RELAY ? `UPDATED ${new Date(S.t*1000).toLocaleTimeString()} · NEXT ≈ ${new Date((S.t + S.relay*60)*1000).toLocaleTimeString()}`
     : SNAP ? "SNAPSHOT " + new Date(S.t*1000).toLocaleString() : (replaying ? "REPLAYING…" : "SYNC " + new Date(S.t*1000).toLocaleTimeString());
   $("mode").textContent = RELAY ? "RELAY" : SNAP ? "SNAPSHOT" : replaying ? "REPLAY" : "LIVE";
-  $("s-cap").textContent = S.budget != null ? "$" + S.budget : "–";
+  if (S.funding) {   // merit-funded run: team cap and round instead of a flat per-agent cap
+    const F = S.funding, b = el("b", null, `$${F.spent.toFixed(2)} of $${F.cap}`);
+    $("capline").replaceChildren(`ROUND ${F.round} · TEAM SPEND `, b);
+  } else $("s-cap").textContent = S.budget != null ? "$" + S.budget : "–";
   setNum("m-on", S.agents.filter(a => a.status === "running").length); setNum("m-tasks", S.tasks.taken.length); setNum("m-open", openCells());
   drawGauge(); drawFlux();
 }

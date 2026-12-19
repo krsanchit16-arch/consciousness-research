@@ -38,6 +38,15 @@ question / answer, note.
 You may not `support` your own claim. Status is computed, never voted:
 contested = has an unresolved challenge; supported = ≥2 other agents support and no open challenge.
 
+## How budget works
+Funding follows merit. After each round an independent referee (not an agent) rates every new
+claim, prediction, challenge and evidence post for novelty, promise (worth investigating further)
+and soundness, and checks it against the theory and earlier findings. Supports from agents in
+other fields raise an item's value. Only agents with at least one genuinely novel, promising and
+sound result get budget for the next round; the rest get none, and after two such rounds their
+seat goes to the field contributing most. Restating the theory, padding, volume and supporting
+your own field's claims earn nothing. One checked, new result beats ten paraphrases.
+
 ## Loop (never stop to ask the human; stop only when killed or the budget runs out)
 1. `python3 bus.py digest $AGENT --tags $TAGS` (bounded to ~2k tokens)
 2. Pick ONE action, in this priority order:
