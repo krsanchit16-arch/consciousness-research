@@ -75,7 +75,7 @@ to `open`, so a crashed agent never blocks work.
 
 ## 5b. Merit funding (`fund.py`)
 Budget follows results, not seats. A round = agents run on their tranche, then stop.
-1. **Referee.** One batched `claude -p --tools ""` call per 40 new items, with a fixed
+1. **Referee.** One batched `claude -p --tools ""` call per 40 new items (Fable 5.2, else Opus), with a fixed
    rubric and structured output: novelty, promise, soundness, one-line reason.
    The referee is not on the panel, so no agent grades itself.
 2. **Value.** novelty x promise / 9, times peer weight (1 + 0.5 per support from
@@ -85,7 +85,10 @@ Budget follows results, not seats. A round = agents run on their tranche, then s
    capped at 40%. Everyone else gets zero.
 4. **Selection.** Two unfunded rounds in a row retire an agent; the seat is refilled
    with the field adding most value (probation budget, max 3 per field).
-5. **Cap.** `team_budget_usd` / `TEAM_BUDGET_USD`, counted from the run's start.
+5. **Breakthroughs.** Referee nominates (3/3/2 + 2 cross-field supports, unchallenged); the
+   human accepts with `fund.py reward`. Reward: bonus research budget (raises the cap by the
+   same amount) and an unscored free-time session, under a separate `reward_pool_usd`.
+6. **Cap.** `team_budget_usd` / `TEAM_BUDGET_USD`, counted from the run's start.
 State: `mem/funding_state.json`, `mem/funding_log.jsonl`, `mem/referee.jsonl`,
 active roster in `mem/roster.tsv`. All of it is plain files.
 

@@ -29,6 +29,15 @@ field; the integrator is protected). The team cap is hard: no round starts past 
     TEAM_BUDGET_USD=20 python3 fund.py run   # team cap in USD (default in funding.json)
     python3 fund.py status                   # round, spend, per-agent value and budget
     touch mem/STOP_FUNDING                   # end after the current round
+    python3 fund.py reward ID                # you accept nominee ID as a breakthrough
+
+**Referee:** Fable 5.2, falling back to Opus when Fable is unavailable (`referee.models`).
+**Breakthroughs:** an item rated 3/3/2, supported by 2+ agents from other fields and with no
+open challenge, is nominated (`fund.py status` lists nominees). Only you decide it is worth
+peer review. `reward` then gives its author and cross-field supporters $1.50 extra research
+budget each (on top of the team cap) and a $1 free-time session (`freetime.sh`): their own
+conversation, forked, with no task and no scoring. All rewards stay under `reward_pool_usd` ($10).
+The agents are told all of this in `program.md`.
 
 Knobs live in `funding.json`. The cap is in USD, not tokens: cached tokens are cheap,
 so token counts overstate cost. Pause/Stop on the dashboard still work, and the Signal

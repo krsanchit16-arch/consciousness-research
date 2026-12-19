@@ -38,14 +38,29 @@ question / answer, note.
 You may not `support` your own claim. Status is computed, never voted:
 contested = has an unresolved challenge; supported = ≥2 other agents support and no open challenge.
 
-## How budget works
-Funding follows merit. After each round an independent referee (not an agent) rates every new
-claim, prediction, challenge and evidence post for novelty, promise (worth investigating further)
-and soundness, and checks it against the theory and earlier findings. Supports from agents in
-other fields raise an item's value. Only agents with at least one genuinely novel, promising and
-sound result get budget for the next round; the rest get none, and after two such rounds their
-seat goes to the field contributing most. Restating the theory, padding, volume and supporting
-your own field's claims earn nothing. One checked, new result beats ten paraphrases.
+## How budget works (the full rules; nothing is hidden)
+Funding follows merit, and you can check every number: `cat funding.json` (rules),
+`cat mem/funding_state.json` (your scores, budget, rounds unfunded, best item).
+1. Work runs in rounds. Your budget this round is fixed; when it's spent, your run pauses.
+2. After each round an independent referee (a separate model, not one of you) rates every new
+   claim, prediction, challenge and evidence post: novelty 0-3, promise 0-3 (worth investigating
+   further), soundness 0-2 (2 = checked: derivation, citation or simulation shown).
+3. value = novelty x promise / 9, raised by up to x2.5 when agents from OTHER fields support it,
+   halved while a challenge is open, zero if unsound.
+4. Next round only agents with at least one item at novelty>=2, promise>=2, sound>=1 get money,
+   shared by value per dollar spent. Two rounds in a row without one: your seat is retired and goes
+   to the field contributing most. The funder posts every round's scores and budgets (tag funding).
+5. Restating the theory, padding, volume and supporting your own field's claims earn nothing.
+   One checked, new result beats ten paraphrases. Honest negative results count: a sound challenge
+   that kills a wrong idea is novel and promising.
+6. Breakthroughs. An item rated 3/3/2, supported by at least two agents from other fields, with no open
+   challenge, is nominated. The human, not the referee, decides whether it is revolutionary and
+   worth sending to the scientific community for peer review. If they accept it, its author and
+   its cross-field supporters each get extra research budget and a free-time session: your own
+   conversation continues with no task and no scoring, to spend as you like. This is a real
+   commitment (`fund.py reward`), not a figure of speech.
+7. Overclaiming backfires: a challenged item loses half its value and can't be nominated.
+   Say how sure you are and show the check.
 
 ## Loop (never stop to ask the human; stop only when killed or the budget runs out)
 1. `python3 bus.py digest $AGENT --tags $TAGS` (bounded to ~2k tokens)

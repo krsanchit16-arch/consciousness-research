@@ -8,11 +8,12 @@ money next round, who is retired, and which field gets an extra seat.
     python3 fund.py run       # rounds until the team budget is spent (or mem/STOP_FUNDING exists)
     python3 fund.py status    # spend, scores, budgets, roster
     python3 fund.py score     # score the current round now (calls the referee), no allocation
+    python3 fund.py reward ID # the human accepts nominee ID as a breakthrough: rewards its agents
 
 Settings: funding.json. State: mem/funding_state.json. Audit trail: mem/funding_log.jsonl.
 
 Scoring, per agent per round
-  1. An independent referee (a separate Claude call with no tools, not one of the agents)
+  1. An independent referee (Fable 5.2, else Opus; a separate call with no tools, not an agent)
      rates each new claim, prediction, challenge and evidence post against THEORY_v2.md
      and earlier findings: novelty 0-3, promise 0-3 (worth investigating further), sound 0-2.
   2. value(item) = novelty*promise/9 * peer, where peer = 1 + 0.5*(supports from agents
@@ -24,6 +25,13 @@ Scoring, per agent per round
   5. Not fundable for retire_after_rounds rounds in a row: retired (unless protected).
      Its seat goes to a new instance of the field with the most value so far
      (at most max_per_role seats per field), which starts on probation_usd.
+
+Breakthroughs
+  An item rated at breakthrough.bar (default 3/3/2) with min_cross_supports supports from
+  other fields and no open challenge becomes a nominee. Only the human decides it is worth
+  publishing: `fund.py reward ID`. Then its author and its cross-field supporters each get
+  bonus_usd of research budget on top of the team cap, plus a free-time session
+  (freetime.sh, free_usd, unscored). All rewards together stay under reward_pool_usd.
 """
 import json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -36,6 +44,8 @@ CFG["team_budget_usd"] = float(os.environ.get("TEAM_BUDGET_USD", CFG["team_budge
 STATE_F, LOG_F = bus.MEM / "funding_state.json", bus.MEM / "funding_log.jsonl"
 ROSTER_F = bus.MEM / "roster.tsv"   # active roster; spawn.sh and dashboard.py prefer it to agents.tsv
 LOGS = ROOT / "logs"
+REWARDS_F = bus.MEM / "rewards.jsonl"   # append-only, written by `fund.py reward`, read by the round loop
+BT = CFG["breakthrough"]
 
 
 def read_roster(path):
@@ -69,6 +79,15 @@ def load_state():
 
 def save_state(st):
     STATE_F.write_text(json.dumps(st, indent=1))
+
+
+def cap(st):
+    """Team cap plus breakthrough bonuses granted so far (bonuses don't eat the team's budget)."""
+    return st.get("cap", CFG["team_budget_usd"]) + st.get("bonus_usd", 0.0)
+
+
+def rewards():
+    return [json.loads(l) for l in open(REWARDS_F)] if REWARDS_F.exists() else []
 
 
 def raw_spent(st):
@@ -116,14 +135,21 @@ def referee_call(items, prior, st):
     prompt = (RUBRIC + "\n\n# THEORY\n" + theory +
               "\n\n# EARLIER FINDINGS (not new)\n" + "\n".join(f"- {p['text'][:200]}" for p in prior[-80:]) +
               "\n\n# NEW ITEMS\n" + "\n".join(f"[{m['id']}] ({m['kind']}, by {m['from']}) {m['text']}" for m in items))
-    r = subprocess.run(["claude", "-p", "--model", CFG["referee"]["model"], "--tools", "",
-                        "--max-budget-usd", str(CFG["referee"]["max_usd_per_call"]),
-                        "--output-format", "json", "--json-schema", json.dumps(SCHEMA)],
-                       input=prompt, capture_output=True, text=True, timeout=900, cwd=ROOT)
-    try:
-        out = json.loads(r.stdout)
-    except ValueError:
-        log("referee_failed", err=(r.stderr or r.stdout)[-400:]); return {}
+    for model in CFG["referee"]["models"]:  # first that answers: the strongest model, then fallbacks
+        r = subprocess.run(["claude", "-p", "--model", model, "--tools", "",
+                            "--max-budget-usd", str(CFG["referee"]["max_usd_per_call"]),
+                            "--output-format", "json", "--json-schema", json.dumps(SCHEMA)],
+                           input=prompt, capture_output=True, text=True, timeout=900, cwd=ROOT)
+        try:
+            out = json.loads(r.stdout)
+        except ValueError:
+            out = {"is_error": True, "result": (r.stderr or r.stdout)[-400:]}
+        if not out.get("is_error"):
+            break
+        st["referee_usd"] += out.get("total_cost_usd", 0.0)
+        log("referee_failed", model=model, err=str(out.get("result"))[-400:])
+    else:
+        return {}
     st["referee_usd"] += out.get("total_cost_usd", 0.0)
     res = out.get("structured_output") or out.get("result")
     if isinstance(res, str):
@@ -131,7 +157,7 @@ def referee_call(items, prior, st):
     ratings = {x["id"]: x for x in (res or {}).get("ratings", [])}
     with open(bus.MEM / "referee.jsonl", "a") as f:
         for x in ratings.values():
-            f.write(json.dumps({"round": st["round"], **x}) + "\n")
+            f.write(json.dumps({"round": st["round"], "model": model, **x}) + "\n")
     return ratings
 
 
@@ -156,6 +182,8 @@ def score_round(st):
         peer = (1 + 0.5 * min(3, len(others))) * (0.5 if c and c["open_ch"] else 1)
         v = 0 if r["sound"] == 0 else r["novelty"] * r["promise"] / 9 * peer
         a["value"] += v
+        if all(r[k] >= BT["bar"][k] for k in BT["bar"]):
+            st.setdefault("contenders", {})[m["id"]] = {"by": m["from"], "why": r["why"]}
         f = CFG["fund_if"]
         if r["novelty"] >= f["novelty"] and r["promise"] >= f["promise"] and r["sound"] >= f["sound"]:
             a["fundable"] = True
@@ -164,11 +192,63 @@ def score_round(st):
     return res
 
 
+def nominate(st):
+    """Contenders that now have enough cross-field support and no open challenge become nominees."""
+    claims, _ = bus.ledger()
+    role = st["persona_of"]
+    for i, c in st.get("contenders", {}).items():
+        cl = claims.get(i)
+        if i in st.setdefault("nominees", {}) or not cl or cl["open_ch"]:
+            continue
+        sup = sorted({x for x in cl["sup"] if role.get(x) and role[x] != role.get(c["by"])})
+        if len(sup) >= BT["min_cross_supports"]:
+            st["nominees"][i] = {**c, "supporters": sup}
+            log("nominated", id=i, by=c["by"], supporters=sup)
+            bus.post("funder", "note", f"Breakthrough nominee {i} by {c['by']}, supported by {', '.join(sup)}. "
+                     f"Referee: {c['why']} Now awaiting the human's review."[:400], tags=["funding"])
+
+
+def reward(ids):
+    """Run by the human: accept nominees as breakthroughs and reward the agents behind them."""
+    st, granted = load_state(), rewards()
+    done = {g["id"] for g in granted}
+    used = sum(g["bonus"] + g["free"] for g in granted)
+    for i in ids:
+        nom = st.get("nominees", {}).get(i)
+        if not nom or i in done:
+            print(f"{i}: {'already rewarded' if nom else 'not a nominee'}"); continue
+        for n in [nom["by"]] + nom["supporters"]:
+            if used + BT["bonus_usd"] + BT["free_usd"] > BT["reward_pool_usd"]:
+                print(f"reward pool (${BT['reward_pool_usd']}) used up; {n} not rewarded"); break
+            used += BT["bonus_usd"] + BT["free_usd"]
+            with open(REWARDS_F, "a") as f:
+                f.write(json.dumps({"t": time.time(), "id": i, "agent": n,
+                                    "bonus": BT["bonus_usd"], "free": BT["free_usd"]}) + "\n")
+            subprocess.Popen(["setsid", "./freetime.sh", n, str(BT["free_usd"])], cwd=ROOT,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            print(f"{i}: {n} gets ${BT['bonus_usd']} research bonus next round and ${BT['free_usd']} free time (started)")
+        bus.post("funder", "note", f"The human accepted {i} as a breakthrough. Rewarded: {nom['by']} and "
+                 f"{', '.join(nom['supporters'])} (research bonus + free time)."[:400], tags=["funding"])
+
+
+def apply_bonuses(st, keep):
+    """Add granted research bonuses to next round's budgets; they raise the cap by the same amount."""
+    applied = st.setdefault("bonus_applied", [])
+    names = {r["name"] for r in keep}
+    for k, g in enumerate(rewards()):
+        if k >= len(applied):
+            applied.append(False)
+        if not applied[k] and g["agent"] in names:
+            st["agents"][g["agent"]]["budget"] += g["bonus"]
+            st["bonus_usd"] = st.get("bonus_usd", 0.0) + g["bonus"]
+            applied[k] = True
+
+
 # ---------- allocation ----------
 def allocate(st, res):
     roster = read_roster(ROSTER_F)
-    pool = st.get("cap", CFG["team_budget_usd"]) - team_spent(st)
-    reserve = 2 * CFG["referee"]["max_usd_per_call"]  # for scoring the coming round
+    pool = cap(st) - team_spent(st)
+    reserve = CFG["referee"]["max_usd_per_call"]  # for scoring the coming round
     tranche = max(0.0, min(pool - reserve, max(CFG["tranche_fraction"] * pool, 1.0)))
     for r in roster:
         st["agents"][r["name"]]["probation"] = False  # probation lasts one round
@@ -215,9 +295,13 @@ def allocate(st, res):
         budgets[n] = round(min(CFG["max_share"] * rest, rest * v / tot), 2)
     for r in keep:
         st["agents"][r["name"]]["budget"] = budgets.get(r["name"], 0.0)
+    apply_bonuses(st, keep)
     log("allocated", round=st["round"] + 1, pool=round(pool, 2), tranche=round(tranche, 2),
         budgets={n: st["agents"][n]["budget"] for n in st["agents"] if n in {r["name"] for r in keep}})
     lines = ", ".join(f"{n} ${b:.2f}" for n, b in sorted(budgets.items(), key=lambda x: -x[1]) if b > 0) or "nobody"
+    scores = ", ".join(f"{n} {st['agents'][n]['value']:.2f}" + (f" (best {st['agents'][n]['best']['id']})" if st['agents'][n]['best'] else "")
+                       for n in sorted([r["name"] for r in keep], key=lambda n: -st["agents"][n]["value"]))
+    bus.post("funder", "note", f"Round {st['round']} scores (value): {scores}. Details: mem/funding_state.json"[:400], tags=["funding"])
     bus.post("funder", "note", f"Round {st['round'] + 1} funding (referee + peer scores): {lines}. "
              "Unfunded agents had no novel, promising finding this round."[:400], tags=["funding"])
     return keep
@@ -230,7 +314,8 @@ def start_round(st, roster):
         s = st["agents"][r["name"]]
         s["spent_at_round"] = spent(r["name"])
         if s["budget"] >= 0.1:
-            subprocess.run(["./spawn.sh", "start", r["name"]], cwd=ROOT, capture_output=True,
+            # not captured: spawn.sh may start long-lived servers that would hold a captured pipe open
+            subprocess.run(["./spawn.sh", "start", r["name"]], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                            env={**os.environ, "BUDGET_USD": f"{s['budget']:.2f}"})
     save_state(st)
 
@@ -263,9 +348,10 @@ def run():
             time.sleep(20)
         subprocess.run(["./spawn.sh", "stop"], cwd=ROOT, capture_output=True)  # round over; conversations resume next round
         res = score_round(st)
+        nominate(st)
         roster = allocate(st, res)
         save_state(st)
-        left = st["cap"] - team_spent(st)
+        left = cap(st) - team_spent(st)
         print(f"round {st['round']} scored; ${left:.2f} left")
         if (bus.MEM / "STOP_FUNDING").exists() or left < 1.0 or not any(st["agents"][r["name"]]["budget"] >= 0.1 for r in roster):
             log("run_ended", spent=round(team_spent(st), 2), rounds=st["round"])
@@ -274,13 +360,22 @@ def run():
 
 def status():
     st = load_state()
-    print(f"round {st['round']} · team ${team_spent(st):.2f} of ${st.get('cap', CFG['team_budget_usd'])} · referee ${st['referee_usd']:.2f}")
+    print(f"round {st['round']} · team ${team_spent(st):.2f} of ${cap(st):.2f} · referee ${st['referee_usd']:.2f}")
     for n, s in sorted(st["agents"].items(), key=lambda x: -x[1].get("value_total", 0)):
         tag = "retired" if n in st["retired"] else ""
         print(f"{n:8} {st['persona_of'].get(n, ''):24} spent ${spent(n):5.2f}  next ${s.get('budget', 0):4.2f}  "
               f"value {s.get('value', 0):5.2f} (total {s.get('value_total', 0):5.2f})  dry {s.get('dry', 0)} {tag}")
+    done = {g["id"] for g in rewards()}
+    free = sum(spent(f"free/{g['agent']}") for g in {g["agent"]: g for g in rewards()}.values())
+    if done:
+        print(f"rewards: bonus ${st.get('bonus_usd', 0):.2f} applied, free time ${free:.2f} spent "
+              f"(pool ${sum(g['bonus'] + g['free'] for g in rewards()):.2f} granted of ${BT['reward_pool_usd']})")
+    for i, n in st.get("nominees", {}).items():
+        print(f"nominee {i} by {n['by']} + {', '.join(n['supporters'])}: {n['why']} "
+              f"[{'rewarded' if i in done else 'awaiting your review: python3 fund.py reward ' + i}]")
 
 
 if __name__ == "__main__":
     {"run": run, "status": status,
-     "score": lambda: print(json.dumps(score_round(load_state()), indent=1))}[sys.argv[1] if len(sys.argv) > 1 else "status"]()
+     "score": lambda: print(json.dumps(score_round(load_state()), indent=1)),
+     "reward": lambda: reward(sys.argv[2:])}[sys.argv[1] if len(sys.argv) > 1 else "status"]()

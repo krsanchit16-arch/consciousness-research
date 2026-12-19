@@ -1,13 +1,36 @@
 {
-  "team_budget_usd": 20,
-  "round_minutes": 15,
-  "seed_usd": 0.6,
-  "tranche_fraction": 0.4,
-  "max_share": 0.4,
-  "fund_if": {"novelty": 2, "promise": 2, "sound": 1},
-  "retire_after_rounds": 2,
-  "probation_usd": 0.4,
-  "max_per_role": 3,
-  "protected": ["int1"],
-  "referee": {"model": "sonnet", "max_usd_per_call": 0.5}
+ "team_budget_usd": 20,
+ "round_minutes": 15,
+ "seed_usd": 0.6,
+ "tranche_fraction": 0.4,
+ "max_share": 0.4,
+ "fund_if": {
+  "novelty": 2,
+  "promise": 2,
+  "sound": 1
+ },
+ "retire_after_rounds": 2,
+ "probation_usd": 0.4,
+ "max_per_role": 3,
+ "protected": [
+  "int1"
+ ],
+ "referee": {
+  "models": [
+   "claude-fable-5-2",
+   "opus"
+  ],
+  "max_usd_per_call": 1.0
+ },
+ "breakthrough": {
+  "bar": {
+   "novelty": 3,
+   "promise": 3,
+   "sound": 2
+  },
+  "min_cross_supports": 2,
+  "bonus_usd": 1.5,
+  "free_usd": 1.0,
+  "reward_pool_usd": 10
+ }
 }

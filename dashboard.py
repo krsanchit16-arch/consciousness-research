@@ -189,7 +189,7 @@ def state(detail_all=False):
     if fs.exists():
         import fund  # lazy: only for funded runs
         st = json.loads(fs.read_text())
-        funding = {"round": st["round"], "cap": st.get("cap", fund.CFG["team_budget_usd"]), "spent": round(fund.team_spent(st), 2),
+        funding = {"round": st["round"], "cap": round(fund.cap(st), 2), "spent": round(fund.team_spent(st), 2),
                    "agents": {n: {k: a.get(k) for k in ("budget", "value", "value_total", "fundable", "dry", "best")}
                               for n, a in st["agents"].items()}, "retired": st["retired"]}
     out = {"t": now, "score": bus.score(), "funding": funding, "jev": jev_up(), "agents": agents, "live": True,
