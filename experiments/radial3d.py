@@ -2,7 +2,7 @@
 u=r*psi, N=4π∫u²dr fixed. Does a self-bound droplet exist at small N in 3D? stdlib only."""
 import math
 K, LAM, G = 1.0, -1.0, 1.0
-L, DR, DT, STEPS = 30.0, 0.1, 0.002, 40000
+L, DR, DT, STEPS = 30.0, 0.1, 0.002, 120000
 M = int(L / DR)
 R = [i * DR for i in range(M + 1)]
 

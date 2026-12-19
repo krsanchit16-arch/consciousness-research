@@ -13,3 +13,11 @@
 {"t": 1797694436.407329, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
 {"t": 1797694454.51567, "event": "allocated", "round": 6, "pool": 16.19, "tranche": 6.48, "budgets": {"math1": 0.4, "phys1": 1.71, "neuro1": 0.4, "bio1": 1.71, "ai1": 0.4, "kss1": 0.4, "phil1": 0.4, "int1": 0.2}}
 {"t": 1797695136.6551619, "event": "run_started", "cap": 25.0, "baseline": 0.0}
+{"t": 1797695561.2451644, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
+{"t": 1797695579.8531377, "event": "paused", "agent": "math1", "persona": "mathematician", "dry_rounds": 2}
+{"t": 1797695579.862921, "event": "paused", "agent": "ai1", "persona": "ai_researcher", "dry_rounds": 2}
+{"t": 1797695579.8753185, "event": "paused", "agent": "kss1", "persona": "shaivism_scholar", "dry_rounds": 2}
+{"t": 1797695579.9181318, "event": "allocated", "round": 8, "pool": 8.17, "tranche": 3.27, "budgets": {"phys1": 0.99, "neuro1": 0.99, "bio1": 0.4, "phil1": 0.2, "int1": 0.2}}
+{"t": 1797695821.8088634, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
+{"t": 1797695833.9236076, "event": "paused", "agent": "bio1", "persona": "biologist", "dry_rounds": 2}
+{"t": 1797695833.9572072, "event": "allocated", "round": 9, "pool": 5.57, "tranche": 2.23, "budgets": {"phys1": 0.57, "neuro1": 0.4, "phil1": 0.2, "int1": 0.2}}

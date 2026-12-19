@@ -1,0 +1,4 @@
+a=1.0: Lambda=pi/a=3.14  T_c=2.0953  T_c*Lambda=6.583
+a=0.5: Lambda=pi/a=6.28  T_c=1.0176  T_c*Lambda=6.394
+a=0.25: Lambda=pi/a=12.57  T_c=0.5016  T_c*Lambda=6.303
+continuum classical estimate T_c*Lambda = 2π²Kρ = 9.87 (cubic BZ, differs by O(1) geometric factor)

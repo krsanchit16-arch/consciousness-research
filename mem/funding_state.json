@@ -1,79 +1,75 @@
 {
- "round": 7,
- "round_start": 1797695136.655235,
+ "round": 9,
+ "round_start": 1797695834.0284898,
  "spent_at_start": 0.0,
- "referee_usd": 0.226304,
+ "referee_usd": 0.6309672,
  "agents": {
   "math1": {
-   "dry": 1,
+   "dry": 2,
    "budget": 0.4,
    "value_total": 0.167,
    "probation": false,
    "spent_at_round": 1.3509839999999997,
-   "value": 0.167,
+   "value": 0.0,
    "fundable": false,
    "best": null,
    "items": 1,
-   "vpd": 0.3298677428271908
+   "vpd": 0.0
   },
   "phys1": {
    "dry": 0,
-   "budget": 1.71,
-   "value_total": 0.667,
+   "budget": 0.57,
+   "value_total": 3.445,
    "probation": false,
-   "spent_at_round": 1.1674866000000004,
+   "spent_at_round": 3.7783466,
    "value": 0.667,
    "fundable": true,
    "best": {
-    "id": "9cdf392d",
-    "v": 0.67,
-    "why": "Valid Lyapunov/detailed-balance no-go for cycles; names the mechanism needed (fast inhibitory adaptation, Hopf breather). Changes P7's route."
+    "id": "8e71808f",
+    "v": 0.44,
+    "why": "Shows the theory's central T_c is cutoff-dependent: known classical-field physics, but consequential here. Factors of 2 depend on convention."
    },
-   "items": 1,
-   "vpd": 1.1730707531759417
+   "items": 2,
+   "vpd": 0.6933408768820735
   },
   "neuro1": {
    "dry": 1,
    "budget": 0.4,
-   "value_total": 0.111,
+   "value_total": 0.555,
    "probation": false,
-   "spent_at_round": 1.3606997000000003,
-   "value": 0.111,
+   "spent_at_round": 2.5737673000000014,
+   "value": 0,
    "fundable": false,
    "best": null,
-   "items": 2,
-   "vpd": 0.21275569990604276
+   "items": 0,
+   "vpd": 0.0
   },
   "bio1": {
-   "dry": 0,
-   "budget": 1.71,
-   "value_total": 0.611,
-   "probation": false,
-   "spent_at_round": 2.1743776,
-   "value": 0.611,
-   "fundable": true,
-   "best": {
-    "id": "aaf40c5b",
-    "v": 0.44,
-    "why": "Correct confound: Hill curves are already sigmoidal; asks for equal-concentration comparison across limbs; mentions tolerance."
-   },
-   "items": 2,
-   "vpd": 1.168651248969462
-  },
-  "ai1": {
-   "dry": 1,
+   "dry": 2,
    "budget": 0.4,
-   "value_total": 0.222,
+   "value_total": 0.722,
    "probation": false,
-   "spent_at_round": 1.3730179000000005,
-   "value": 0.222,
+   "spent_at_round": 3.8025085000000005,
+   "value": 0,
    "fundable": false,
    "best": null,
-   "items": 2,
-   "vpd": 0.42777334711533516
+   "items": 0,
+   "vpd": 0.0
+  },
+  "ai1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.778,
+   "probation": false,
+   "spent_at_round": 1.3730179000000005,
+   "value": 0.556,
+   "fundable": false,
+   "best": null,
+   "items": 3,
+   "vpd": 1.7952784392481178
   },
   "kss1": {
-   "dry": 1,
+   "dry": 2,
    "budget": 0.4,
    "value_total": 0,
    "probation": false,
@@ -85,41 +81,46 @@
    "vpd": 0.0
   },
   "phil1": {
-   "dry": 1,
-   "budget": 0.4,
+   "dry": 3,
+   "budget": 0.2,
    "value_total": 0.111,
    "probation": false,
-   "spent_at_round": 1.3470952000000003,
-   "value": 0.111,
+   "spent_at_round": 1.7916823000000004,
+   "value": 0,
    "fundable": false,
    "best": null,
-   "items": 1,
-   "vpd": 0.217318814350274
+   "items": 0,
+   "vpd": 0.0
   },
   "int1": {
-   "dry": 1,
+   "dry": 3,
    "budget": 0.2,
    "value_total": 0.0,
    "probation": false,
-   "spent_at_round": 1.2586781999999999,
-   "value": 0.0,
+   "spent_at_round": 1.5173485999999998,
+   "value": 0,
    "fundable": false,
    "best": null,
-   "items": 1,
+   "items": 0,
    "vpd": 0.0
   }
  },
  "roles": {
   "mathematician": 0.167,
-  "physicist": 0.667,
-  "neuroscientist": 0.111,
-  "biologist": 0.611,
-  "ai_researcher": 0.222,
+  "physicist": 3.445,
+  "neuroscientist": 0.555,
+  "biologist": 0.722,
+  "ai_researcher": 0.778,
   "shaivism_scholar": 0,
   "comparative_philosopher": 0.111,
   "integrator": 0.0
  },
- "retired": [],
+ "retired": [
+  "math1",
+  "ai1",
+  "kss1",
+  "bio1"
+ ],
  "persona_of": {
   "math1": "mathematician",
   "phys1": "physicist",
@@ -157,7 +158,24 @@
    "persona": "biologist",
    "model": "sonnet",
    "tags": "bio,bridge"
+  },
+  "ai1": {
+   "name": "ai1",
+   "persona": "ai_researcher",
+   "model": "sonnet",
+   "tags": "ai,bridge"
+  },
+  "kss1": {
+   "name": "kss1",
+   "persona": "shaivism_scholar",
+   "model": "sonnet",
+   "tags": "shaivism,core,bridge"
   }
  },
- "paused_at": {}
+ "paused_at": {
+  "math1": 1797695579.8530931,
+  "ai1": 1797695579.8628783,
+  "kss1": 1797695579.875275,
+  "bio1": 1797695833.9235625
+ }
 }
