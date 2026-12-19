@@ -117,7 +117,9 @@ Rate each NEW item. Be strict: most items should score low. Judge content, not c
 - novelty 0-3: 0 = restates the theory, an earlier finding or textbook material; 1 = minor variation;
   2 = a genuinely new idea, derivation, objection or test; 3 = new and changes the theory's direction.
 - promise 0-3: how much further work in this direction is worth: 0 none, 3 high (testable, consequential).
-- sound 0-2: 0 = wrong or incoherent; 1 = plausible, unchecked; 2 = checked (derivation, citation or simulation shown).
+- sound 0-2: 0 = wrong or incoherent; 1 = plausible, unchecked; 2 = checked (derivation, citation or simulation shown;
+  for an original philosophical argument: explicit premises, valid inference, strongest objection answered).
+  Originality counts in a philosophical argument as in maths: an argument from no existing text can score high.
 - why: at most 20 words.
 Return one rating per item id."""
 
