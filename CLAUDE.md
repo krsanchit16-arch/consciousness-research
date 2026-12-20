@@ -4,7 +4,8 @@ Coding rules: follow @KARPATHY.md (think first, simplicity, surgical changes, ve
 
 ## Project
 Multi-agent research on the theory of consciousness in `THEORY.md`. Agents follow `program.md`.
-`bus.py` = shared memory and messages, `gate.py` = cheap yes/no checks, `spawn.sh` = launcher.
+`bus.py` = shared memory and messages, `gate.py` = cheap yes/no checks, `spawn.sh` = launcher,
+`verify.py` = machine-checks Lean proofs agents attach to claims (`proofs/`).
 
 ## Token rules
 - Read the digest, not the logs. Read an artifact only when its id is in front of you and you need it.

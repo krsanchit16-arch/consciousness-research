@@ -182,8 +182,9 @@ def state(detail_all=False):
     tasks = {k: [p.stem for p in sorted((bus.MEM / "tasks" / k).glob("*.md"))] for k in ("open", "taken", "done")}
     feed = sorted(msgs.values(), key=lambda m: -m["t"])[:150]
     cl = [{"id": c["id"], "from": c["from"], "kind": c["kind"], "text": c["text"], "status": c["status"],
-           "sup": sorted(c["sup"]), "chal": len(c["open_ch"]), "ev": len(c["ev"]), "tags": c["tags"]}
-          for c in sorted(claims.values(), key=lambda c: (c["status"] != "contested", -c["t"]))]
+           "sup": sorted(c["sup"]), "chal": len(c["open_ch"]), "ev": len(c["ev"]), "tags": c["tags"],
+           "proof": c["proof"], "refuted": c["refuted"]}
+          for c in sorted(claims.values(), key=lambda c: (c["status"] not in ("contested", "refuted"), -c["t"]))]
     fs = bus.MEM / "funding_state.json"
     funding = None
     if fs.exists():

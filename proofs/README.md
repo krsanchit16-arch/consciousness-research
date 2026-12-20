@@ -29,11 +29,20 @@ Rescaling a droplet by `x ↦ x/s` at fixed `N` sends the gradient energy to
 | `isMinOn_width` | hence a strict global minimum at `width` |
 | `stable_width` | in the paper's notation, `ℓ = (K/κ)^(1/4)` |
 
-Conclusion: Derrick's scaling argument rules out a stationary width only in the
-absence of the anchor term. With any `B > 0` the width is not merely stationary
-but the unique global minimiser. The claim survives the challenge; the
-challenge was right that the bare argument is insufficient, and wrong that the
-anchored one fails.
+Conclusion, and which way it cuts. Claim `90c88b33` says a static peak needs
+*conserved N or topology* to be stable. `math1`'s challenge `cf4566bc` says the
+anchor is a third binder that Derrick's argument misses. The proof says `math1`
+is right: with any `B > 0` the width is not merely stationary but the unique
+global minimiser, and no conserved charge or winding number is involved. So the
+claim as stated is too strong -- the proof refutes it and upholds the challenge.
+
+That asymmetry is the normal case. A claim written loosely enough to be
+interesting is usually refuted rather than confirmed by its own formalisation,
+which is why `verify.py` scores a refutation exactly as highly as a proof.
+
+Agents may read this file but not `import` it: a claim file under
+`proofs/claims/` imports Mathlib only, so applying someone else's theorem cannot
+be passed off as proving your own claim.
 
 `Check.lean` prints the axiom dependencies. All seven theorems reduce to
 `propext`, `Classical.choice`, `Quot.sound` — Lean's standard axioms — and the

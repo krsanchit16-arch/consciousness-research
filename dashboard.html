@@ -123,7 +123,7 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
 .list{max-height:46vh;overflow:auto}.row{padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;animation:fadein .4s}
 .row .who{font:13px var(--mono);margin-right:6px;letter-spacing:.05em}.row .id{font:11px var(--mono);color:var(--mute);margin-right:6px}
 .k{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid;padding:0 5px;margin-right:6px}
-.st{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase}.st.supported{color:var(--ok)}.st.contested{color:var(--bad)}.st.proposed{color:var(--mute)}
+.st{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase}.st.supported{color:var(--ok)}.st.proved{color:var(--cy)}.st.refuted{color:var(--warn)}.st.contested{color:var(--bad)}.st.proposed{color:var(--mute)}
 .tags{font:11px var(--mono);color:var(--mute)}
 .filters{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.filters input{flex:1;min-width:120px}
 .fchip{font:11px var(--mono);border:1px solid var(--gold);color:var(--gold);padding:3px 9px;cursor:pointer;letter-spacing:.06em}.fchip:hover{background:rgba(255,193,69,.12)}
@@ -270,7 +270,7 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
       <div class="filters"><input id="ff" placeholder="filter: text, agent, tag, kind"><span id="fchip"></span></div>
       <div class="list" id="feed"></div></section>
     <section class="hud"><h2>Claims</h2>
-      <div class="filters"><select id="cf"><option value="">all</option><option>contested</option><option>proposed</option><option>supported</option></select>
+      <div class="filters"><select id="cf"><option value="">all</option><option>contested</option><option>proposed</option><option>supported</option><option>proved</option><option>refuted</option></select>
         <input id="cq" placeholder="filter claims"></div>
       <div class="list" id="claims"></div></section>
     <section class="hud tk"><h2>Tasks</h2><div class="list" id="tasks"></div></section>
@@ -572,7 +572,7 @@ function drawGauge(){
   if (con > 0) sv("path", {d:arc(r-21, A0, A0 + (A1-A0)*con), fill:"none", stroke:"#ff4d6d", "stroke-width":3}, g);
   const t = sv("text", {x:cx, y:cy + 6, "text-anchor":"middle"}, g); t.textContent = (sc.health >= 0 ? "+" : "") + sc.health.toFixed(2);
   const s = sv("text", {x:cx, y:cy + 22, "text-anchor":"middle", class:"sm"}, g); s.textContent = "THEORY HEALTH";
-  const s2 = sv("text", {x:cx, y:cy + 58, "text-anchor":"middle", class:"sm"}, g); s2.textContent = `SUP ${sc.supported} · CON ${sc.contested}`;
+  const s2 = sv("text", {x:cx, y:cy + 58, "text-anchor":"middle", class:"sm"}, g); s2.textContent = `SUP ${sc.supported} · PRV ${sc.proved} · CON ${sc.contested}`;
 }
 function drawFlux(){
   const g = $("flux"); g.replaceChildren();
@@ -751,6 +751,8 @@ function renderClaims(){
   if (!rows.length) box.append(el("div", "empty", "NO CLAIMS"));
   rows.forEach(c => {
     const r = el("div", "row"); r.append(el("span", "st " + c.status, c.status), " ", el("span", "id", c.id), kindBadge(c.kind), c.text);
+    const pf = c.proof || c.refuted;
+    if (pf) { const k = el("span", "id", (c.refuted ? " ⊬ " : " ⊢ ") + pf.replace("proofs/claims/", "")); k.title = c.refuted ? "negation machine-checked in Lean" : "machine-checked in Lean"; r.append(k); }
     r.append(el("div", "tags", `by ${c.from} · supports: ${c.sup.join(", ") || "none"} · open challenges: ${c.chal} · evidence: ${c.ev}`));
     r.style.cursor = "pointer"; r.onclick = () => setFilter(`thread ${c.id}`, [c.id, ...H.filter(m => m.refs.includes(c.id)).map(m => m.id)]);
     box.append(r);

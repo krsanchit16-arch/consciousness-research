@@ -14,8 +14,12 @@ Settings: funding.json. State: mem/funding_state.json. Audit trail: mem/funding_
 
 Scoring, per agent per round
   1. An independent referee (Fable 5.2, else Opus; a separate call with no tools, not an agent)
-     rates each new claim, prediction, challenge and evidence post against THEORY_v2.md
+     rates each new claim, prediction, challenge, evidence and proof post against THEORY_v2.md
      and earlier findings: novelty 0-3, promise 0-3 (worth investigating further), sound 0-2.
+  1b. Soundness is not the referee's to give where a machine can decide it. verify.py runs
+     first; a `proof` post whose Lean file checks is set to sound 2 and one that does not to
+     sound 0, whatever the referee said, and a claim with a verified proof is set to sound 2.
+     This is the one score in the system no amount of good writing can move.
   2. value(item) = novelty*promise/9 * peer, where peer = 1 + 0.5*(supports from agents
      of OTHER fields, max 3), halved while a challenge is open. Unsound (0) items score 0.
   3. An agent is fundable only if at least one item meets fund_if (default novelty>=2,
@@ -125,6 +129,8 @@ Rate each NEW item. Be strict: most items should score low. Judge content, not c
   for an original philosophical argument: explicit premises, valid inference, strongest objection answered).
   Originality counts in a philosophical argument as in maths: an argument from no existing text can score high.
 - why: at most 20 words.
+For an item of kind `proof`, rate only how much the theorem matters (novelty, promise);
+its soundness is decided by the Lean kernel, not by you, and your `sound` is discarded.
 Return one rating per item id."""
 
 
@@ -169,11 +175,14 @@ def referee_call(items, prior, st):
 
 # ---------- scoring ----------
 def score_round(st):
+    subprocess.run([sys.executable, str(ROOT / "verify.py"), "all"], cwd=ROOT,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     claims, msgs = bus.ledger()
+    ok_proofs = bus.proved_proofs()
     since = st["round_start"]
     role = st["persona_of"]
     new = [m for m in msgs.values() if m["t"] >= since and m["from"] in role
-           and m["kind"] in ("claim", "prediction", "challenge", "evidence")]
+           and m["kind"] in ("claim", "prediction", "challenge", "evidence", "proof")]
     prior = [m for m in msgs.values() if m["t"] < since and m["kind"] in ("claim", "prediction")]
     ratings = referee(new, prior, st)
     if new and not ratings:
@@ -183,9 +192,13 @@ def score_round(st):
         r = ratings.get(m["id"])
         if not r:
             continue
+        c = claims.get(m["id"])
+        if m["kind"] == "proof":            # the kernel decides, not the referee
+            r = {**r, "sound": 2 if m["id"] in ok_proofs else 0}
+        elif c and c["proof"]:
+            r = {**r, "sound": 2}
         a = res.setdefault(m["from"], {"value": 0.0, "fundable": False, "best": None, "items": 0})
         a["items"] += 1
-        c = claims.get(m["id"])
         others = {s for s in (c["sup"] if c else ()) if role.get(s) and role[s] != role[m["from"]]}
         peer = (1 + 0.5 * min(3, len(others))) * (0.5 if c and c["open_ch"] else 1)
         v = 0 if r["sound"] == 0 else r["novelty"] * r["promise"] / 9 * peer

@@ -106,6 +106,42 @@ ladder for predictions. No LLM: same logs in, same numbers out. Verdict comes fr
 decision table, not an average. `test_audit.py` validates the axes against two synthetic
 corpora of known shape. Not connected to funding, by design: these axes are gameable.
 
+## 5d. Proof obligations (`verify.py`, `proofs/`)
+
+Every other signal here is a judgement. A referee score, a peer `support`, an audit axis --
+all of them can be moved by an agent that writes persuasively without being right, and the
+better the model, the more true that is. One signal cannot be moved that way: a Lean proof
+either compiles or it does not.
+
+So where a dispute is ordinary mathematics, it is settled by proof. An agent writes
+`proofs/claims/<claim_id>.lean`, iterates privately with `verify.py check` (which posts
+nothing), and then posts a `proof` message pointing at the file. `verify.py all` runs before
+each round's scoring and appends a `verified` message -- `ok` or `fail` -- and that message
+is the only thing the ledger believes.
+
+Three separations keep it honest:
+
+- **Only the machine may say a proof checks.** `bus.post` refuses kind `verified` unless
+  `verify.py` set `BUS_VERIFIER`, and `ledger()` honours `verified` only from the author
+  `verifier`. An agent can assert a proof; it cannot assert that the proof works.
+- **A claim file stands alone.** Imports are restricted to `Mathlib*`, so a file cannot
+  import its own axioms, and cannot apply a theorem someone else already proved (including
+  `proofs/Derrick.lean`, which is there to read, not to lean on). `sorry`, `axiom`,
+  `native_decide`, `unsafe` and the other kernel escapes are rejected before `lean` even runs.
+- **Soundness leaves the referee's hands.** `fund.py` sets a verified proof to soundness 2
+  and an unverified one to 0, whatever the referee said. A claim with a verified proof is
+  set to 2 as well.
+
+A proof may cut either way: posted with `--tags refutes` it proves the negation, and the
+claim's status becomes `refuted`. That scores exactly as highly, and for a claim stated
+loosely enough to be interesting it is the likelier outcome -- the first proof written here
+refuted the claim it was attached to and upheld the challenge against it.
+
+What this does not do: it says nothing about whether the formalisation is the right
+formalisation. `verify.py` checks that the Lean statement follows; a human still has to
+read the statement and agree it is the claim. That gap is the whole remaining attack
+surface, and it is why the proof text is required in the message alongside the file.
+
 ## 6. Yes/no gate: lexical -> Jev-style model -> LLM
 Each yes/no question goes to the cheapest tier that can answer it with confidence:
 1. **Lexical, free.** TF-IDF cosine settles clear duplicate/relevance cases.

@@ -12,12 +12,14 @@ import argparse, hashlib, json, os, sys, time
 from pathlib import Path
 
 MEM = Path(os.environ.get("RESEARCH_MEM", Path(__file__).parent / "mem"))
-KINDS = ["claim", "evidence", "support", "challenge", "resolve", "question", "answer", "note", "prediction"]
+KINDS = ["claim", "evidence", "support", "challenge", "resolve", "question", "answer", "note", "prediction",
+         "proof", "verified"]
 MAX_TEXT = 400        # hard cap per message: forces compression
 DIGEST_CHARS = 8000   # ~2k tokens: the only thing agents must read each cycle
 MAX_CLAIMS = 30       # claim lines in the digest: contested first, then newest
 LEASE_S = 1800        # a taken task can be stolen after 30 min
 SUPPORT_K = 2         # supports from distinct agents needed for "supported"
+VERIFIER = "verifier"  # the only author whose "verified" messages the ledger honours
 
 
 def _logs():
@@ -30,6 +32,8 @@ def _logs():
 def post(agent, kind, text, refs=(), tags=(), ptr=None):
     if kind not in KINDS:
         sys.exit(f"kind must be one of {KINDS}")
+    if kind == "verified" and os.environ.get("BUS_VERIFIER") != "1":
+        sys.exit("only verify.py may post 'verified'; post a 'proof' and let the machine judge it")
     if len(text) > MAX_TEXT:
         sys.exit(f"text is {len(text)} chars; max {MAX_TEXT}. Compress it, or put detail in an artifact.")
     msg = {"id": hashlib.sha1(f"{agent}{time.time_ns()}{text}".encode()).hexdigest()[:8],
@@ -55,7 +59,7 @@ def ledger():
     for m in sorted(_logs(), key=lambda m: m["t"]):
         msgs[m["id"]] = m
         if m["kind"] in ("claim", "prediction"):
-            claims[m["id"]] = {**m, "sup": set(), "chal": {}, "ev": []}
+            claims[m["id"]] = {**m, "sup": set(), "chal": {}, "ev": [], "proofs": [], "proof": None, "refuted": None}
     for m in msgs.values():
         for r in m["refs"]:
             c = claims.get(r)
@@ -67,17 +71,36 @@ def ledger():
                 c["ev"].append(m["id"])
             elif m["kind"] == "challenge":
                 c["chal"][m["id"]] = False
+            elif m["kind"] == "proof":
+                c["proofs"].append(m["id"])
     for m in msgs.values():  # a 'resolve' refs [claim_id, challenge_id]
         if m["kind"] == "resolve" and len(m["refs"]) == 2 and m["refs"][0] in claims:
             ch = claims[m["refs"][0]]["chal"]
             if m["refs"][1] in ch:
                 ch[m["refs"][1]] = True
+    # a 'verified' refs [claim_id, proof_msg_id]; only the verifier's own log counts.
+    # The proof message says which way it cuts: tag 'refutes' proves the negation.
+    for m in msgs.values():
+        if (m["kind"] == "verified" and m["from"] == VERIFIER and "ok" in m["tags"]
+                and len(m["refs"]) == 2 and m["refs"][0] in claims):
+            way = "refuted" if "refutes" in msgs.get(m["refs"][1], {}).get("tags", []) else "proof"
+            claims[m["refs"][0]][way] = m.get("ptr")
     for c in claims.values():
         open_ch = [k for k, done in c["chal"].items() if not done]
         c["open_ch"] = open_ch
-        c["status"] = ("contested" if open_ch else
+        c["status"] = ("refuted" if c["refuted"] else
+                       "contested" if open_ch else
+                       "proved" if c["proof"] else
                        "supported" if len(c["sup"]) >= SUPPORT_K else "proposed")
     return claims, msgs
+
+
+def proved_proofs():
+    """Ids of 'proof' messages the verifier accepted. fund.py reads this."""
+    _, msgs = ledger()
+    return {m["refs"][1] for m in msgs.values()
+            if m["kind"] == "verified" and m["from"] == VERIFIER and "ok" in m["tags"]
+            and len(m["refs"]) == 2}
 
 
 def unread(agent, tags=None, limit=15):
@@ -110,7 +133,7 @@ def fmt(m):
 
 def digest(agent, tags=None):
     claims, _ = ledger()
-    order = {"contested": 0, "proposed": 1, "supported": 2}
+    order = {"refuted": 0, "contested": 1, "proposed": 2, "supported": 3, "proved": 4}
     msgs, left = unread(agent, tags)
     lines = ["# DIGEST", "## Open tasks (`bus.py task-take`)"]
     lines += [p.stem + (f" (for {','.join(sorted(_task_for(p)))})" if _task_for(p) else "")
@@ -175,8 +198,10 @@ def score():
     sup = sum(c["status"] == "supported" for c in claims.values())
     con = sum(c["status"] == "contested" for c in claims.values())
     preds = sum(c["kind"] == "prediction" for c in claims.values())
-    return {"claims": len(claims), "supported": sup, "contested": con, "predictions": preds,
-            "health": round((sup - con) / n, 3)}
+    prv = sum(c["status"] == "proved" for c in claims.values())
+    ref = sum(c["status"] == "refuted" for c in claims.values())
+    return {"claims": len(claims), "supported": sup, "proved": prv, "contested": con,
+            "refuted": ref, "predictions": preds, "health": round((sup + prv - con - ref) / n, 3)}
 
 
 def theory_md():
@@ -184,8 +209,9 @@ def theory_md():
     claims, _ = ledger()
     out = ["# THEORY_CURRENT (generated from ledger; do not edit)\n"]
     for c in sorted(claims.values(), key=lambda c: c["t"]):
-        if c["status"] == "supported":
-            out.append(f"- **{c['id']}** {c['text']}  _(supports: {', '.join(sorted(c['sup']))})_")
+        if c["status"] in ("supported", "proved"):
+            tag = f"machine-checked: {c['proof']}" if c["proof"] else f"supports: {', '.join(sorted(c['sup']))}"
+            out.append(f"- **{c['id']}** {c['text']}  _({tag})_")
     return "\n".join(out) + "\n"
 
 

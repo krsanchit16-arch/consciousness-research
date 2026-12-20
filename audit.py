@@ -58,7 +58,7 @@ def fields():
 def corpus():
     """Messages, claims, citation graph and per-claim load. Funder bookkeeping excluded."""
     claims, msgs = bus.ledger()
-    msgs = {i: m for i, m in msgs.items() if m["from"] != "funder"}
+    msgs = {i: m for i, m in msgs.items() if m["from"] not in ("funder", bus.VERIFIER)}
     claims = {i: c for i, c in claims.items() if i in msgs}
     cites = {i: {v for v in (set(m["refs"]) | set(ID.findall(m["text"])))
                  if v in msgs and v != i and msgs[v]["t"] < m["t"]} for i, m in msgs.items()}
