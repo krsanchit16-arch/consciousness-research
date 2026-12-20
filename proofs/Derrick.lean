@@ -19,7 +19,11 @@ without bound. The results below say exactly what the anchor changes.
 * `isMinOn_width`              — hence a strict interior minimum.
 * `stable_width`               — in the paper's notation, `ℓ = (K/κ)^(1/4)`.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Order.Filter.Extr
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 
 noncomputable section
 

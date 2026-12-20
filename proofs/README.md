@@ -42,10 +42,42 @@ file contains no `sorry`.
 ## Reproducing
 
 ```
-lake exe cache get      # Mathlib's prebuilt oleans (needs cache.mathlib.org)
-lake build              # checks Derrick.lean
-lake env lean Check.lean
+./fetch.sh
 ```
 
-Toolchain: `leanprover/lean4:v4.38.0-rc2`, matching Mathlib master at the
-revision pinned in `lake-manifest.json`.
+Installs elan, the toolchain, Mathlib and its prebuilt oleans, then checks both
+files. Safe to re-run. Toolchain `leanprover/lean4:v4.38.0-rc2`, matching
+Mathlib master at the revision pinned in `lake-manifest.json`.
+
+Three Lean hosts sit outside a typical sandbox allowlist. `fetch.sh` routes
+around two of them: it takes the toolchain tarball from GitHub releases instead
+of `release.lean-lang.org`, and `lakefile.toml` requires Mathlib by git url
+instead of by Reservoir scope, so `reservoir.lean-lang.org` is never contacted.
+The third, `cache.mathlib.org`, has no substitute -- without it Mathlib must be
+compiled from source, which is hours of CPU. Allow that one host.
+
+## Disk
+
+`.lake/` is build output. It is gitignored, it does not survive a container,
+and it is the expensive part of reproducing this.
+
+Mathlib's cache is all-or-nothing per module, and every artifact kind is a
+tracked Lake output -- deleting `.olean.private` (57% of the bytes), `ir/` or
+`bin/` does not save space, it just makes Lake recompile what you deleted.
+Measured both ways, by deleting and watching `lean` processes start. So the only
+real lever is **importing less**.
+
+| | modules | `.lake/` |
+|---|---|---|
+| `import Mathlib` | 8822 | 7.8 GB |
+| the five imports `Derrick.lean` actually uses | 1801 | 2.9 GB |
+
+`fetch.sh` reads the import lines out of `Derrick.lean` and passes exactly those
+to `lake exe cache get`, so the figure stays honest if the imports change. Add
+an import and the cost goes up; `import Mathlib` puts it back to 7.8 GB.
+
+A further 484 MB of compressed `.zst` sits in `~/.cache/mathlib`. It is a cache
+and can be deleted at any time, at the price of re-downloading.
+
+If this becomes routine, move `fetch.sh` into the cloud environment's setup
+script so it runs once per container instead of once per session.
