@@ -124,7 +124,21 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
 .list{max-height:46vh;overflow:auto}.row{padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;animation:fadein .4s}
 .row .who{font:13px var(--mono);margin-right:6px;letter-spacing:.05em}.row .id{font:11px var(--mono);color:var(--mute);margin-right:6px}
 .k{font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;border:1px solid;padding:0 5px;margin-right:6px}
-.st{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase}.st.supported{color:var(--ok)}.st.proved{color:var(--cy)}.st.refuted{color:var(--warn)}.st.contested{color:var(--bad)}.st.proposed{color:var(--mute)}
+.st{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase}.st.supported{color:var(--ok)}.qcov{display:flex;gap:18px;align-items:flex-end;margin-bottom:12px;flex-wrap:wrap}
+.qc{display:flex;flex-direction:column;gap:2px}
+.qc b{font-size:26px;color:var(--cy);line-height:1}
+.qc b span{font-size:14px;color:var(--dim)}
+.qc i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.qc.note{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.qsec{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px;border-bottom:1px solid rgba(120,200,255,.12);padding-bottom:4px}
+.qrow{display:grid;grid-template-columns:42px 72px 54px 1fr;gap:8px;align-items:center;padding:3px 0;font-size:12px}
+.qid{color:var(--dim);font-family:ui-monospace,monospace}
+.qlab{font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.qrung{letter-spacing:1px;color:var(--cy);opacity:.75}
+.qname{color:#cfe8ff}
+.q-silent{color:#3f5668}.q-talk{color:var(--warn)}.q-broken{color:var(--warn)}
+.q-asserted{color:#9fb6c8}.q-standing{color:var(--cy)}.q-proved{color:var(--cy);font-weight:600}
+.st.proved{color:var(--cy)}.st.refuted{color:var(--warn)}.st.contested{color:var(--bad)}.st.proposed{color:var(--mute)}
 .tags{font:11px var(--mono);color:var(--mute)}
 .filters{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.filters input{flex:1;min-width:120px}
 .fchip{font:11px var(--mono);border:1px solid var(--gold);color:var(--gold);padding:3px 9px;cursor:pointer;letter-spacing:.06em}.fchip:hover{background:rgba(255,193,69,.12)}
@@ -209,6 +223,7 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
         <button class="step" data-v="crosswalk"><span>02</span>Crosswalk</button>
         <button class="step" data-v="agents"><span>03</span>Agents</button>
         <button class="step" data-v="nerve"><span>04</span>Nerve</button>
+        <button class="step" data-v="questions"><span>05</span>Questions</button>
       </nav>
       <div class="ctl" id="netctl">
         <button class="btn on" data-l="edges">Interactions</button>
@@ -228,6 +243,11 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
         <div id="v-nerve">
           <div class="sub" style="margin-bottom:8px">Every message is a leaf, grouped field → author → message; every citation is a filament routed through that tree. Work inside one field stays near the rim, so the trunk you see <em>is</em> the interdisciplinary traffic — a siloed panel renders as a bare ring. Hover a leaf.</div>
           <iframe id="nervefr" title="citation nerve"></iframe>
+        </div>
+        <div id="v-questions">
+          <div class="sub" style="margin-bottom:8px">The standing bank from <code>questions.md</code>: what the theory must explain, and open problems physics already has. A question is <em>landed</em> only when the answer rests on a claim the panel's peers support <em>and</em> names a measurement (rung&nbsp;2+). A story with no measurement stays unlanded however eloquent it is, and the bank does not shrink when a run ends.</div>
+          <div id="qcov" class="qcov"></div>
+          <div id="qlist"></div>
         </div>
       </div>
     </section>
@@ -801,7 +821,26 @@ function drawView(){
   if (view === "network") drawNet();
   else if (view === "crosswalk") drawCrosswalk();
   else if (view === "nerve") { const f = $("nervefr"); if (!f.src) f.src = "nerve.html?embed=1"; }
+  else if (view === "questions") drawQuestions();
   else renderAgents();
+}
+
+function drawQuestions(){
+  const q = S && S.questions;
+  if (!q) { $("qlist").innerHTML = '<div class="sub">question bank unavailable</div>'; return; }
+  const cov = Object.entries(q.coverage).map(([sec, [hit, tot]]) =>
+    `<div class="qc"><b>${hit}<span>/${tot}</span></b><i>${sec.replace(/ -- .*/, "")}</i></div>`).join("");
+  $("qcov").innerHTML = cov + '<div class="qc note">answered with a measurement behind it</div>';
+  let sec = "", out = "";
+  for (const r of q.rows.slice().sort((x, y) => x.id < y.id ? -1 : 1)) {
+    if (r.section !== sec) { sec = r.section; out += `<div class="qsec">${sec}</div>`; }
+    out += `<div class="qrow"><span class="qid">${r.id}</span>`
+         + `<span class="qlab q-${r.label}">${r.label}</span>`
+         + `<span class="qrung" title="0 stated · 1 falsifier · 2 names a measure · 3 controlled · 4 data">`
+         + "▮".repeat(r.rung) + "▯".repeat(4 - r.rung) + `</span>`
+         + `<span class="qname">${r.name}</span></div>`;
+  }
+  $("qlist").innerHTML = out;
 }
 
 /* ===== data ===== */
@@ -896,7 +935,7 @@ function bootSequence(){
 document.querySelectorAll(".step").forEach(b => b.onclick = () => {
   document.querySelectorAll(".step").forEach(x => x.classList.remove("on")); b.classList.add("on");
   view = b.dataset.v; document.querySelectorAll("#views>div").forEach(d => d.classList.toggle("on", d.id === "v-" + view));
-  $("netctl").style.display = (view === "agents" || view === "nerve") ? "none" : "flex"; drawView();
+  $("netctl").style.display = (view === "network" || view === "crosswalk") ? "flex" : "none"; drawView();
 });
 document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { layers[b.dataset.l] = !layers[b.dataset.l]; b.classList.toggle("on"); drawNet(); });
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => {

@@ -39,5 +39,12 @@
   "bonus_usd": 1.5,
   "free_usd": 1.0,
   "reward_pool_usd": 10
+ },
+ "revise": {
+  "usd": 4.0,
+  "models": [
+   "opus",
+   "claude-fable-5-2"
+  ]
  }
 }

@@ -137,6 +137,27 @@ def fmt(m):
     return f"{m['id']} {m['from']} {m['kind']}{r}: {m['text']}{p}"
 
 
+def _open_questions(agent, n=6):
+    """The standing bank, worst-answered first, both sections interleaved so the physics half
+    is never crowded out. Rotated per agent: eight agents each see a different slice, so the
+    whole bank is in front of the team every cycle without anyone coordinating. Deterministic
+    per agent, like every other view. Imported late: questions.py imports bus."""
+    try:
+        import questions
+        qs = questions.status()
+        by_sec = {}
+        for q in sorted(qs.values(), key=lambda q: (questions.RANK[q["label"]], q["rung"], q["id"])):
+            by_sec.setdefault(q["section"], []).append(q)
+        rows = [q for tup in zip(*by_sec.values()) for q in tup]      # one from each section, in turn
+        if not rows:
+            return []
+        off = int(hashlib.sha1(agent.encode()).hexdigest(), 16) % len(rows)
+        rows = (rows + rows)[off:off + n]
+        return [f"{q['id']} [{q['label']}/r{q['rung']}] {q['q'][:100]}" for q in rows]
+    except Exception:
+        return []
+
+
 def digest(agent, tags=None):
     claims, _ = ledger()
     order = {"refuted": 0, "contested": 1, "proposed": 2, "supported": 3, "proved": 4}
@@ -146,6 +167,8 @@ def digest(agent, tags=None):
               for p in sorted((MEM / "tasks" / "open").glob("*.md"))] or ["(none)"]
     lines.append(f"## Unread for {agent}" + (f" ({left} more next cycle)" if left else ""))
     lines += [fmt(m) for m in msgs] or ["(none)"]
+    lines.append("## Questions the theory has not answered (`questions.py`; answer with --kind answer --refs <qid> <claim>)")
+    lines += _open_questions(agent) or ["(none left)"]
     lines.append("## Claims (status|supports|open challenges; full text: `bus.py show <id>`)")
     ranked = sorted(claims.values(), key=lambda c: (order[c["status"]], -c["t"]))
     for c in ranked[:MAX_CLAIMS]:

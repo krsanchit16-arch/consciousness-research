@@ -142,6 +142,62 @@ formalisation. `verify.py` checks that the Lean statement follows; a human still
 read the statement and agree it is the claim. That gap is the whole remaining attack
 surface, and it is why the proof text is required in the message alongside the file.
 
+## 5e. The question bank (`questions.md`, `questions.py`)
+
+The audit measures the *shape* of the research: is it converging, patching, or spinning. It
+cannot tell you whether the theory explains anything, because a programme can be beautifully
+progressive about a question nobody asked. So there is a second, blunter instrument: a standing
+list of questions, and a computed answer to "does the theory have an answer yet".
+
+Two halves, and the second half is the point. One is what a theory of mind must explain --
+matter from awareness, where gravity enters, whether consciousness does any work. The other is
+open problems the physics community already has: the measurement problem, the cosmological
+constant, the hierarchy, the arrow of time. The stated goal is a theory of everything. A
+framework that explains consciousness and touches nothing else has bought one fact with a whole
+ontology, and the physics half is what makes that visible rather than arguable.
+
+Three properties make it hard to game:
+
+- **It is standing.** It does not reset when a run ends, and nothing removes a question but an
+  answer. Runs 1-3 each ended feeling productive; the bank starts them all at 0/28.
+- **Status is computed, not claimed.** An agent answers by citing claims. The answer inherits
+  what those claims are worth: `talk` (no claim behind it) < `asserted` (its author's own claim)
+  < `standing` (peers support it) < `proved` (the kernel checked it). Nobody can mark their own
+  question answered.
+- **A story is not an answer.** Each answer also gets a rung 0-4 from `audit.py`'s ladder, and
+  counts as *landed* only at `standing` or better **and** rung 2 or better -- rung 2 being "names
+  a measurement". Each question carries a `target:` line stating what would count. The targets
+  are mostly unmet and several are decades-old open problems; "the theory does not address this,
+  because X" is a real answer and scores better than prose that rounds the target off.
+
+`bus.py digest` shows each agent a rotating slice, interleaved across both halves, so the whole
+bank sits in front of the panel each cycle without a coordinator handing out questions. The
+first landed answer to a question is paid at the funding bar whatever the referee makes of it:
+the referee reads an item cold and cannot know which question was open.
+
+## 5f. Automatic revision (`revise.py`)
+
+The theory document used to be rewritten when the human asked. That is a bottleneck with a
+person in it, and it showed: run 3 ended with the panel still reading conclusions from run 2.
+`fund.py` now calls `revise.py run` when a run ends, outside the token budget, because the new
+version is the run's output rather than a round of it.
+
+Three steps, separated by what can be trusted:
+
+- `bundle` gathers the run's settled material from `mem/log` -- proofs, refutations, newly
+  supported claims, resolutions, contradictions, the question bank's state, the audit verdict.
+  Deterministic; anyone can recompute it. Saved to `mem/revision_source.md` and committed
+  alongside the new version, so each version can be checked against what it was written from.
+- `write` is one capped model call: the bundle plus v*N* becomes v*N+1*. The only step needing
+  judgement, and the only one that can fail interestingly.
+- `wire` repoints `program.md` at the new version -- but only after the output passes its checks.
+
+The failure path is the designed part. If the model call fails or returns something implausible,
+nothing is written, the pointer stays on v*N*, and a note says so: a stale current version beats
+a missing one. A run that settled nothing gets no new version number at all, so the shelf does
+not fill with versions that differ only in their date. Only prose names a version; the code
+finds the highest `THEORY_v<N>.md` itself.
+
 ## 6. Yes/no gate: lexical -> Jev-style model -> LLM
 Each yes/no question goes to the cheapest tier that can answer it with confidence:
 1. **Lexical, free.** TF-IDF cosine settles clear duplicate/relevance cases.

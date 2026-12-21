@@ -193,7 +193,16 @@ def state(detail_all=False):
         funding = {"round": st["round"], "cap": round(fund.cap(st), 2), "spent": round(fund.team_spent(st), 2),
                    "agents": {n: {k: a.get(k) for k in ("budget", "value", "value_total", "fundable", "dry", "best")}
                               for n, a in st["agents"].items()}, "retired": st["retired"]}
+    try:
+        import questions
+        qs = questions.status()
+        qrows = sorted(qs.values(), key=lambda q: (questions.RANK[q["label"]], q["rung"], q["id"]))
+        qbank = {"coverage": questions.coverage(qs),
+                 "rows": [{k: q[k] for k in ("id", "name", "label", "rung", "section")} for q in qrows]}
+    except Exception:
+        qbank = None
     out = {"t": now, "score": bus.score(), "funding": funding, "jev": jev_up(), "agents": agents, "live": True,
+           "questions": qbank,
            "budget": float(os.environ.get("BUDGET_USD", "2")), "tasks": tasks,
            "feed": feed, "claims": cl}
     if detail_all:

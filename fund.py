@@ -15,7 +15,7 @@ Settings: funding.json. State: mem/funding_state.json. Audit trail: mem/funding_
 Scoring, per agent per round
   1. An independent referee (Fable 5.2, else Opus; a separate call with no tools, not an agent)
      rates each new claim, prediction, challenge, evidence, resolve, proof, support and answer post
-     against THEORY_v2.md
+     against the current THEORY_v<N>.md
      and earlier findings: novelty 0-3, promise 0-3 (worth investigating further), sound 0-2.
   1a. A `resolve` that closes a challenge the same agent raised in the same round scores zero.
      Revisiting an objection you raised in an earlier round is fair and pays normally; opening
@@ -52,7 +52,7 @@ Breakthroughs
 import json, os, re, subprocess, sys, time
 from pathlib import Path
 
-import bus
+import audit, bus, questions
 
 ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "funding.json").read_text())
@@ -149,6 +149,13 @@ its soundness is decided by the Lean kernel, not by you, and your `sound` is dis
 Return one rating per item id."""
 
 
+def current_theory():
+    """Highest THEORY_v<N>.md, else THEORY.md. One place decides, so revise.py bumping the
+    version does not need to edit this file."""
+    vs = sorted(ROOT.glob("THEORY_v*.md"), key=lambda p: int(re.findall(r"\d+", p.name)[0]))
+    return vs[-1] if vs else ROOT / "THEORY.md"
+
+
 def referee(items, prior, st, batch=40):
     """Rate items in batches, so one busy round can't exceed a call's spending limit."""
     out = {}
@@ -158,7 +165,7 @@ def referee(items, prior, st, batch=40):
 
 
 def referee_call(items, prior, st):
-    theory = (ROOT / "THEORY_v2.md").read_text() if (ROOT / "THEORY_v2.md").exists() else (ROOT / "THEORY.md").read_text()
+    theory = current_theory().read_text()
     prompt = (RUBRIC + "\n\n# THEORY\n" + theory +
               "\n\n# EARLIER FINDINGS (not new)\n" + "\n".join(f"- {p['text'][:200]}" for p in prior[-80:]) +
               "\n\n# NEW ITEMS\n" + "\n".join(f"[{m['id']}] ({m['kind']}, by {m['from']}) {m['text']}" for m in items))
@@ -189,11 +196,37 @@ def referee_call(items, prior, st):
 
 
 # ---------- scoring ----------
+def first_answer(m, claims, msgs, qbank):
+    """True if m is the earliest answer that lands a bank question: cites one of the bank ids,
+    rests on a claim peers support or the kernel proved, and names a measurement (rung 2+).
+    Deterministic and recomputable; no model is asked."""
+    qids = [r for r in m["refs"] if r in qbank]
+    if not qids:
+        return False
+
+    def lands(a):
+        cited = [claims[r] for r in a["refs"] if r in claims]
+        if not any(c["status"] in ("supported", "proved") for c in cited):
+            return False
+        return max([audit.ladder(a["text"])] + [audit.ladder(c["text"]) for c in cited]) >= 2
+
+    if not lands(m):
+        return False
+    for q in qids:
+        earlier = [a for a in msgs.values() if a["kind"] == "answer" and q in a["refs"]
+                   and a["t"] < m["t"] and lands(a)]
+        if not earlier:
+            return True
+    return False
+
+
+
 def score_round(st):
     subprocess.run([sys.executable, str(ROOT / "verify.py"), "all"], cwd=ROOT,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     claims, msgs = bus.ledger()
     ok_proofs = bus.proved_proofs()
+    qbank = {q[0] for q in questions.bank()}
     since = st["round_start"]
     role = st["persona_of"]
     new = [m for m in msgs.values() if m["t"] >= since and m["from"] in role
@@ -224,6 +257,15 @@ def score_round(st):
             tgt = claims.get(m["refs"][0]) if m["refs"] else None
             first = tgt and next((i for i in tgt["proofs"] if i in ok_proofs), None) == m["id"]
             if ok and first and tgt["t"] < since:
+                f = CFG["fund_if"]
+                r = {**r, "novelty": max(r["novelty"], f["novelty"]),
+                     "promise": max(r["promise"], f["promise"])}
+        elif m["kind"] == "answer":
+            # Same reasoning as proofs, for the standing question bank. An answer that first
+            # moves a bank question off 'silent' onto a peer-supported claim that names a
+            # measurement is the point of the whole exercise, and a referee reading it cold
+            # has no way to know the question was open. So floor it at the funding bar.
+            if first_answer(m, claims, msgs, qbank):
                 f = CFG["fund_if"]
                 r = {**r, "novelty": max(r["novelty"], f["novelty"]),
                      "promise": max(r["promise"], f["promise"])}
@@ -439,7 +481,8 @@ def run():
             save_state(st)
             if cap(st) - team_spent(st) < sum(st["agents"][r["name"]]["budget"] for r in roster) \
                     or (bus.MEM / "STOP_FUNDING").exists():
-                log("run_ended", spent=round(team_spent(st), 2), rounds=st["round"]); print("done"); return
+                log("run_ended", spent=round(team_spent(st), 2), rounds=st["round"])
+                print("done"); end_of_run(); return
             time.sleep(900)
             continue
         nominate(st)
@@ -449,7 +492,16 @@ def run():
         print(f"round {st['round']} scored; ${left:.2f} left")
         if (bus.MEM / "STOP_FUNDING").exists() or left < 1.0 or not any(st["agents"][r["name"]]["budget"] >= 0.1 for r in roster):
             log("run_ended", spent=round(team_spent(st), 2), rounds=st["round"])
-            print("done"); return
+            print("done"); end_of_run(); return
+
+
+def end_of_run():
+    """Rewrite the theory and repoint the panel. Outside the budget: it is the run's output,
+    not a round of it, and skipping it because the cap was reached is how v3 ended up being
+    written by hand. Failure here is reported and does not touch the pointer."""
+    r = subprocess.run([sys.executable, str(ROOT / "revise.py"), "run"], cwd=ROOT)
+    if r.returncode:
+        print("theory revision failed; the panel still reads the previous version", file=sys.stderr)
 
 
 def status():
