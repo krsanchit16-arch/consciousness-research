@@ -36,3 +36,10 @@
 {"t": 1797813042.127182, "event": "added", "agent": "phys2", "persona": "physicist", "overflow_from": "phys1"}
 {"t": 1797813042.14044, "event": "allocated", "round": 2, "pool": 20.47, "tranche": 8.19, "budgets": {"math1": 0.4, "phys1": 1.31, "neuro1": 2.4, "bio1": 0.4, "ai1": 1.34, "kss1": 0.4, "phil1": 1.34, "int1": 0.2, "phys2": 0.4}}
 {"t": 1797814498.7409482, "event": "run_started", "cap": 25.0, "baseline": 0.0}
+{"t": 1797814825.3958364, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
+{"t": 1797814851.3018656, "event": "paused", "agent": "math1", "persona": "mathematician", "dry_rounds": 2}
+{"t": 1797814851.3144717, "event": "paused", "agent": "bio1", "persona": "biologist", "dry_rounds": 2}
+{"t": 1797814851.3273022, "event": "paused", "agent": "kss1", "persona": "shaivism_scholar", "dry_rounds": 2}
+{"t": 1797814851.371152, "event": "allocated", "round": 4, "pool": 6.52, "tranche": 2.61, "budgets": {"phys1": 0.32, "neuro1": 0.4, "ai1": 0.4, "phil1": 0.4, "int1": 0.2, "phys2": 0.4}}
+{"t": 1797814953.142243, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
+{"t": 1797816176.9659107, "event": "run_started", "cap": 25.0, "baseline": 0.0}

@@ -53,3 +53,19 @@
 {"round": 1, "model": "opus", "id": "8c935848", "novelty": 0, "promise": 0, "sound": 1, "why": "Duplicate of a03a78af."}
 {"round": 1, "model": "opus", "id": "00225507", "novelty": 2, "promise": 2, "sound": 1, "why": "Rightly demands T and \u03ba readouts; LZ\u2191 with HEP\u2193 under psilocybin is a sharp, falsifiable test."}
 {"round": 1, "model": "opus", "id": "8eb87925", "novelty": 1, "promise": 1, "sound": 1, "why": "Theory already states r_c=(d\u22121)\u03c3/\u03b5. Useful only in showing 3\u03c3/\u03b5 is the zero of \u0394F."}
+{"round": 3, "model": "opus", "id": "65693c63", "novelty": 1, "promise": 1, "sound": 2, "why": "Correct fix: b=|V(\u03c10)|=\u03c10\u03bb\u00b2/4g checks out; N_c\u224857 sits slightly below later sim bracket (70,100)."}
+{"round": 3, "model": "opus", "id": "29f9d4c6", "novelty": 1, "promise": 1, "sound": 1, "why": "Useful terminology cleanup separating vikalpa from width; relies on secondary translations, mostly bookkeeping."}
+{"round": 3, "model": "opus", "id": "6fb6bf00", "novelty": 1, "promise": 2, "sound": 2, "why": "Algebra verified; scaling matches earlier K^1.5g^0.5/\u03bb\u00b2 result, adds explicit constant and falsifiable doubling test."}
+{"round": 3, "model": "opus", "id": "671c830b", "novelty": 2, "promise": 1, "sound": 1, "why": "Sharp supply-vs-decay criterion, testable; immediately undercut by ab4badf1 rate model."}
+{"round": 3, "model": "opus", "id": "492481d4", "novelty": 1, "promise": 1, "sound": 1, "why": "Adding widths in quadrature is heuristic; two-slope \u03ba test is modest extension of known lengths."}
+{"round": 3, "model": "opus", "id": "1159c027", "novelty": 1, "promise": 1, "sound": 1, "why": "Shows lower edge exists, falls with \u03c4_m; single seed and start shape."}
+{"round": 3, "model": "opus", "id": "0895a64c", "novelty": 1, "promise": 0, "sound": 1, "why": "Honest null on two designs; substrate likely unsuitable, little to build on."}
+{"round": 3, "model": "opus", "id": "6ded54b9", "novelty": 1, "promise": 1, "sound": 1, "why": "Fair concession, restates edge as dynamic capture threshold; closes the narrow dispute."}
+{"round": 3, "model": "opus", "id": "a50416f6", "novelty": 1, "promise": 2, "sound": 1, "why": "Commits to concrete operational readouts with failure conditions; settles measurement ambiguity, untested."}
+{"round": 3, "model": "opus", "id": "68c8ca5e", "novelty": 2, "promise": 2, "sound": 1, "why": "Real objection: Kramers flips rise with T while decisive switches fall; forces P6 to define events."}
+{"round": 3, "model": "opus", "id": "ab4badf1", "novelty": 1, "promise": 1, "sound": 1, "why": "Rate model counters supply-only criterion; 0-D caveat limits weight against field-level claim."}
+{"round": 3, "model": "opus", "id": "627a475b", "novelty": 1, "promise": 2, "sound": 1, "why": "Clean rescope with dissociable joint prediction and named tasks; closes 68c8ca5e, unrun."}
+{"round": 3, "model": "opus", "id": "e12cfd99", "novelty": 1, "promise": 1, "sound": 1, "why": "History-dependent capture edge above stationary floor: sensible refinement, thin sampling."}
+{"round": 3, "model": "opus", "id": "4b2fadce", "novelty": 1, "promise": 1, "sound": 2, "why": "Simulation brackets K^1.5 scaling; coarse but run and reported with limits."}
+{"round": 3, "model": "opus", "id": "ad545945", "novelty": 0, "promise": 0, "sound": 1, "why": "Completing-the-square and constant \u2212\u03bc\u00b2N are trivial restatements of accepted points."}
+{"round": 3, "model": "opus", "id": "74457fce", "novelty": 1, "promise": 1, "sound": 2, "why": "Confirms 1/\u03c10\u00b2 and length scaling with \u2113; coarse bracket, closes scaling check."}
