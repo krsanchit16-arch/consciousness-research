@@ -61,7 +61,7 @@ check("supported claim + measure -> standing", qs["c01"]["label"], "standing")
 check("rung from the answer text", qs["c01"]["rung"], 2)
 check("answer with no claim -> talk", qs["p01"]["label"], "talk")
 check("talk has no rung", qs["p01"]["rung"], 0)
-check("coverage counts only the landed one", questions.coverage(qs)["S"], (1, 2))
+check("counts the landed one as named, none as checked", questions.coverage(qs)["S"], (1, 0, 2))
 
 # unsupported claim -> asserted, not standing
 rows2 = [
@@ -72,7 +72,7 @@ bus, questions = build(rows2, BANK)
 qs = questions.status()
 check("one agent's own say-so -> asserted", qs["c01"]["label"], "asserted")
 check("silent when nobody answered", qs["p01"]["label"], "silent")
-check("silent counts as 0 coverage", questions.coverage(qs)["S"], (0, 2))
+check("silent counts as 0 coverage", questions.coverage(qs)["S"], (0, 0, 2))
 
 # no measurement named -> standing but rung 0, so it does not count as covered
 rows3 = rows[:3] + [(3, "phys1", "answer", "the field simply is matter, as follows", ["c01", "00000000"])]
@@ -80,7 +80,7 @@ bus, questions = build(rows3, BANK)
 qs = questions.status()
 check("story with no measurement is still standing", qs["c01"]["label"], "standing")
 check("...but rung 0", qs["c01"]["rung"], 0)
-check("...and not counted as answered", questions.coverage(qs)["S"], (0, 2))
+check("...and not counted as answered", questions.coverage(qs)["S"], (0, 0, 2))
 
 # fund.py: only the landed answer gets the floor, and only the first one
 import audit, fund

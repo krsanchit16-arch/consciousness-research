@@ -79,8 +79,10 @@ def bundle(since=None):
             for aid in q["answers"]:
                 L.append(f"    answer {aid} by {msgs[aid]['from']}: {msgs[aid]['text']}")
             L.append(f"    resting on: {', '.join(q['claims']) or 'nothing'}")
-    for sec, (hit, tot) in questions.coverage(qs).items():
-        L.append(f"coverage: {hit}/{tot} landed ({sec})")
+    for sec, (named, checked, tot) in questions.coverage(qs).items():
+        L.append(f"coverage ({sec}): {named}/{tot} answered naming a measurement, "
+                 f"of which {checked} rest on data a machine reproduced. Report both; the first "
+                 f"number is about wording, only the second is about reality.")
 
     def block(title, rows, note=""):
         L.extend(["", f"## {title}", note] if note else ["", f"## {title}"])

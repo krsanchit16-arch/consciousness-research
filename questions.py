@@ -58,22 +58,31 @@ def status():
                      "proposed": "asserted", "refuted": "broken"}[best["status"]]
         rung = max([audit.ladder(m["text"]) for m in ans]
                    + [audit.ladder(c["text"]) for c in cited] or [0])
-        if any(c["data"] for c in cited):
+        on_data = any(c["data"] for c in cited)
+        if on_data:
             rung = 4   # not a guess from the wording: a machine re-ran the analysis on the data
         qs[qid] = {"id": qid, "name": name, "q": q, "target": target, "section": section,
-                   "label": label, "rung": rung, "answers": [m["id"] for m in ans],
+                   "label": label, "rung": rung, "on_data": on_data, "answers": [m["id"] for m in ans],
                    "claims": [c["id"] for c in cited], "by": sorted({m["from"] for m in ans})}
     return qs
 
 
 def coverage(qs):
-    """One number per section: share of questions standing or better at rung 2+.
-    Rung 2 is 'names a measurement'. Below that the theory is talking to itself."""
+    """Per section: (named, checked, total).
+
+    named   = standing or better, and the answer names a measurement (rung 2+). That rung comes
+              from audit.py's ladder reading the wording, so it means the answer talks about a
+              measurement -- not that anyone made one.
+    checked = the answer rests on a claim replicate.py reproduced from real data.
+
+    The two are reported apart on purpose. Collapsing them is how a programme tells itself it
+    is empirical because its prose sounds empirical."""
     out = {}
     for sec in dict.fromkeys(q["section"] for q in qs.values()):
         rows = [q for q in qs.values() if q["section"] == sec]
-        hit = [q for q in rows if RANK[q["label"]] >= RANK["standing"] and q["rung"] >= 2]
-        out[sec] = (len(hit), len(rows))
+        named = [q for q in rows if RANK[q["label"]] >= RANK["standing"] and q["rung"] >= 2]
+        checked = [q for q in named if q["on_data"]]
+        out[sec] = (len(named), len(checked), len(rows))
     return out
 
 
@@ -95,8 +104,9 @@ def main():
         mark = f"{q['label']:<8} r{q['rung']}"
         print(f"  {q['id']:<4} {mark}  {q['name'][:22]:<22} {','.join(q['by'])[:28]}")
     print()
-    for s, (hit, tot) in coverage(qs).items():
-        print(f"answered with a measurement behind it: {hit}/{tot}  ({s})")
+    for s, (named, checked, tot) in coverage(qs).items():
+        print(f"{s}:\n  {named}/{tot} answered naming a measurement, of which "
+              f"{checked} checked against real data")
     counts = {}
     for q in qs.values():
         counts[q["label"]] = counts.get(q["label"], 0) + 1

@@ -127,6 +127,7 @@ pre.notes{white-space:pre-wrap;font:12.5px/1.55 var(--mono);margin:0;color:var(-
 .st{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase}.st.supported{color:var(--ok)}.qcov{display:flex;gap:18px;align-items:flex-end;margin-bottom:12px;flex-wrap:wrap}
 .qc{display:flex;flex-direction:column;gap:2px}
 .qc b{font-size:26px;color:var(--cy);line-height:1}
+.qc b.hard{color:#6ef2b0}
 .qc b span{font-size:14px;color:var(--dim)}
 .qc i{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 .qc.note{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
@@ -828,9 +829,10 @@ function drawView(){
 function drawQuestions(){
   const q = S && S.questions;
   if (!q) { $("qlist").innerHTML = '<div class="sub">question bank unavailable</div>'; return; }
-  const cov = Object.entries(q.coverage).map(([sec, [hit, tot]]) =>
-    `<div class="qc"><b>${hit}<span>/${tot}</span></b><i>${sec.replace(/ -- .*/, "")}</i></div>`).join("");
-  $("qcov").innerHTML = cov + '<div class="qc note">answered with a measurement behind it</div>';
+  const cov = Object.entries(q.coverage).map(([sec, [named, checked, tot]]) =>
+    `<div class="qc"><b>${named}<span>/${tot}</span></b><i>${sec.replace(/ -- .*/, "")} · names a measurement</i></div>`
+    + `<div class="qc"><b class="hard">${checked}<span>/${tot}</span></b><i>checked against real data</i></div>`).join("");
+  $("qcov").innerHTML = cov;
   let sec = "", out = "";
   for (const r of q.rows.slice().sort((x, y) => x.id < y.id ? -1 : 1)) {
     if (r.section !== sec) { sec = r.section; out += `<div class="qsec">${sec}</div>`; }
