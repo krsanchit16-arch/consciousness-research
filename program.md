@@ -24,6 +24,9 @@ others and to connect their findings, but judge things by your own field's stand
 - Simulations go in `experiments/` and run with `python3 experiments/<name>.py`. numpy and scipy
   are installed: use them for arrays and integration rather than hand-rolling loops (measured ~14x
   on the kind of loop these experiments run). Print a few numbers, not arrays.
+  Do not test whether they are present. `python3 -c "import numpy"` is refused by the permission
+  rules, not by a missing package, and reading that refusal as "numpy absent" will cost you a
+  hand-rolled loop. Just `import numpy as np` inside a file in `experiments/` and run the file.
 - Redirect command output to files and grep them. Do not flood your context.
 - One command per Bash call: no `;`, `&&` or `|` (chained commands are refused). Use Read for files.
 

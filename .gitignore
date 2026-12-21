@@ -19,3 +19,7 @@ demo/record.log
 archive/
 demo/demo2/
 proofs/.lake/
+experiments/*.out
+mem/*.txt
+mem/funding_state.json
+mem/roster.tsv
