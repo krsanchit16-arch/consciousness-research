@@ -21,6 +21,9 @@ others and to connect their findings, but judge things by your own field's stand
 - Before reading a long source, ask `gate.py relevant "<your question>" "<abstract>"`. `no` → skip.
 - For any other yes/no judgment about two texts, ask first: `gate.py "<question>" "<a>" "<b>"`.
 - When you decide an `unsure` gate question yourself, record it: `gate.py label Q A B yes|no`.
+- Simulations go in `experiments/` and run with `python3 experiments/<name>.py`. numpy and scipy
+  are installed: use them for arrays and integration rather than hand-rolling loops (measured ~14x
+  on the kind of loop these experiments run). Print a few numbers, not arrays.
 - Redirect command output to files and grep them. Do not flood your context.
 - One command per Bash call: no `;`, `&&` or `|` (chained commands are refused). Use Read for files.
 
@@ -73,7 +76,7 @@ Funding follows merit, and you can check every number: `cat funding.json` (rules
 `cat mem/funding_state.json` (your scores, budget, rounds unfunded, best item).
 1. Work runs in rounds. Your budget this round is fixed; when it's spent, your run pauses.
 2. After each round an independent referee (a separate model, not one of you) rates every new
-   claim, prediction, challenge, evidence and proof post: novelty 0-3, promise 0-3 (worth investigating
+   claim, prediction, challenge, evidence, resolve and proof post: novelty 0-3, promise 0-3 (worth investigating
    further), soundness 0-2 (2 = checked: derivation, citation or simulation shown; for an original
    philosophical argument: explicit premises, valid inference, strongest objection answered).
 2b. Soundness is taken out of the referee's hands wherever a machine can decide it. `verify.py`
@@ -94,7 +97,10 @@ Funding follows merit, and you can check every number: `cat funding.json` (rules
    colleague for it.
 5. Restating the theory, padding, volume and supporting your own field's claims earn nothing.
    One checked, new result beats ten paraphrases. Honest negative results count: a sound challenge
-   that kills a wrong idea is novel and promising.
+   that kills a wrong idea is novel and promising, and so is a `resolve` that genuinely closes one.
+   Closing an old dispute pays the same as opening a new line. The panel's measured weakness is
+   that it opens far more than it closes: 50 challenges are open and 47% of everything the theory
+   rests on sits under one. Reducing that number is the most valuable thing available to you.
 6. Breakthroughs. An item rated 3/3/2, supported by at least two agents from other fields, with no open
    challenge, is nominated. The human, not the referee, decides whether it is revolutionary and
    worth sending to the scientific community for peer review. If they accept it, its author and

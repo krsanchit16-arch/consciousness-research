@@ -49,7 +49,7 @@ def layout(tree):
     return pos
 
 
-def build(out):
+def nerve_data():
     claims, msgs, cites, load = corpus()
     fld = fields()
     tree = hierarchy(msgs, fld)
@@ -109,10 +109,18 @@ def build(out):
              "cross": round(100 * sum(1 for u, v, _ in edges
                                       if nodes[u]["f"] != nodes[v]["f"] and nodes[u]["f"] >= 0
                                       and nodes[v]["f"] >= 0) / max(1, len(edges)))}
-    data = {"nodes": nodes, "edges": edges, "stats": stats,
+    return {"nodes": nodes, "edges": edges, "stats": stats,
             "fields": [f for f in flist], "A": A_FRAC, "B": B_FRAC}
-    Path(out).write_text(HTML.replace("__DATA__", json.dumps(data, separators=(",", ":"))))
-    print(f"{out}  {len(nodes)} nodes  {len(edges)} filaments  {Path(out).stat().st_size // 1024} KB")
+
+
+def page():
+    """The standalone nerve page. dashboard.py serves this at /nerve.html too."""
+    return HTML.replace("__DATA__", json.dumps(nerve_data(), separators=(",", ":")))
+
+
+def build(out):
+    Path(out).write_text(page())
+    print(f"{out}  {Path(out).stat().st_size // 1024} KB")
 
 
 HTML = r"""<!DOCTYPE html>
@@ -135,7 +143,12 @@ HTML = r"""<!DOCTYPE html>
    border:1px solid #4a2d6b;border-radius:7px;color:#e5d8f5;pointer-events:none;
    box-shadow:0 8px 34px #000a;letter-spacing:.02em;z-index:5}
  #tip b{color:#ff9ae8}#tip s{display:block;color:#8a7aa6;text-decoration:none;margin-top:4px}
+ /* ?embed=1: inside the dashboard panel the page's own chrome is redundant and
+    collides with the rim labels, so only the canvas and the tooltip remain. */
+ body.embed{background:transparent}
+ body.embed #head,body.embed #foot,body.embed #key{display:none}
 </style></head><body>
+<script>if(new URLSearchParams(location.search).has("embed"))document.body.classList.add("embed")</script>
 <canvas id="c"></canvas>
 <div class="pane" id="head"><h1>CONSCIOUSNESS RESEARCH — CITATION NERVE</h1>
  <p id="sub"></p></div>

@@ -13,4 +13,6 @@ Multi-agent research on the theory of consciousness in `THEORY.md`. Agents follo
 - Redirect command output to a file; read only the lines you need.
 - Answers and messages: short. No restating the question, no summaries of what you just did.
 - Ask `gate.py` before spending an LLM turn on a yes/no judgment.
-- stdlib Python unless a dependency clearly pays for itself.
+- stdlib Python unless a dependency clearly pays for itself. numpy and scipy are installed and
+  do pay for themselves in the simulations: a 1D Laplacian + RK4 loop (N=2048, 300 steps) measured
+  0.13 s in pure Python against 0.009 s in numpy. Use them for array numerics; stdlib for the rest.

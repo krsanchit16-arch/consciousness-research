@@ -14,7 +14,7 @@ Settings: funding.json. State: mem/funding_state.json. Audit trail: mem/funding_
 
 Scoring, per agent per round
   1. An independent referee (Fable 5.2, else Opus; a separate call with no tools, not an agent)
-     rates each new claim, prediction, challenge, evidence and proof post against THEORY_v2.md
+     rates each new claim, prediction, challenge, evidence, resolve and proof post against THEORY_v2.md
      and earlier findings: novelty 0-3, promise 0-3 (worth investigating further), sound 0-2.
   1b. Soundness is not the referee's to give where a machine can decide it. verify.py runs
      first; a `proof` post whose Lean file checks is set to sound 2 and one that does not to
@@ -129,6 +129,9 @@ Rate each NEW item. Be strict: most items should score low. Judge content, not c
   for an original philosophical argument: explicit premises, valid inference, strongest objection answered).
   Originality counts in a philosophical argument as in maths: an argument from no existing text can score high.
 - why: at most 20 words.
+An item of kind `resolve` answers an open challenge. Rate it on whether it actually settles the
+dispute: 0 if it restates a position or splits the difference, 3 if the question is now closed and
+the theory is cleaner for it. Closing an old dispute is worth as much as opening a new line.
 For an item of kind `proof`, rate only how much the theorem matters (novelty, promise);
 its soundness is decided by the Lean kernel, not by you, and your `sound` is discarded.
 Return one rating per item id."""
@@ -182,7 +185,7 @@ def score_round(st):
     since = st["round_start"]
     role = st["persona_of"]
     new = [m for m in msgs.values() if m["t"] >= since and m["from"] in role
-           and m["kind"] in ("claim", "prediction", "challenge", "evidence", "proof")]
+           and m["kind"] in ("claim", "prediction", "challenge", "evidence", "resolve", "proof")]
     prior = [m for m in msgs.values() if m["t"] < since and m["kind"] in ("claim", "prediction")]
     ratings = referee(new, prior, st)
     if new and not ratings:

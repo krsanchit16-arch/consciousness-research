@@ -266,6 +266,9 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, history(float(q.get("since", ["0"])[0])))
         if self.path == "/api/crosswalk":
             return self._send(200, crosswalk())
+        if urllib.parse.urlparse(self.path).path == "/nerve.html":
+            import nerve                       # imported late: corpus() is not cheap
+            return self._send(200, nerve.page().encode(), "text/html; charset=utf-8")
         if self.path.startswith("/api/agent/"):
             return self._send(200, activity(self.path.rsplit("/", 1)[1]))
         self._send(404, {"error": "not found"})
@@ -302,6 +305,8 @@ def main():
             ag["activity"] = [e | {"x": e["x"][:600]} for e in ag["activity"][-80:]]
         snap = json.dumps(st).replace("</", "<\\/")
         Path(a.snapshot).write_text(html.replace("<!--SNAPSHOT-->", f"<script>window.SNAPSHOT={snap}</script>"))
+        import nerve                           # sibling file: the nerve panel's iframe loads it
+        nerve.build(Path(a.snapshot).with_name("nerve.html"))
         return print(f"wrote {a.snapshot}")
     print(f"dashboard on http://{a.host}:{a.port}")
     ThreadingHTTPServer((a.host, a.port), H).serve_forever()
