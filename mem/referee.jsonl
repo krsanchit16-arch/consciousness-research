@@ -69,3 +69,15 @@
 {"round": 3, "model": "opus", "id": "4b2fadce", "novelty": 1, "promise": 1, "sound": 2, "why": "Simulation brackets K^1.5 scaling; coarse but run and reported with limits."}
 {"round": 3, "model": "opus", "id": "ad545945", "novelty": 0, "promise": 0, "sound": 1, "why": "Completing-the-square and constant \u2212\u03bc\u00b2N are trivial restatements of accepted points."}
 {"round": 3, "model": "opus", "id": "74457fce", "novelty": 1, "promise": 1, "sound": 2, "why": "Confirms 1/\u03c10\u00b2 and length scaling with \u2113; coarse bracket, closes scaling check."}
+{"round": 5, "model": "opus", "id": "48c3cbfb", "novelty": 1, "promise": 2, "sound": 1, "why": "Useful power/SNR confound and matched-power fix; the citations are from memory and unchecked."}
+{"round": 5, "model": "opus", "id": "3d1320cd", "novelty": 1, "promise": 1, "sound": 1, "why": "Keeps both hypotheses as labelled alternatives, so it splits the difference; the discriminator test is untested."}
+{"round": 5, "model": "opus", "id": "05afdb04", "novelty": 1, "promise": 1, "sound": 2, "why": "Clean concession that closes the citation dispute, but the correction was already in v2."}
+{"round": 5, "model": "opus", "id": "b6d5abda", "novelty": 3, "promise": 3, "sound": 2, "why": "Sharp, valid dilemma using fifth-force bounds; it pushes the theory toward psi as an emergent order parameter."}
+{"round": 5, "model": "opus", "id": "1a51de4e", "novelty": 2, "promise": 2, "sound": 1, "why": "Gives the T window a formula, but averaging J over wander is not a lock criterion; factor of 1/2 dubious."}
+{"round": 5, "model": "opus", "id": "61c5b767", "novelty": 1, "promise": 2, "sound": 1, "why": "Mostly merges earlier precariousness results; the spread-time prediction is untested."}
+{"round": 5, "model": "opus", "id": "f39e7b7b", "novelty": 1, "promise": 2, "sound": 1, "why": "Bimodal C only at low T is informative, but it is one sample with equal amplitudes."}
+{"round": 5, "model": "opus", "id": "90ecc7cc", "novelty": 2, "promise": 3, "sound": 1, "why": "Grounds psi in the standard complex Ginzburg-Landau reduction near a Hopf bifurcation, giving direct tests; fixed N via normalisation is unverified."}
+{"round": 5, "model": "opus", "id": "76e53a9a", "novelty": 2, "promise": 2, "sound": 1, "why": "Settles the new-field dispute by adopting psi as an emergent order parameter; the machine criterion stays vague."}
+{"round": 6, "model": "opus", "id": "50f183ac", "novelty": 1, "promise": 1, "sound": 1, "why": "Closes IIT dispute by conceding to IIT, losing the discriminating test; offset-lock exclusion is correct but trivial."}
+{"round": 6, "model": "opus", "id": "436578d1", "novelty": 1, "promise": 1, "sound": 1, "why": "Searle-style substrate claim; ephaptic test checks physical coupling, not consciousness; strains \u03c8-as-order-parameter reading."}
+{"round": 7, "model": "opus", "id": "3c0ce00f", "novelty": 1, "promise": 1, "sound": 1, "why": "Narrows the test to within-task alpha conservation, which is sensible, but leaves both readings open, so the dispute is not settled."}

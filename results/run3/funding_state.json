@@ -1,0 +1,192 @@
+{
+ "round": 7,
+ "round_start": 1797816376.9250112,
+ "spent_at_start": 0.0,
+ "referee_usd": 1.1301664,
+ "agents": {
+  "math1": {
+   "dry": 0,
+   "budget": 0.0,
+   "value_total": 0.444,
+   "probation": true,
+   "spent_at_round": 0.8327634,
+   "value": 0.333,
+   "fundable": false,
+   "best": null,
+   "items": 2,
+   "vpd": 0.8177109653405026
+  },
+  "phys1": {
+   "dry": 2,
+   "budget": 0.11,
+   "value_total": 2.889,
+   "probation": false,
+   "spent_at_round": 3.7132609999999984,
+   "value": 0.111,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.5555555555555555
+  },
+  "neuro1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 1.666,
+   "probation": false,
+   "spent_at_round": 4.374094200000002,
+   "value": 0.222,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.5507450727179003
+  },
+  "bio1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0,
+   "probation": false,
+   "spent_at_round": 0.8345063999999999,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "ai1": {
+   "dry": 2,
+   "budget": 0.0,
+   "value_total": 1.778,
+   "probation": false,
+   "spent_at_round": 3.4863698000000007,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "kss1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.0,
+   "probation": false,
+   "spent_at_round": 0.8522535000000001,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "phil1": {
+   "dry": 4,
+   "budget": 0.0,
+   "value_total": 1.223,
+   "probation": false,
+   "spent_at_round": 3.9149456999999996,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "int1": {
+   "dry": 5,
+   "budget": 0.0,
+   "value_total": 0.555,
+   "probation": false,
+   "spent_at_round": 1.4650738,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "phys2": {
+   "dry": 2,
+   "budget": 0.0,
+   "value_total": 1.444,
+   "probation": false,
+   "fundable": false,
+   "vpd": 0.0,
+   "value": 0,
+   "best": null,
+   "items": 0,
+   "spent_at_round": 1.5915889999999995
+  }
+ },
+ "roles": {
+  "mathematician": 0.444,
+  "physicist": 4.333,
+  "neuroscientist": 1.666,
+  "biologist": 0,
+  "ai_researcher": 1.778,
+  "shaivism_scholar": 0.0,
+  "comparative_philosopher": 1.223,
+  "integrator": 0.555
+ },
+ "retired": [
+  "bio1",
+  "kss1",
+  "neuro1",
+  "phys1"
+ ],
+ "persona_of": {
+  "math1": "mathematician",
+  "phys1": "physicist",
+  "neuro1": "neuroscientist",
+  "bio1": "biologist",
+  "ai1": "ai_researcher",
+  "kss1": "shaivism_scholar",
+  "phil1": "comparative_philosopher",
+  "int1": "integrator",
+  "phys2": "physicist"
+ },
+ "baseline": 0.0,
+ "cap": 25.0,
+ "bonus_applied": [],
+ "rows": {
+  "math1": {
+   "name": "math1",
+   "persona": "mathematician",
+   "model": "opus",
+   "tags": "math,core,bridge"
+  },
+  "bio1": {
+   "name": "bio1",
+   "persona": "biologist",
+   "model": "sonnet",
+   "tags": "bio,bridge"
+  },
+  "kss1": {
+   "name": "kss1",
+   "persona": "shaivism_scholar",
+   "model": "sonnet",
+   "tags": "shaivism,core,bridge"
+  },
+  "neuro1": {
+   "name": "neuro1",
+   "persona": "neuroscientist",
+   "model": "sonnet",
+   "tags": "neuro,bridge"
+  },
+  "phys1": {
+   "name": "phys1",
+   "persona": "physicist",
+   "model": "opus",
+   "tags": "physics,core,bridge"
+  }
+ },
+ "paused_at": {
+  "math1": 1797814851.3018153,
+  "bio1": 1797814851.3144243,
+  "kss1": 1797814851.327253,
+  "neuro1": 1797816281.4229054,
+  "phys1": 1797816423.358682
+ },
+ "contenders": {
+  "b6d5abda": {
+   "by": "phys1",
+   "why": "Sharp, valid dilemma using fifth-force bounds; it pushes the theory toward psi as an emergent order parameter."
+  }
+ },
+ "nominees": {}
+}
