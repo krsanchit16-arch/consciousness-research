@@ -32,7 +32,7 @@ Accepted only if ALL of:
   4. it declares at least one theorem or lemma;
   5. `lake env lean` exits 0 with no error and no 'sorry' warning.
 """
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 from pathlib import Path
 import bus
 
@@ -80,13 +80,29 @@ def check(path: Path, claim_id: str):
     return True, "checks against the kernel"
 
 
+def digest_of(ptr):
+    f = ROOT / (ptr or "")
+    return hashlib.sha256(f.read_bytes()).hexdigest()[:16] if f.is_file() else "gone"
+
+
 def pending():
-    """Proof messages with no verdict yet, newest last."""
+    """Proof messages still to rule on, newest last: never judged, or judged against a file
+    that has since changed. A verdict is about a file, not a filename -- without the second
+    case an agent could get a proof accepted and then edit it, and the claim would keep its
+    'proved' status over a file that no longer compiles. (An agent did exactly that, by
+    accident, while rewriting one of its own.)"""
     _, msgs = bus.ledger()
-    done = {m["refs"][1] for m in msgs.values()
-            if m["kind"] == "verified" and len(m["refs"]) == 2}
-    return [m for m in sorted(msgs.values(), key=lambda m: m["t"])
-            if m["kind"] == "proof" and m["id"] not in done]
+    judged = {}
+    for m in sorted(msgs.values(), key=lambda m: m["t"]):
+        if m["kind"] == "verified" and m["from"] == bus.VERIFIER and len(m["refs"]) == 2:
+            judged[m["refs"][1]] = next((t[4:] for t in m["tags"] if t.startswith("sha:")), None)
+    out = []
+    for m in sorted(msgs.values(), key=lambda m: m["t"]):
+        if m["kind"] != "proof":
+            continue
+        if m["id"] not in judged or judged[m["id"]] != digest_of(m.get("ptr")):
+            out.append(m)
+    return out
 
 
 def verify(m):
@@ -104,7 +120,8 @@ def verify(m):
     os.environ["BUS_VERIFIER"] = "1"          # scoped: do not leave the gate open
     try:
         bus.post(bus.VERIFIER, "verified", why[:bus.MAX_TEXT],
-                 refs=[claim or m["id"], m["id"]], tags=["ok" if ok else "fail"],
+                 refs=[claim or m["id"], m["id"]],
+                 tags=["ok" if ok else "fail", "sha:" + digest_of(ptr)],
                  ptr=ptr or None)
     finally:
         os.environ.pop("BUS_VERIFIER", None) if prev is None else os.environ.update(BUS_VERIFIER=prev)

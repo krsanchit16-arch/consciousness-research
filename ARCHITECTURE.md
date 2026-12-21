@@ -165,6 +165,14 @@ instead of passing by luck).
 
 The same three separations as verify.py: only `replicate.py` may post `replicated`, the ledger
 honours it only from the author `replicator`, and `check` lets an agent iterate without posting.
+
+A fourth, learned the hard way: **a verdict is about bytes, not a filename.** Each verdict
+carries the sha256 of what it judged, and both checkers re-judge anything whose file has
+changed since; the ledger takes the latest verdict, so a `fail` clears what an earlier `ok`
+set. Without this, an accepted proof or analysis could be edited afterwards and the claim would
+keep its status over a file that no longer checks. An agent did exactly that in run 4, by
+accident, while rewriting one of its own proofs with a `Mathlib` import this build does not
+carry -- and until the fix, the claim stayed "proved" over a file that no longer compiled.
 A replicated claim is rung 4 in `questions.py` by construction rather than by the ladder's
 regex guess at the wording.
 

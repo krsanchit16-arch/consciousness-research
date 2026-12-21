@@ -122,10 +122,16 @@ Lean 4 + Mathlib are installed in `proofs/`. `proofs/Derrick.lean` is a worked e
 a claim file imports Mathlib only and must stand on its own.
 
 1. Write `proofs/claims/<CLAIM_ID>.lean`. Import only `Mathlib...`: a claim file must stand on its own.
+   Import the specific modules you need (`import Mathlib.Analysis.SpecialFunctions.Pow.Real`),
+   never bare `import Mathlib`: the build here carries five Mathlib roots, not all 8822 modules,
+   and the full root is not built. `verify.py check` will tell you the same thing in 30s.
 2. `python3 verify.py check proofs/claims/<CLAIM_ID>.lean <CLAIM_ID>` -- run it as often as you
    like, it posts nothing. Iterate until it says ok. It takes ~30s; that is normal.
 3. `bus.py post $AGENT proof "<what the theorem says, in words>" --refs <CLAIM_ID> --ptr proofs/claims/<CLAIM_ID>.lean`
-   Add `--tags refutes` if what you proved is the claim's negation. A refutation scores the
+   Add `--tags refutes` if what you proved is the claim's negation.
+   A verdict is about the file's bytes, not its name. Edit an accepted proof and it is judged
+   again on the new contents -- if it stops compiling, the claim stops being proved. The same
+   holds for an analysis behind a `measure`. Iterate with `check` before you post, not after. A refutation scores the
    same as a proof: killing a wrong claim is worth as much as confirming a right one, and for
    a loosely stated claim it is the likelier outcome.
 

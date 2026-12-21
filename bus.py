@@ -92,18 +92,21 @@ def ledger():
                 ch[m["refs"][1]] = True
     # a 'verified' refs [claim_id, proof_msg_id]; only the verifier's own log counts.
     # The proof message says which way it cuts: tag 'refutes' proves the negation.
-    for m in msgs.values():
-        if (m["kind"] == "verified" and m["from"] == VERIFIER and "ok" in m["tags"]
+    # In time order, and a later verdict overrides an earlier one: a proof file that stops
+    # compiling must stop counting. Without this an accepted proof could be edited afterwards
+    # and the claim would keep its status over a file that no longer checks.
+    for m in sorted(msgs.values(), key=lambda m: m["t"]):
+        if (m["kind"] == "verified" and m["from"] == VERIFIER
                 and len(m["refs"]) == 2 and m["refs"][0] in claims):
             way = "refuted" if "refutes" in msgs.get(m["refs"][1], {}).get("tags", []) else "proof"
-            claims[m["refs"][0]][way] = m.get("ptr")
+            claims[m["refs"][0]][way] = m.get("ptr") if "ok" in m["tags"] else None
     # a 'replicated' refs [claim_id, measure_msg_id]; only the replicator's own log counts.
     # It does not change status: re-running an analysis says the number is real, not that the
     # claim is true. It records that the claim rests on data a machine reproduced.
-    for m in msgs.values():
-        if (m["kind"] == "replicated" and m["from"] == REPLICATOR and "ok" in m["tags"]
+    for m in sorted(msgs.values(), key=lambda m: m["t"]):
+        if (m["kind"] == "replicated" and m["from"] == REPLICATOR
                 and len(m["refs"]) == 2 and m["refs"][0] in claims):
-            claims[m["refs"][0]]["data"] = m.get("ptr")
+            claims[m["refs"][0]]["data"] = m.get("ptr") if "ok" in m["tags"] else None
     for c in claims.values():
         open_ch = [k for k, done in c["chal"].items() if not done]
         c["open_ch"] = open_ch
@@ -117,17 +120,21 @@ def ledger():
 def replicated_measures():
     """Ids of 'measure' messages the replicator accepted. fund.py reads this."""
     _, msgs = ledger()
-    return {m["refs"][1] for m in msgs.values()
-            if m["kind"] == "replicated" and m["from"] == REPLICATOR and "ok" in m["tags"]
-            and len(m["refs"]) == 2}
+    ok = {}
+    for m in sorted(msgs.values(), key=lambda m: m["t"]):
+        if m["kind"] == "replicated" and m["from"] == REPLICATOR and len(m["refs"]) == 2:
+            ok[m["refs"][1]] = "ok" in m["tags"]      # the last verdict is the verdict
+    return {k for k, v in ok.items() if v}
 
 
 def proved_proofs():
     """Ids of 'proof' messages the verifier accepted. fund.py reads this."""
     _, msgs = ledger()
-    return {m["refs"][1] for m in msgs.values()
-            if m["kind"] == "verified" and m["from"] == VERIFIER and "ok" in m["tags"]
-            and len(m["refs"]) == 2}
+    ok = {}
+    for m in sorted(msgs.values(), key=lambda m: m["t"]):
+        if m["kind"] == "verified" and m["from"] == VERIFIER and len(m["refs"]) == 2:
+            ok[m["refs"][1]] = "ok" in m["tags"]      # the last verdict is the verdict
+    return {k for k, v in ok.items() if v}
 
 
 def unread(agent, tags=None, limit=15):

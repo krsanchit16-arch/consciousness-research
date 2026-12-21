@@ -195,13 +195,27 @@ def check(claim_id):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def analysis_digest(claim_id):
+    """One digest over the script and the claimed numbers: a verdict is about those bytes."""
+    h = hashlib.sha256()
+    for f in (ANALYSES / f"{claim_id}.py", ANALYSES / f"{claim_id}.json"):
+        h.update(f.read_bytes() if f.is_file() else b"gone")
+    return h.hexdigest()[:16]
+
+
 def verdicts():
-    """Every un-adjudicated 'measure' message, checked. Yields (msg, ok, why)."""
+    """Measure messages still to rule on. Never judged, or judged against an analysis that has
+    since changed -- otherwise an agent could get a measurement accepted and then edit the
+    script or the claimed numbers underneath it, and the claim would keep resting on 'data'."""
     _, msgs = bus.ledger()
-    done = {m["refs"][1] for m in msgs.values()
-            if m["kind"] == "replicated" and m["from"] == bus.REPLICATOR and len(m["refs"]) == 2}
+    judged = {}
     for m in sorted(msgs.values(), key=lambda m: m["t"]):
-        if m["kind"] == "measure" and m["id"] not in done and m["refs"]:
+        if m["kind"] == "replicated" and m["from"] == bus.REPLICATOR and len(m["refs"]) == 2:
+            judged[m["refs"][1]] = next((t[4:] for t in m["tags"] if t.startswith("sha:")), None)
+    for m in sorted(msgs.values(), key=lambda m: m["t"]):
+        if m["kind"] == "measure" and m["refs"]:
+            if m["id"] in judged and judged[m["id"]] == analysis_digest(m["refs"][0]):
+                continue
             ok, why = check(m["refs"][0])
             yield m, ok, why
 
@@ -217,7 +231,8 @@ def main():
         os.environ["BUS_REPLICATOR"] = "1"
         try:
             bus.post(bus.REPLICATOR, "replicated", why[:bus.MAX_TEXT],
-                     refs=[m["refs"][0], m["id"]], tags=["ok" if ok else "fail"],
+                     refs=[m["refs"][0], m["id"]],
+                     tags=["ok" if ok else "fail", "sha:" + analysis_digest(m["refs"][0])],
                      ptr=f"analyses/{m['refs'][0]}.py" if ok else None)
         finally:
             os.environ.pop("BUS_REPLICATOR", None)

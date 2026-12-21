@@ -140,6 +140,34 @@ claims, _ = bus.ledger()
 check("the replicator's verdict counts", claims[cid]["data"], f"analyses/{cid}.py")
 check("status is unchanged by data", claims[cid]["status"], "proposed")
 
+# ---- a verdict is about bytes, not a filename ----
+cid2 = bus.post("phys1", "claim", "the trace has 500 rows")
+stage(cid2, HONEST, TRUTH)
+mid2 = bus.post("phys1", "measure", "500 rows, mean 2.988", refs=[cid2],
+                ptr=f"analyses/{cid2}.py")
+import replicate as R
+for m, good, why in R.verdicts():
+    os.environ["BUS_REPLICATOR"] = "1"
+    bus.post(bus.REPLICATOR, "replicated", why[:400], refs=[m["refs"][0], m["id"]],
+             tags=["ok" if good else "fail", "sha:" + R.analysis_digest(m["refs"][0])],
+             ptr=f"analyses/{m['refs'][0]}.py" if good else None)
+    os.environ.pop("BUS_REPLICATOR")
+claims, _ = bus.ledger()
+check("accepted once", claims[cid2]["data"] is not None, True)
+check("and not re-judged while nothing changed", [m["id"] for m, _, _ in R.verdicts()], [])
+
+# the agent edits its claimed numbers after the verdict
+(replicate.ANALYSES / f"{cid2}.json").write_text(json.dumps({"n": 500, "mean": 2.1}))
+again = [(m["id"], good) for m, good, _ in R.verdicts()]
+check("an edited analysis is re-judged", again, [(mid2, False)])
+os.environ["BUS_REPLICATOR"] = "1"
+bus.post(bus.REPLICATOR, "replicated", "claimed mean does not match", refs=[cid2, mid2],
+         tags=["fail", "sha:" + R.analysis_digest(cid2)])
+os.environ.pop("BUS_REPLICATOR")
+claims, _ = bus.ledger()
+check("the later verdict overrides the earlier", claims[cid2]["data"], None)
+check("and it stops counting as replicated", mid2 in bus.replicated_measures(), False)
+
 httpd.shutdown()
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
