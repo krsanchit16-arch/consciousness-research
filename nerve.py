@@ -85,7 +85,9 @@ def nerve_data():
             "a": round(ang, 4), "r": round(rad, 3),
             "k": m["kind"][:4] if m else ("root" if i == "root" else i.split(":")[0]),
             "w": load.get(i, 0),
-            "s": (0 if not c else 2 if c["open_ch"] else 1 if len(c["sup"]) >= 2 else 0),
+            # same precedence as bus.ledger: refuted > contested > proved > supported > proposed
+            "s": (0 if not c else 4 if c["refuted"] else 2 if c["open_ch"] else 3 if c["proof"]
+                  else 1 if len(c["sup"]) >= 2 else 0),
             "f": flist.index(fld.get(m["from"], "seed" if m and m["from"] == "human" else "other"))
                  if m and (fld.get(m["from"]) or m["from"] == "human") in flist else -1,
             "by": m["from"] if m else "", "id": i if m else "",
@@ -103,8 +105,11 @@ def nerve_data():
             nodes[k]["L"] = (nodes[k]["by"] + " " + nodes[k]["t"][:30]).upper()
 
     stats = {"msgs": len(msgs), "edges": len(edges), "claims": len(claims),
-             "contested": sum(1 for c in claims.values() if c["open_ch"]),
-             "supported": sum(1 for c in claims.values() if not c["open_ch"] and len(c["sup"]) >= 2),
+             "contested": sum(1 for c in claims.values() if c["open_ch"] and not c["refuted"]),
+             "supported": sum(1 for c in claims.values()
+                              if not c["open_ch"] and not c["proof"] and len(c["sup"]) >= 2),
+             "proved": sum(1 for c in claims.values() if c["proof"] and not c["open_ch"]),
+             "refuted": sum(1 for c in claims.values() if c["refuted"]),
              "fields": len([f for f in flist if f not in ("seed", "other")]),
              "cross": round(100 * sum(1 for u, v, _ in edges
                                       if nodes[u]["f"] != nodes[v]["f"] and nodes[u]["f"] >= 0
@@ -156,7 +161,9 @@ HTML = r"""<!DOCTYPE html>
 <div class="pane" id="key">
  <div><i style="background:#c77dff"></i>claim or note</div>
  <div><i style="background:#7ae7ff"></i>supported (2+ fields)</div>
+ <div><i style="background:#6ef2b0"></i>proved (Lean, kernel-checked)</div>
  <div><i style="background:#ffb24d"></i>contested (open challenge)</div>
+ <div><i style="background:#ff5d6c"></i>refuted (proved false)</div>
  <div style="margin-top:6px;opacity:.7">node size = how much rests on it</div></div>
 <div id="tip"></div>
 <script>
@@ -239,7 +246,8 @@ function draw(){
   for(const n of N){                              // nodes: size = load, colour = status
     if(n.r < 0.9 || (!n.w && n.s===0)) continue;   // unloaded leaves would just draw a hard rim
     const big = Math.min(7, 1.3 + Math.sqrt(n.w)*0.85);
-    const col = n.s===2 ? '255,178,77' : n.s===1 ? '122,231,255' : '199,125,255';
+    const col = n.s===4 ? '255,93,108' : n.s===3 ? '110,242,176' :
+                n.s===2 ? '255,178,77' : n.s===1 ? '122,231,255' : '199,125,255';
     const gr = g.createRadialGradient(n.x,n.y,0,n.x,n.y,big*3.2);
     gr.addColorStop(0,`rgba(${col},.95)`); gr.addColorStop(1,`rgba(${col},0)`);
     g.fillStyle = gr; g.beginPath(); g.arc(n.x,n.y,big*3.2,0,7); g.fill();
@@ -280,7 +288,7 @@ const s = D.stats;
 document.getElementById('sub').textContent =
   `${s.msgs} messages · ${s.edges} citations · ${s.fields} fields · each filament is one citation, routed through field and author`;
 document.getElementById('foot').innerHTML =
-  `<b>${s.claims}</b> claims &nbsp; <b>${s.supported}</b> supported &nbsp; <b>${s.contested}</b> contested ` +
+  `<b>${s.claims}</b> claims &nbsp; <b>${s.supported}</b> supported &nbsp; <b>${s.proved}</b> proved &nbsp; <b>${s.contested}</b> contested ` +
   `&nbsp; <b>${s.cross}%</b> of citations cross a field boundary`;
 addEventListener('resize', fit); fit(); draw();
 </script></body></html>"""
