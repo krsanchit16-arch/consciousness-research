@@ -222,16 +222,18 @@ def first_answer(m, claims, msgs, qbank):
 
 
 def score_round(st):
-    subprocess.run([sys.executable, str(ROOT / "verify.py"), "all"], cwd=ROOT,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for judge in ("verify.py", "replicate.py"):   # machines rule on proofs and on data first
+        subprocess.run([sys.executable, str(ROOT / judge), "all"], cwd=ROOT,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     claims, msgs = bus.ledger()
     ok_proofs = bus.proved_proofs()
+    ok_data = bus.replicated_measures()
     qbank = {q[0] for q in questions.bank()}
     since = st["round_start"]
     role = st["persona_of"]
     new = [m for m in msgs.values() if m["t"] >= since and m["from"] in role
            and m["kind"] in ("claim", "prediction", "challenge", "evidence", "resolve", "proof",
-                             "support", "answer")]
+                             "measure", "support", "answer")]
     prior = [m for m in msgs.values() if m["t"] < since and m["kind"] in ("claim", "prediction")]
     ratings = referee(new, prior, st)
     if new and not ratings:
@@ -257,6 +259,19 @@ def score_round(st):
             tgt = claims.get(m["refs"][0]) if m["refs"] else None
             first = tgt and next((i for i in tgt["proofs"] if i in ok_proofs), None) == m["id"]
             if ok and first and tgt["t"] < since:
+                f = CFG["fund_if"]
+                r = {**r, "novelty": max(r["novelty"], f["novelty"]),
+                     "promise": max(r["promise"], f["promise"])}
+        elif m["kind"] == "measure":
+            # The machine re-ran the analysis from the raw bytes, or it did not. Same shape as
+            # a proof: soundness is not the referee's to give, and the first measurement to put
+            # an older claim against real data is floored at the funding bar. This is the one
+            # thing the programme has never done and most needs.
+            good = m["id"] in ok_data
+            r = {**r, "sound": 2 if good else 0}
+            tgt = claims.get(m["refs"][0]) if m["refs"] else None
+            first = tgt and next((i for i in tgt["measures"] if i in ok_data), None) == m["id"]
+            if good and first and tgt["t"] < since:
                 f = CFG["fund_if"]
                 r = {**r, "novelty": max(r["novelty"], f["novelty"]),
                      "promise": max(r["promise"], f["promise"])}

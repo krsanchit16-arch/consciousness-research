@@ -13,13 +13,14 @@ from pathlib import Path
 
 MEM = Path(os.environ.get("RESEARCH_MEM", Path(__file__).parent / "mem"))
 KINDS = ["claim", "evidence", "support", "challenge", "resolve", "question", "answer", "note", "prediction",
-         "proof", "verified"]
+         "proof", "verified", "measure", "replicated"]
 MAX_TEXT = 400        # hard cap per message: forces compression
 DIGEST_CHARS = 8000   # ~2k tokens: the only thing agents must read each cycle
 MAX_CLAIMS = 30       # claim lines in the digest: contested first, then newest
 LEASE_S = 1800        # a taken task can be stolen after 30 min
 SUPPORT_K = 2         # supports from distinct agents needed for "supported"
-VERIFIER = "verifier"  # the only author whose "verified" messages the ledger honours
+VERIFIER = "verifier"      # the only author whose "verified" messages the ledger honours
+REPLICATOR = "replicator"  # likewise for "replicated": a machine re-ran the analysis
 
 
 def _logs():
@@ -34,6 +35,8 @@ def post(agent, kind, text, refs=(), tags=(), ptr=None):
         sys.exit(f"kind must be one of {KINDS}")
     if kind == "verified" and os.environ.get("BUS_VERIFIER") != "1":
         sys.exit("only verify.py may post 'verified'; post a 'proof' and let the machine judge it")
+    if kind == "replicated" and os.environ.get("BUS_REPLICATOR") != "1":
+        sys.exit("only replicate.py may post 'replicated'; post a 'measure' and let the machine re-run it")
     if kind == "resolve" and len(refs) == 2:
         # Three agents once closed the same challenge in one round, unaware of each other. Nobody
         # can see another's work in flight, so the check belongs at the write, not in the digest.
@@ -65,7 +68,8 @@ def ledger():
     for m in sorted(_logs(), key=lambda m: m["t"]):
         msgs[m["id"]] = m
         if m["kind"] in ("claim", "prediction"):
-            claims[m["id"]] = {**m, "sup": set(), "chal": {}, "ev": [], "proofs": [], "proof": None, "refuted": None}
+            claims[m["id"]] = {**m, "sup": set(), "chal": {}, "ev": [], "proofs": [], "proof": None,
+                               "refuted": None, "measures": [], "data": None}
     for m in msgs.values():
         for r in m["refs"]:
             c = claims.get(r)
@@ -79,6 +83,8 @@ def ledger():
                 c["chal"][m["id"]] = False
             elif m["kind"] == "proof":
                 c["proofs"].append(m["id"])
+            elif m["kind"] == "measure":
+                c["measures"].append(m["id"])
     for m in msgs.values():  # a 'resolve' refs [claim_id, challenge_id]
         if m["kind"] == "resolve" and len(m["refs"]) == 2 and m["refs"][0] in claims:
             ch = claims[m["refs"][0]]["chal"]
@@ -91,6 +97,13 @@ def ledger():
                 and len(m["refs"]) == 2 and m["refs"][0] in claims):
             way = "refuted" if "refutes" in msgs.get(m["refs"][1], {}).get("tags", []) else "proof"
             claims[m["refs"][0]][way] = m.get("ptr")
+    # a 'replicated' refs [claim_id, measure_msg_id]; only the replicator's own log counts.
+    # It does not change status: re-running an analysis says the number is real, not that the
+    # claim is true. It records that the claim rests on data a machine reproduced.
+    for m in msgs.values():
+        if (m["kind"] == "replicated" and m["from"] == REPLICATOR and "ok" in m["tags"]
+                and len(m["refs"]) == 2 and m["refs"][0] in claims):
+            claims[m["refs"][0]]["data"] = m.get("ptr")
     for c in claims.values():
         open_ch = [k for k, done in c["chal"].items() if not done]
         c["open_ch"] = open_ch
@@ -99,6 +112,14 @@ def ledger():
                        "proved" if c["proof"] else
                        "supported" if len(c["sup"]) >= SUPPORT_K else "proposed")
     return claims, msgs
+
+
+def replicated_measures():
+    """Ids of 'measure' messages the replicator accepted. fund.py reads this."""
+    _, msgs = ledger()
+    return {m["refs"][1] for m in msgs.values()
+            if m["kind"] == "replicated" and m["from"] == REPLICATOR and "ok" in m["tags"]
+            and len(m["refs"]) == 2}
 
 
 def proved_proofs():
@@ -172,7 +193,8 @@ def digest(agent, tags=None):
     lines.append("## Claims (status|supports|open challenges; full text: `bus.py show <id>`)")
     ranked = sorted(claims.values(), key=lambda c: (order[c["status"]], -c["t"]))
     for c in ranked[:MAX_CLAIMS]:
-        lines.append(f"{c['id']} [{c['status'][0]}|{len(c['sup'])}|{len(c['open_ch'])}] {c['text'][:90]}")
+        d = " [data]" if c["data"] else ""
+        lines.append(f"{c['id']} [{c['status'][0]}|{len(c['sup'])}|{len(c['open_ch'])}]{d} {c['text'][:90]}")
     if len(ranked) > MAX_CLAIMS:
         lines.append(f"(+{len(ranked) - MAX_CLAIMS} older; `bus.py theory` lists supported ones)")
     s = "\n".join(lines)

@@ -142,6 +142,36 @@ formalisation. `verify.py` checks that the Lean statement follows; a human still
 read the statement and agree it is the claim. That gap is the whole remaining attack
 surface, and it is why the proof text is required in the message alongside the file.
 
+## 5d2. Replication obligations (`replicate.py`, `analyses/`)
+
+verify.py gives mathematical claims a check nobody can argue with. Empirical claims had none,
+and that was the weakest joint in the programme: an agent could write "PCI falls from 0.43 to
+0.21 across loss of consciousness" and the panel's only recourse was to believe it. Peers
+supporting it are taking its word; the referee reading it cold is rating prose. The theory most
+needs to be strong exactly where it was weakest.
+
+So an empirical claim ships a script, and a machine runs the script. The agent writes
+`analyses/<claim_id>.py`, which declares `DATA = [(url, sha256), ...]` and prints one json
+object, plus `analyses/<claim_id>.json` saying what that script produces. `replicate.py`
+downloads the data itself, checks each digest against the declaration, runs the script twice in
+a scratch directory holding only `data/<filename>`, with sockets disabled inside the
+interpreter, and compares the output to the claimed json.
+
+Three things are then established without anyone's judgement: the data is the data (an agent
+cannot point at a file it edited, nor swap the dataset later -- the hash is in the committed
+script); the numbers are the script's (no rounding toward the theory on the way into the
+message); and the script does the work (two runs must agree exactly, so an unseeded draw fails
+instead of passing by luck).
+
+The same three separations as verify.py: only `replicate.py` may post `replicated`, the ledger
+honours it only from the author `replicator`, and `check` lets an agent iterate without posting.
+A replicated claim is rung 4 in `questions.py` by construction rather than by the ladder's
+regex guess at the wording.
+
+What it does not establish, and must not be read as establishing: that the analysis is the
+right analysis for the claim. A script can faithfully compute something irrelevant. It says the
+number is real, not that it means what the claim says. That stays the panel's job to challenge.
+
 ## 5e. The question bank (`questions.md`, `questions.py`)
 
 The audit measures the *shape* of the research: is it converging, patching, or spinning. It

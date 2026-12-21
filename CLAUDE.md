@@ -6,6 +6,7 @@ Coding rules: follow @KARPATHY.md (think first, simplicity, surgical changes, ve
 Multi-agent research on the theory of consciousness in `THEORY.md`. Agents follow `program.md`.
 `bus.py` = shared memory and messages, `gate.py` = cheap yes/no checks, `spawn.sh` = launcher,
 `verify.py` = machine-checks Lean proofs agents attach to claims (`proofs/`),
+`replicate.py` = re-runs agents' data analyses from the raw bytes (`analyses/`),
 `questions.py` = standing bank of questions put to the theory (`questions.md`), status computed
 from the log, `revise.py` = rewrites THEORY_v<N+1>.md at the end of a run and repoints the panel.
 

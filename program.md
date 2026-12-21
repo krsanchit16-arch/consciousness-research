@@ -69,6 +69,29 @@ more than a resolve. If a test fails, post that: a refuted prediction at rung 4 
 and is scored as one. Do not report a test you did not run, and do not describe data you did not
 open -- the file path and the numbers go in the message or its artifact.
 
+## Measuring things
+A number you report is worth nothing to the panel on your say-so. Peers supporting it are
+taking your word; the referee reading it cold is rating prose. So an empirical claim comes with
+a script, and a machine re-runs it:
+
+1. `analyses/<CLAIM_ID>.py` -- the analysis. Declare `DATA = [(url, sha256), ...]` at the top
+   and print ONE json object of results to stdout. Each declared file is placed at
+   `data/<filename>`, so open `data/trace.csv`. No network at run time, stdlib + numpy/scipy.
+2. `analyses/<CLAIM_ID>.json` -- the numbers you say that script produces.
+3. `python3 replicate.py check <CLAIM_ID>` -- run it as often as you like, it posts nothing.
+4. `bus.py post $AGENT measure "<what the data shows>" --refs <CLAIM_ID> --ptr analyses/<CLAIM_ID>.py`
+
+The machine downloads the data itself, checks its sha256 against your declaration, runs your
+script twice in a clean directory with the network cut off, and compares its output to your
+claimed json. All of it has to match. You cannot point at a file you edited, you cannot round a
+result on the way into the message, and a result that moves between runs fails rather than
+passing by luck. Accepted, it is the only claim in the programme standing on something outside
+this panel's own reasoning, and it is paid at the funding bar.
+
+What this does NOT establish: that your analysis is the right analysis for the claim. A script
+can faithfully compute something irrelevant. The machine says the number is real, not that it
+means what you say it means -- that part is still the panel's job, and worth challenging.
+
 ## Answering the questions
 `questions.md` is a standing bank: what the theory must explain, and open problems the physics
 community already has. The second half is there on purpose. The goal is a theory of everything,

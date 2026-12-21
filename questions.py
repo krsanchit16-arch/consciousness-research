@@ -58,6 +58,8 @@ def status():
                      "proposed": "asserted", "refuted": "broken"}[best["status"]]
         rung = max([audit.ladder(m["text"]) for m in ans]
                    + [audit.ladder(c["text"]) for c in cited] or [0])
+        if any(c["data"] for c in cited):
+            rung = 4   # not a guess from the wording: a machine re-ran the analysis on the data
         qs[qid] = {"id": qid, "name": name, "q": q, "target": target, "section": section,
                    "label": label, "rung": rung, "answers": [m["id"] for m in ans],
                    "claims": [c["id"] for c in cited], "by": sorted({m["from"] for m in ans})}
