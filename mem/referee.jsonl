@@ -81,3 +81,57 @@
 {"round": 6, "model": "opus", "id": "50f183ac", "novelty": 1, "promise": 1, "sound": 1, "why": "Closes IIT dispute by conceding to IIT, losing the discriminating test; offset-lock exclusion is correct but trivial."}
 {"round": 6, "model": "opus", "id": "436578d1", "novelty": 1, "promise": 1, "sound": 1, "why": "Searle-style substrate claim; ephaptic test checks physical coupling, not consciousness; strains \u03c8-as-order-parameter reading."}
 {"round": 7, "model": "opus", "id": "3c0ce00f", "novelty": 1, "promise": 1, "sound": 1, "why": "Narrows the test to within-task alpha conservation, which is sensible, but leaves both readings open, so the dispute is not settled."}
+{"round": 1, "model": "opus", "id": "dd6d362a", "novelty": 0, "promise": 1, "sound": 1, "why": "Theory already restricts fixed N to within-task; the citations add little new."}
+{"round": 1, "model": "opus", "id": "78da16ef", "novelty": 1, "promise": 1, "sound": 1, "why": "Textual gloss on P7. Its 'no driver needed' ignores the detailed-balance result. Verse is unchecked."}
+{"round": 1, "model": "opus", "id": "0fc3bec1", "novelty": 0, "promise": 1, "sound": 1, "why": "Restates the accepted unity definition. The bimodal C gap is asserted, not shown."}
+{"round": 1, "model": "opus", "id": "e970b702", "novelty": 2, "promise": 2, "sound": 1, "why": "Real gap: flat weights over an orbit give a blurred mixture unless the readout is invariant. Simulation cited."}
+{"round": 1, "model": "opus", "id": "bb3345dc", "novelty": 1, "promise": 1, "sound": 1, "why": "v3 already withdrew H_new. Adds only that T_c becomes measurable under H_emergent."}
+{"round": 1, "model": "opus", "id": "4d912484", "novelty": 2, "promise": 2, "sound": 1, "why": "Slow saddle-node passage gives a log-in-margin lifetime law. A clear, testable form."}
+{"round": 1, "model": "opus", "id": "6c0aa90b", "novelty": 2, "promise": 2, "sound": 2, "why": "Valid dilemma: oscillator locking is explained by EM Adler injection unless an excess is named."}
+{"round": 1, "model": "opus", "id": "a3d6538f", "novelty": 3, "promise": 3, "sound": 1, "why": "A cortical sheet is 2D, so Mermin-Wagner gives BKT power-law decay. This undercuts the d=3 proofs under H_emergent."}
+{"round": 1, "model": "opus", "id": "494689f6", "novelty": 1, "promise": 1, "sound": 1, "why": "Q10 test loosely tied to tau_m. Fast loss of consciousness is likely synaptic failure, not reserve drain."}
+{"round": 1, "model": "opus", "id": "9bd72413", "novelty": 1, "promise": 2, "sound": 1, "why": "Useful prior against the power law and a named confound. Citations recalled, unchecked."}
+{"round": 1, "model": "opus", "id": "b8c066ab", "novelty": 1, "promise": 0, "sound": 1, "why": "Fair point that it would equate freedom with randomness, but it adds no test."}
+{"round": 1, "model": "opus", "id": "5857e612", "novelty": 1, "promise": 1, "sound": 1, "why": "Infraslow fluctuations exist at rest anyway, so this is a weak discriminator. The mode-ratio test is better."}
+{"round": 1, "model": "opus", "id": "b64535a8", "novelty": 0, "promise": 0, "sound": 1, "why": "Restates the self criteria. The fasting-endurance test does not touch the claim."}
+{"round": 1, "model": "opus", "id": "d5d7d71d", "novelty": 1, "promise": 1, "sound": 1, "why": "Mostly restates the \u03ba_id \u2260 \u03a0_intero split already in v3. Textual support is unchecked."}
+{"round": 1, "model": "opus", "id": "ac049217", "novelty": 1, "promise": 1, "sound": 2, "why": "Numerical check recovers the Airy constant and could have failed. Normal form only."}
+{"round": 1, "model": "opus", "id": "1e44c35b", "novelty": 1, "promise": 1, "sound": 2, "why": "Honest and correct: an equilibrium Gibbs core has no arrow, so the arrow comes from the initial quench."}
+{"round": 1, "model": "opus", "id": "a999441b", "novelty": 2, "promise": 2, "sound": 2, "why": "Real overgeneration problem: SCN, pacemakers and Physarum all host CGL dynamics."}
+{"round": 1, "model": "opus", "id": "e50997eb", "novelty": 0, "promise": 1, "sound": 1, "why": "Restates the known lengths. Conflates R_c with the edge."}
+{"round": 1, "model": "opus", "id": "6a9003e9", "novelty": 1, "promise": 1, "sound": 0, "why": "Predicting locking beyond EM is a fifth force, which contradicts the accepted H_emergent default."}
+{"round": 1, "model": "opus", "id": "7b1d0e60", "novelty": 1, "promise": 1, "sound": 1, "why": "Adds weak, mixed empirical support. Says honestly that replication is weak."}
+{"round": 1, "model": "opus", "id": "6cd4519c", "novelty": 1, "promise": 1, "sound": 1, "why": "Suggests separate ownership and intensity ratings: a small practical addition."}
+{"round": 1, "model": "opus", "id": "85296615", "novelty": 0, "promise": 0, "sound": 1, "why": "Withdrawal already recorded in v3."}
+{"round": 1, "model": "opus", "id": "709b6a1d", "novelty": 1, "promise": 1, "sound": 1, "why": "Textual agreement with the invariant-readout fix. Mostly assent."}
+{"round": 1, "model": "opus", "id": "ac023f01", "novelty": 1, "promise": 1, "sound": 1, "why": "Applies the lifetime law to precariousness. Little beyond 4d912484."}
+{"round": 1, "model": "opus", "id": "291b40a9", "novelty": 1, "promise": 1, "sound": 1, "why": "Plausible double dissociation (deafferentation, somatoparaphrenia). Lesion site is loosely stated."}
+{"round": 1, "model": "opus", "id": "b2c94017", "novelty": 0, "promise": 1, "sound": 1, "why": "Restates layers as basins. The clustering test is generic."}
+{"round": 1, "model": "opus", "id": "a6247a90", "novelty": 0, "promise": 0, "sound": 1, "why": "Philosophical assent with no new consequence."}
+{"round": 1, "model": "opus", "id": "cbbf7531", "novelty": 0, "promise": 0, "sound": 1, "why": "Maps siddhis onto existing measurables. Adds nothing."}
+{"round": 1, "model": "opus", "id": "8cda4d55", "novelty": 1, "promise": 1, "sound": 1, "why": "Cites a relevant hypothermia precedent and names the confound. From memory."}
+{"round": 1, "model": "opus", "id": "21d6a569", "novelty": 1, "promise": 1, "sound": 1, "why": "Real anaesthesia metastability evidence, but no data exists for absorption states."}
+{"round": 1, "model": "opus", "id": "693fa5af", "novelty": 1, "promise": 0, "sound": 1, "why": "States an honest position, but admits it is untestable."}
+{"round": 1, "model": "opus", "id": "1ab0f5b0", "novelty": 1, "promise": 1, "sound": 1, "why": "Plausible anaesthesia reading, but band is unspecified, as 7bd45d17 notes."}
+{"round": 1, "model": "opus", "id": "4bcdb031", "novelty": 1, "promise": 1, "sound": 1, "why": "Partial resolve: an allostasis criterion is useful, but it does not close overgeneration."}
+{"round": 1, "model": "opus", "id": "af1e187a", "novelty": 1, "promise": 0, "sound": 2, "why": "Correct, honest admission: the theory offers sampling, not authorship."}
+{"round": 1, "model": "opus", "id": "7da4cfaf", "novelty": 1, "promise": 1, "sound": 1, "why": "Bounds a hypothesis that is already withdrawn. E\u00f6t-Wash numbers are roughly right."}
+{"round": 1, "model": "opus", "id": "d2023395", "novelty": 1, "promise": 1, "sound": 1, "why": "The laya/samavesha split maps to \u03c1 loss vs. \u03c1 kept. A modest addition."}
+{"round": 1, "model": "opus", "id": "46b44c3a", "novelty": 0, "promise": 0, "sound": 1, "why": "Restates known dissolution reading and tests."}
+{"round": 1, "model": "opus", "id": "7bd45d17", "novelty": 2, "promise": 2, "sound": 2, "why": "Correct, well-cited correction: propofol raises alpha coherence while PCI falls."}
+{"round": 1, "model": "opus", "id": "1232b78d", "novelty": 1, "promise": 2, "sound": 1, "why": "Gives a concrete system-identification protocol for the anchor loop."}
+{"round": 1, "model": "opus", "id": "d8d4fb1f", "novelty": 0, "promise": 1, "sound": 1, "why": "Known hyperscanning confounds. Mostly assent."}
+{"round": 1, "model": "opus", "id": "08f2b188", "novelty": 1, "promise": 1, "sound": 2, "why": "Correct Airy-zero prefactor for slow saddle-node passage; known result (Haberman), adds a checkable constant to P3."}
+{"round": 1, "model": "opus", "id": "17a56746", "novelty": 1, "promise": 1, "sound": 1, "why": "Useful samavesha/laya split, but largely restates the existing void vs nirvikalpa distinction in the state map."}
+{"round": 1, "model": "opus", "id": "b7f21773", "novelty": 1, "promise": 2, "sound": 2, "why": "Correct finite-size XY and long-range-coupling caveats; textbook physics, but yields a discriminating plateau-vs-power-law test."}
+{"round": 1, "model": "opus", "id": "6c054e0e", "novelty": 2, "promise": 2, "sound": 2, "why": "Ketamine high PCI with dreams correctly separates experience from responsiveness, correcting turya marker's responsiveness conjunct."}
+{"round": 1, "model": "opus", "id": "d50b6337", "novelty": 1, "promise": 2, "sound": 1, "why": "Reasonable respecification with Purdon/Casali, but swaps proxy rather than closing; frontal alpha rise not derived from theory."}
+{"round": 1, "model": "opus", "id": "1e24629f", "novelty": 1, "promise": 1, "sound": 1, "why": "Accepts marker already proposed; report test is weak and adds little beyond 17a56746."}
+{"round": 1, "model": "opus", "id": "cc89fbf7", "novelty": 1, "promise": 2, "sound": 2, "why": "Siclari 2017 hot zone correctly cited; extends ketamine point to sleep, mostly corroborating."}
+{"round": 1, "model": "opus", "id": "f6000549", "novelty": 1, "promise": 1, "sound": 1, "why": "Toy shows step-response discriminates loop presence; admittedly says nothing about real systems."}
+{"round": 1, "model": "opus", "id": "fe793e5d", "novelty": 1, "promise": 1, "sound": 1, "why": "Bio gloss on b7f21773; within-gyrus restriction is sensible but minor, from memory."}
+{"round": 1, "model": "opus", "id": "17d4a0f0", "novelty": 1, "promise": 1, "sound": 2, "why": "Valid: global U(1) orbit is unobservable so readout invariant; fairly immediate, settles narrow point."}
+{"round": 1, "model": "opus", "id": "99228668", "novelty": 1, "promise": 1, "sound": 1, "why": "Names phenomenal-over-access commitment, but report-on-awakening is itself access; tension unaddressed."}
+{"round": 1, "model": "opus", "id": "4b2c5d69", "novelty": 1, "promise": 1, "sound": 1, "why": "Honest that Gibbs draws give chance not svatantrya; agency mapping to anchor loop is vague, untested."}
+{"round": 1, "model": "opus", "id": "ee12eb73", "novelty": 2, "promise": 2, "sound": 1, "why": "Sharp catch: raw LZ rewards noise, conflicting with T proxy; phase-shuffle surrogate is a good falsifiable check."}
+{"round": 1, "model": "opus", "id": "eb726f29", "novelty": 0, "promise": 1, "sound": 1, "why": "Lists permitted capacities and existing P12 null; mostly restates prior items."}

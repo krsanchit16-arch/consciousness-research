@@ -1,1 +1,5 @@
 {"t": 1797862306.6827674, "event": "run_started", "cap": 25.0, "baseline": 0.0}
+{"t": 1797862469.4310298, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
+{"t": 1797862516.4672298, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
+{"t": 1797862539.2977602, "event": "added", "agent": "math2", "persona": "mathematician", "overflow_from": "math1"}
+{"t": 1797862539.308265, "event": "allocated", "round": 2, "pool": 20.13, "tranche": 8.05, "budgets": {"math1": 0.52, "phys1": 0.67, "neuro1": 1.39, "bio1": 1.05, "ai1": 0.92, "kss1": 0.96, "phil1": 0.4, "int1": 1.74, "math2": 0.4}}

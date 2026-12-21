@@ -34,7 +34,7 @@ while :; do
     --append-system-prompt-file "logs/$name.system.md" \
     --permission-mode acceptEdits \
     --allowedTools "Bash(python3 bus.py *)" "Bash(python3 gate.py *)" "Bash(python3 verify.py check *)" "Bash(cat *)" "Bash(grep *)" "Bash(head *)" "Bash(wc *)" \
-                   "Bash(python3 experiments/*)" Read Write Edit Glob Grep WebSearch WebFetch \
+                   "Bash(python3 experiments/*)" "Bash(python3 fetch.py *)" Read Write Edit Glob Grep WebSearch WebFetch \
     --output-format stream-json --verbose >> "$log" 2>> "logs/$name.err" < /dev/null
   # stop after 3 failed runs in a row (auth, network, bad flags), instead of spinning
   if ok_since "$n0"; then fails=0; else (( ++fails >= 3 )) && { echo "3 failed runs, giving up" >> "logs/$name.err"; break; }; sleep 20; fi

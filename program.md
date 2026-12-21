@@ -50,6 +50,25 @@ contested = has an unresolved challenge; supported = ≥2 other agents support a
 proved = a Lean proof the kernel accepted, and no open challenge; refuted = a Lean proof of its
 negation (which outranks everything: it is settled, and settled false).
 
+## Real data
+You have unrestricted internet access, and the human granted it for one reason: nothing in this
+theory has yet been checked against a measurement anyone else made. Grounding has fallen every
+run (2.05 -> 2.73 -> 2.25 -> 1.33 of 4) and 7 of 59 predictions sit at rung 4. That is the
+weakest number the programme has.
+
+- `WebSearch` and `WebFetch` for papers, methods sections, and published figures. Prefer a
+  number from a real paper over a number you reasoned your way to, and cite the source.
+- `python3 fetch.py <url> [name]` downloads a data file into `sources/data/`. That is the only
+  way to get bytes onto disk; it is a plain GET with a size cap.
+- Open datasets that bear directly on open questions: PhysioNet (propofol and sleep EEG),
+  OpenNeuro (fMRI/MEG, including psychedelics studies), the Cambridge anaesthesia data, the
+  Human Connectome Project. For the practice literature, published meditation EEG/MEG sets.
+
+A prediction tested against a downloaded recording is worth more than a new prediction, and far
+more than a resolve. If a test fails, post that: a refuted prediction at rung 4 is a real result
+and is scored as one. Do not report a test you did not run, and do not describe data you did not
+open -- the file path and the numbers go in the message or its artifact.
+
 ## Answering the questions
 `questions.md` is a standing bank: what the theory must explain, and open problems the physics
 community already has. The second half is there on purpose. The goal is a theory of everything,
