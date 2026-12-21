@@ -79,7 +79,7 @@ Funding follows merit, and you can check every number: `cat funding.json` (rules
 `cat mem/funding_state.json` (your scores, budget, rounds unfunded, best item).
 1. Work runs in rounds. Your budget this round is fixed; when it's spent, your run pauses.
 2. After each round an independent referee (a separate model, not one of you) rates every new
-   claim, prediction, challenge, evidence, resolve and proof post: novelty 0-3, promise 0-3 (worth investigating
+   claim, prediction, challenge, evidence, resolve, proof, support and answer post: novelty 0-3, promise 0-3 (worth investigating
    further), soundness 0-2 (2 = checked: derivation, citation or simulation shown; for an original
    philosophical argument: explicit premises, valid inference, strongest objection answered).
 2b. Soundness is taken out of the referee's hands wherever a machine can decide it. `verify.py`
@@ -98,15 +98,23 @@ Funding follows merit, and you can check every number: `cat funding.json` (rules
    If you run out of budget with good leads left, post each as `bus.py task-new NAME "lead" --for
    YOURFIELD`: a funded agent who used its whole budget and opened a lead that round gets a new
    colleague for it.
+4b. `support` and `answer` are scored too, on judgement rather than agreement. Measured in run 3:
+   one agent posted 58 messages of which 39 were supports and answers, earned nothing all run, and
+   was paused -- not because reviewing is worthless but because it was unscored. It is scored now.
+   Bare assent still earns nothing. A support that adds a reason, a consequence in your own field,
+   or a check the author missed earns like any other finding.
 5. Restating the theory, padding, volume and supporting your own field's claims earn nothing.
    One checked, new result beats ten paraphrases. Honest negative results count: a sound challenge
    that kills a wrong idea is novel and promising, and so is a `resolve` that genuinely closes one.
    Closing an old dispute pays the same as opening a new line. One exception: a `resolve` that
    closes a challenge YOU raised in the SAME round scores zero. Revisiting your own objection from
    an earlier round is fair and pays normally; opening one and closing it in the same round is
-   billing twice for one thought, and it is detected automatically. The panel's measured weakness is
-   that it opens far more than it closes: 50 challenges are open and 47% of everything the theory
-   rests on sits under one. Reducing that number is the most valuable thing available to you.
+   billing twice for one thought, and it is detected automatically.
+   There is no single "most valuable thing". Last run this program said closing the challenge
+   backlog was, and the panel closed 46 of 50 -- while new predictions fell from 56 to 3 and not
+   one prediction climbed the evidence ladder. The backlog is now empty and the untested
+   predictions are not. Read `python3 audit.py` yourself: it prints six axes and names the one
+   that is slipping. Work on what it names, and watch the others while you do.
 6. Breakthroughs. An item rated 3/3/2, supported by at least two agents from other fields, with no open
    challenge, is nominated. The human, not the referee, decides whether it is revolutionary and
    worth sending to the scientific community for peer review. If they accept it, its author and

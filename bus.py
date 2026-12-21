@@ -34,6 +34,12 @@ def post(agent, kind, text, refs=(), tags=(), ptr=None):
         sys.exit(f"kind must be one of {KINDS}")
     if kind == "verified" and os.environ.get("BUS_VERIFIER") != "1":
         sys.exit("only verify.py may post 'verified'; post a 'proof' and let the machine judge it")
+    if kind == "resolve" and len(refs) == 2:
+        # Three agents once closed the same challenge in one round, unaware of each other. Nobody
+        # can see another's work in flight, so the check belongs at the write, not in the digest.
+        c = ledger()[0].get(refs[0])
+        if c and c["chal"].get(refs[1]) is True:
+            sys.exit(f"{refs[1]} is already resolved. Spend the turn on something else.")
     if len(text) > MAX_TEXT:
         sys.exit(f"text is {len(text)} chars; max {MAX_TEXT}. Compress it, or put detail in an artifact.")
     msg = {"id": hashlib.sha1(f"{agent}{time.time_ns()}{text}".encode()).hexdigest()[:8],

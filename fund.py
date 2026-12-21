@@ -14,11 +14,16 @@ Settings: funding.json. State: mem/funding_state.json. Audit trail: mem/funding_
 
 Scoring, per agent per round
   1. An independent referee (Fable 5.2, else Opus; a separate call with no tools, not an agent)
-     rates each new claim, prediction, challenge, evidence, resolve and proof post against THEORY_v2.md
+     rates each new claim, prediction, challenge, evidence, resolve, proof, support and answer post
+     against THEORY_v2.md
      and earlier findings: novelty 0-3, promise 0-3 (worth investigating further), sound 0-2.
   1a. A `resolve` that closes a challenge the same agent raised in the same round scores zero.
      Revisiting an objection you raised in an earlier round is fair and pays normally; opening
      one and closing it inside a round is billing twice for one thought.
+  1c. The first accepted proof of a claim older than the round also floors novelty and promise at
+     fund_if, so a kernel-checked result always qualifies its author for funding. Measured in run 3:
+     without this the referee rated proofs 0.5/0.5 and five accepted proofs earned ~$0.03 between
+     them, while unverifiable prose earned more.
   1b. Soundness is not the referee's to give where a machine can decide it. verify.py runs
      first; a `proof` post whose Lean file checks is set to sound 2 and one that does not to
      sound 0, whatever the referee said, and a claim with a verified proof is set to sound 2.
@@ -132,6 +137,10 @@ Rate each NEW item. Be strict: most items should score low. Judge content, not c
   for an original philosophical argument: explicit premises, valid inference, strongest objection answered).
   Originality counts in a philosophical argument as in maths: an argument from no existing text can score high.
 - why: at most 20 words.
+An item of kind `support` or `answer` is rated on judgement, not agreement. Bare assent, restating
+what it supports, or answering with what the asker already knew scores 0 on novelty and promise.
+Score it high only when it adds a reason, a consequence in another field, a check that could have
+failed, or a correction the author had missed. Be stricter here than anywhere else: agreeing is cheap.
 An item of kind `resolve` answers an open challenge. Rate it on whether it actually settles the
 dispute: 0 if it restates a position or splits the difference, 3 if the question is now closed and
 the theory is cleaner for it. Closing an old dispute is worth as much as opening a new line.
@@ -188,7 +197,8 @@ def score_round(st):
     since = st["round_start"]
     role = st["persona_of"]
     new = [m for m in msgs.values() if m["t"] >= since and m["from"] in role
-           and m["kind"] in ("claim", "prediction", "challenge", "evidence", "resolve", "proof")]
+           and m["kind"] in ("claim", "prediction", "challenge", "evidence", "resolve", "proof",
+                             "support", "answer")]
     prior = [m for m in msgs.values() if m["t"] < since and m["kind"] in ("claim", "prediction")]
     ratings = referee(new, prior, st)
     if new and not ratings:
@@ -204,7 +214,19 @@ def score_round(st):
             if ch and ch["from"] == m["from"] and ch["t"] >= since:   # otherwise open one, close it, bill twice
                 r = {**r, "sound": 0}
         if m["kind"] == "proof":            # the kernel decides, not the referee
-            r = {**r, "sound": 2 if m["id"] in ok_proofs else 0}
+            ok = m["id"] in ok_proofs
+            r = {**r, "sound": 2 if ok else 0}
+            # Soundness alone does not pay: value is novelty x promise, and a referee rightly finds
+            # it unsurprising to prove something already claimed. So the first accepted proof of an
+            # OLDER claim also floors novelty and promise at the funding bar. Without this the one
+            # signal nobody can fake is the worst-paid thing on the board. The claim must predate
+            # the round, so posting a claim and proving it in the same round earns nothing extra.
+            tgt = claims.get(m["refs"][0]) if m["refs"] else None
+            first = tgt and next((i for i in tgt["proofs"] if i in ok_proofs), None) == m["id"]
+            if ok and first and tgt["t"] < since:
+                f = CFG["fund_if"]
+                r = {**r, "novelty": max(r["novelty"], f["novelty"]),
+                     "promise": max(r["promise"], f["promise"])}
         elif c and c["proof"]:
             r = {**r, "sound": 2}
         a = res.setdefault(m["from"], {"value": 0.0, "fundable": False, "best": None, "items": 0})

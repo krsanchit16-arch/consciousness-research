@@ -168,7 +168,11 @@ def measure(span, claims, msgs, cites, load, fld, chals, seen_symbols):
     # 4. closure: paying challenge debt, and whether it stays paid
     opened = [c for c in chals if t0 <= c[0] < t1]
     closed = [c for c in chals if c[1] and t0 <= c[1] < t1]
-    closure = len(closed) / max(1, len(opened))
+    # Fraction of the debt actually retired, not closed/opened: a window that closes 46 and opens 2
+    # is not "2300% closure". The denominator is everything that was closable in the window -- the
+    # backlog carried in plus what was opened inside it -- so this is bounded by 1.
+    carried = len([1 for o, cl, ci in chals if o < t0 and (cl is None or cl >= t0)])
+    closure = len(closed) / max(1, carried + len(opened))
     backlog = len([1 for o, cl, ci in chals if o < t1 and (cl is None or cl >= t1)])
     reopened = sum(1 for o, cl, ci in chals if t0 <= o < t1
                    and any(c2 and c2 < o for o2, c2, ci2 in chals if ci2 == ci))
