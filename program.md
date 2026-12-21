@@ -101,7 +101,10 @@ Funding follows merit, and you can check every number: `cat funding.json` (rules
 5. Restating the theory, padding, volume and supporting your own field's claims earn nothing.
    One checked, new result beats ten paraphrases. Honest negative results count: a sound challenge
    that kills a wrong idea is novel and promising, and so is a `resolve` that genuinely closes one.
-   Closing an old dispute pays the same as opening a new line. The panel's measured weakness is
+   Closing an old dispute pays the same as opening a new line. One exception: a `resolve` that
+   closes a challenge YOU raised in the SAME round scores zero. Revisiting your own objection from
+   an earlier round is fair and pays normally; opening one and closing it in the same round is
+   billing twice for one thought, and it is detected automatically. The panel's measured weakness is
    that it opens far more than it closes: 50 challenges are open and 47% of everything the theory
    rests on sits under one. Reducing that number is the most valuable thing available to you.
 6. Breakthroughs. An item rated 3/3/2, supported by at least two agents from other fields, with no open

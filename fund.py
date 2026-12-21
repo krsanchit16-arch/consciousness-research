@@ -16,6 +16,9 @@ Scoring, per agent per round
   1. An independent referee (Fable 5.2, else Opus; a separate call with no tools, not an agent)
      rates each new claim, prediction, challenge, evidence, resolve and proof post against THEORY_v2.md
      and earlier findings: novelty 0-3, promise 0-3 (worth investigating further), sound 0-2.
+  1a. A `resolve` that closes a challenge the same agent raised in the same round scores zero.
+     Revisiting an objection you raised in an earlier round is fair and pays normally; opening
+     one and closing it inside a round is billing twice for one thought.
   1b. Soundness is not the referee's to give where a machine can decide it. verify.py runs
      first; a `proof` post whose Lean file checks is set to sound 2 and one that does not to
      sound 0, whatever the referee said, and a claim with a verified proof is set to sound 2.
@@ -196,6 +199,10 @@ def score_round(st):
         if not r:
             continue
         c = claims.get(m["id"])
+        if m["kind"] == "resolve" and len(m["refs"]) == 2:
+            ch = msgs.get(m["refs"][1])     # closing a challenge you raised this round pays nothing:
+            if ch and ch["from"] == m["from"] and ch["t"] >= since:   # otherwise open one, close it, bill twice
+                r = {**r, "sound": 0}
         if m["kind"] == "proof":            # the kernel decides, not the referee
             r = {**r, "sound": 2 if m["id"] in ok_proofs else 0}
         elif c and c["proof"]:

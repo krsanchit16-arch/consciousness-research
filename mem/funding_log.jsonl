@@ -32,3 +32,7 @@
 {"t": 1797696165.0041337, "event": "allocated", "round": 15, "pool": 1.22, "tranche": 0.22, "budgets": {"phys1": 0.06, "neuro1": 0.06, "phil1": 0.06, "int1": 0.06}}
 {"t": 1797696165.1470947, "event": "run_ended", "spent": 23.78, "rounds": 14}
 {"t": 1797812723.954304, "event": "run_started", "cap": 25.0, "baseline": 0.0}
+{"t": 1797813009.6358476, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
+{"t": 1797813042.127182, "event": "added", "agent": "phys2", "persona": "physicist", "overflow_from": "phys1"}
+{"t": 1797813042.14044, "event": "allocated", "round": 2, "pool": 20.47, "tranche": 8.19, "budgets": {"math1": 0.4, "phys1": 1.31, "neuro1": 2.4, "bio1": 0.4, "ai1": 1.34, "kss1": 0.4, "phil1": 1.34, "int1": 0.2, "phys2": 0.4}}
+{"t": 1797814498.7409482, "event": "run_started", "cap": 25.0, "baseline": 0.0}
