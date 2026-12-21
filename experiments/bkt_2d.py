@@ -48,5 +48,6 @@ def run(T):
     print(f"T={T} rho={rho:.3f} eta_fit={-bp:.4f} eta_pred={T/(4*math.pi*K*rho):.4f} "
           f"resid_pow={rp:.2e} resid_exp={re_:.2e} G(L/4)/G0={G[L//4]/G[0]:.3f}", flush=True)
 
-for T in (0.5, 1.0, 4.0):
+import sys
+for T in [float(a) for a in sys.argv[1:]] or (0.5, 1.0, 4.0):
     run(T)
