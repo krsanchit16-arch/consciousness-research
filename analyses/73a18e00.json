@@ -1,0 +1,1 @@
+{"control_bistable_ci": [1.284, 1.1946, 1.3734], "control_varying_gain_ci": [-0.0485, -0.0815, -0.0154], "n_all": 40, "n_alpha": 40, "mean_g2": 2.592, "gain_vs_lomax_ci": [0.0005, -0.0164, 0.0175], "n_bistable_wins": 19, "gain_vs_two_exp_ci": [-0.005, -0.0155, 0.0054], "median_k": 1.89, "median_gain_vs_lomax": -0.0008}

@@ -1,0 +1,78 @@
+{
+ "subjects": 78,
+ "all_NREM": {
+  "rate_ratio": 0.288,
+  "ci95": [
+   0.253,
+   0.33
+  ],
+  "exits_epochs_early": [
+   1252,
+   13103
+  ],
+  "exits_epochs_late": [
+   900,
+   40647
+  ]
+ },
+ "N1": {
+  "rate_ratio": 0.442,
+  "ci95": [
+   0.36,
+   0.527
+  ],
+  "exits_epochs_early": [
+   985,
+   7371
+  ],
+  "exits_epochs_late": [
+   164,
+   3502
+  ]
+ },
+ "N2_primary": {
+  "rate_ratio": 0.594,
+  "ci95": [
+   0.483,
+   0.735
+  ],
+  "exits_epochs_early": [
+   267,
+   5668
+  ],
+  "exits_epochs_late": [
+   667,
+   30692
+  ]
+ },
+ "N2_at_least_2min_into_stage": {
+  "rate_ratio": 0.744,
+  "ci95": [
+   0.586,
+   0.955
+  ],
+  "exits_epochs_early": [
+   100,
+   2736
+  ],
+  "exits_epochs_late": [
+   553,
+   25936
+  ]
+ },
+ "N3": {
+  "rate_ratio": 529624385.727,
+  "ci95": [
+   204529622.675,
+   921461366.466
+  ],
+  "exits_epochs_early": [
+   0,
+   64
+  ],
+  "exits_epochs_late": [
+   69,
+   6453
+  ]
+ }
+}

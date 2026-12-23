@@ -1,6 +1,6 @@
-"""bc7b15b1: OU split of RR-interval variance, pre vs during meditation (PhysioNet, 8 Chi +
-4 Kundalini). ln var = ln D + ln tau with tau from the 2 s autocorrelation; the lowest
-autocorrelation at 2-30 s lag is compared with OU surrogates. Paired, 95% t CI."""
+"""Test of 1e581248 (is a44b0e0f's off-peak rise only rhythm spillover?), PhysioNet meditation.
+Primary: mean power per bin, 0.025-0.35 Hz, excluding +-0.04 Hz round the peak and its 2nd and
+3rd harmonics. Secondary: median bin power. Median over 5-min windows, paired, 95% t CI."""
 DATA = [
     ("https://physionet-open.s3.amazonaws.com/meditation/1.0.0/data/chi/C1.med", "e2eb18606ea218506d66533bf4b5dd06401ba7c68d13b4b30068ec412ac6bee2"),
     ("https://physionet-open.s3.amazonaws.com/meditation/1.0.0/data/chi/C1.pre", "b37e971a85cea6131cb668cc6b44299bbe4ad6c0b0994c395948cc460c10ffe4"),
@@ -27,9 +27,16 @@ DATA = [
     ("https://physionet-open.s3.amazonaws.com/meditation/1.0.0/data/yoga/Y4.med", "af1b0e2639f412f071b64ffc102381620bcfb46c77b6e3ce18bae4a9f38381fa"),
     ("https://physionet-open.s3.amazonaws.com/meditation/1.0.0/data/yoga/Y4.pre", "6d7b1ec135d5b746e41b60131c00e339e7013fc09c7ae8dc54ead1089ae9473e"),
 ]
-import json
-import numpy as np
-from scipy import signal, stats
+import json, math
+from bisect import bisect_right
+from itertools import product
+from statistics import mean, median, stdev, pstdev
+
+NP, FS = 512, 4
+KS = range(4, 45)  # bins k/128 Hz inside 0.025-0.35
+HANN = [0.5 - 0.5 * math.cos(2 * math.pi * i / NP) for i in range(NP)]
+COS = [[math.cos(2 * math.pi * k * i / NP) for i in range(NP)] for k in KS]
+SIN = [[math.sin(2 * math.pi * k * i / NP) for i in range(NP)] for k in KS]
 
 def load(name):
     rows = []
@@ -39,52 +46,77 @@ def load(name):
             rows.append((float(p[0]), float(p[1])))
         except (ValueError, IndexError):
             pass
-    t, h = np.array(rows).T
-    ok = (h > 30) & (h < 200)
-    t, h = t[ok], h[ok]
-    ok = abs(h / signal.medfilt(h, 11) - 1) < 0.3
-    return t[ok], h[ok]
+    rows = [r for r in rows if 30 < r[1] < 200]
+    pad = [0.0] * 5 + [h for _, h in rows] + [0.0] * 5
+    return [r for i, r in enumerate(rows)
+            if abs(r[1] / (sorted(pad[i:i + 11])[5] or 1e-9) - 1) < 0.3]
 
-FS, LAG, WIN = 2, 2, 300  # Hz, s, s
+def spectrum(t, rr, a):
+    x = []
+    for i in range(300 * FS):
+        s = a + i / FS
+        j = bisect_right(t, s)
+        if j == 0 or j == len(t):
+            x.append(rr[0] if j == 0 else rr[-1])
+        else:
+            x.append(rr[j-1] + (rr[j] - rr[j-1]) * (s - t[j-1]) / (t[j] - t[j-1]))
+    n, mx = len(x), mean(x)
+    c = (n - 1) / 2
+    slope = sum((i - c) * v for i, v in enumerate(x)) / sum((i - c) ** 2 for i in range(n))
+    x = [v - mx - slope * (i - c) for i, v in enumerate(x)]
+    P = [0.0] * len(KS)
+    for st in range(0, n - NP + 1, NP // 2):
+        seg = x[st:st + NP]
+        m = mean(seg)
+        seg = [(v - m) * w for v, w in zip(seg, HANN)]
+        for q in range(len(KS)):
+            P[q] += (sum(map(float.__mul__, seg, COS[q])) ** 2
+                     + sum(map(float.__mul__, seg, SIN[q])) ** 2)
+    return P
 
-def acf(x):
-    x = signal.detrend(x)
-    c = np.correlate(x, x, "full")[len(x) - 1:] / np.arange(len(x), 0, -1)
-    return x.var(), c[:30 * FS + 1] / c[0]
+def measures(name):
+    d = load(name)
+    sd, conc, peak, rest = [], [], [], []
+    a = d[0][0]
+    while a <= d[-1][0] - 300 + 1e-9:
+        w = [r for r in d if a <= r[0] < a + 300]
+        t = [r[0] for r in w]
+        if len(w) >= 150 and max(v - u for u, v in zip(t, t[1:])) <= 10:
+            rr = [60000 / r[1] for r in w]
+            P = spectrum(t, rr, a)
+            q = P.index(max(P))
+            near, tot = sum(P[max(q - 1, 0):q + 2]), sum(P)
+            sd.append(pstdev(rr))
+            conc.append(median(P))
+            rest.append(mean(p for k, p in zip(KS, P) if all(abs(k - h * KS[q]) > 5 for h in (1, 2, 3))))
+            peak.append(KS[q] / 128)
+        a += 300
+    return [mean(r[1] for r in d), median(sd), median(conc), median(peak), median(rest), len(sd)]
 
-def fit(x):
-    v, r = acf(x)
-    tau = -LAG / np.log(np.clip(r[LAG * FS], 0.01, 0.999))
-    return np.log(v), np.log(tau), r[LAG * FS:].min()
-
-def record(name, rng):
-    t, h = load(name)
-    out = []
-    for a in np.arange(t[0], t[-1] - WIN + 1e-9, WIN):
-        m = (t >= a) & (t < a + WIN)
-        if m.sum() < 150 or np.diff(t[m]).max() > 10:
-            continue
-        out.append(fit(np.interp(np.arange(a, a + WIN, 1 / FS), t[m], 60000 / h[m])))
-    lv, lt, dip = np.median(out, axis=0)
-    # OU surrogate at the fitted tau, same window and detrending
-    phi = np.exp(-1 / (FS * np.exp(lt)))
-    e = rng.standard_normal((200, WIN * FS + 400))
-    s = signal.lfilter([1], [1, -phi], e, axis=1)[:, 400:]
-    return lv, lt, lv - lt, dip, np.median([fit(x)[2] for x in s])
-
+T975 = {12: 2.200985, 8: 2.364624, 4: 3.182446}
 def ci(d):
-    m, e = d.mean(), stats.sem(d) * stats.t.ppf(0.975, len(d) - 1)
-    return [round(float(v), 3) for v in (m, m - e, m + e)]
+    m, e = mean(d), stdev(d) / math.sqrt(len(d)) * T975[len(d)]
+    return [round(v, 3) for v in (m, m - e, m + e)]
 
-rng = np.random.default_rng(0)
+def wilcoxon(d):  # exact two-sided
+    order = sorted(range(len(d)), key=lambda i: abs(d[i]))
+    w = sum(r + 1 for r, i in enumerate(order) if d[i] > 0)
+    tot = len(d) * (len(d) + 1) // 2
+    lo = min(w, tot - w)
+    hits = sum(sum((r + 1) * b for r, b in enumerate(s)) <= lo for s in product((0, 1), repeat=len(d)))
+    return round(min(1, 2 * hits / 2 ** len(d)), 4)
+
 subj = ["C%d" % i for i in range(1, 9)] + ["Y%d" % i for i in range(1, 5)]
-A = np.array([[record(s + e, rng) for e in (".pre", ".med")] for s in subj])
-d = A[:, 1] - A[:, 0]
+pre = [measures(s + ".pre") for s in subj]
+med = [measures(s + ".med") for s in subj]
+diff = lambda k: [m[k] - p[k] for p, m in zip(pre, med)]
+logr = lambda k: [math.log(m[k] / p[k]) for p, m in zip(pre, med)]
+far, mid = logr(4), logr(2)
 print(json.dumps({
     "n": len(subj),
-    "dlog_var_ci": ci(d[:, 0]), "dlog_tau_ci": ci(d[:, 1]), "dlog_D_ci": ci(d[:, 2]),
-    "tau_s_pre_med": [round(float(v), 2) for v in np.exp(np.median(A[:, :, 1], axis=0))],
-    "acf_min_pre_med": [round(float(v), 3) for v in A[:, :, 3].mean(axis=0)],
-    "ou_acf_min_pre_med": [round(float(v), 3) for v in A[:, :, 4].mean(axis=0)],
-    "excess_dip_med_ci": ci(A[:, 1, 3] - A[:, 1, 4]),
-    "excess_dip_change_ci": ci(d[:, 3] - d[:, 4])}))
+    "far_log_ratio_ci": ci(far), "far_wilcoxon_p": wilcoxon(far), "far_up_count": sum(v > 0 for v in far),
+    "median_bin_log_ratio_ci": ci(mid), "median_bin_wilcoxon_p": wilcoxon(mid),
+    "far_chi_ci": ci(far[:8]), "far_yoga_ci": ci(far[8:]),
+    "far_leave_one_out_mean_range": [round(v, 3) for v in (lambda d: (min(d), max(d)))(
+        [mean(far[:i] + far[i + 1:]) for i in range(len(far))])],
+    "windows_pre_med": [[v[5] for v in g] for g in (pre, med)]}))

@@ -1,0 +1,24 @@
+{
+ "recordings": 30,
+ "n2_exit": {
+  "sleepers": 27,
+  "jumps": 112,
+  "controls": 4115,
+  "delta_dAC1": [
+   0.0145,
+   -0.0146,
+   0.0461
+  ],
+  "delta_dlogvar": [
+   -0.0115,
+   -0.0669,
+   0.0426
+  ],
+  "delta_level_shift": [
+   -0.3606,
+   -0.5467,
+   -0.1877
+  ]
+ },
+ "early_window_AC1": 0.2706
+}

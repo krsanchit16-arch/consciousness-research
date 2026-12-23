@@ -1,0 +1,1 @@
+{"control_gap_ordered": -0.795, "control_gap_damped": -0.045, "n_all": 40, "n_alpha": 34, "median_peak_hz": 10.14, "mean_g2": 2.334, "mean_g2_surrogate": 1.98, "gap_ci": [0.353, 0.155, 0.551], "gap_5s_ci": [0.126, 0.018, 0.234], "gap_all_ci": [0.433, 0.229, 0.636], "n_gap_negative": 9, "n_sig_below": 6, "n_sig_above": 19}

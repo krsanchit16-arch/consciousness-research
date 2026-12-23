@@ -1,0 +1,1 @@
+{"people": 109, "Oz_leads_Fz": {"mean": 0.0081, "ci": [-0.0066, 0.0232], "positive": 56}, "Oz_leads_Fz_log": {"mean": 0.0036, "ci": [-0.0061, 0.0136], "positive": 56}, "C3_leads_C4": {"mean": -0.0039, "ci": [-0.0131, 0.0055], "positive": 52}, "Oz_leads_Fz_planted": {"mean": 0.0615, "ci": [0.0477, 0.0753], "positive": 91}}

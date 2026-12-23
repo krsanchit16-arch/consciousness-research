@@ -1,0 +1,1 @@
+{"sleepers": 78, "pairs": 1432, "median_gap_epochs": 2.0, "rr_short_gap": [0.814, 0.708, 0.922], "rr_long_gap": [0.792, 0.623, 0.983], "ratio_short_over_long": [1.027, 0.803, 1.334], "boot_ok": 3000, "ended_early_of_n": {"short_gap_prev_long": [122, 308], "short_gap_prev_short": [433, 730], "long_gap_prev_long": [50, 109], "long_gap_prev_short": [166, 248]}}

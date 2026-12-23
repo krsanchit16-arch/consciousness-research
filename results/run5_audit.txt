@@ -1,0 +1,36 @@
+
+PROGRAMME AUDIT · 188 claims · 8 windows (oldest first)
+
+                                  w1        w2        w3        w4        w5        w6        w7        w8
+messages                          32       214        74       125       187       121        57       171
+new claims                        27        39        21        27        12        10         8        44
+1 content  (>1 good)            0.00      2.10      1.25      1.00      1.50      7.00      2.00     24.00
+  testable predictions             0        21        10        10         3         7         2        24
+  new assumptions                 18        10         8        10         2         0         1         1
+2 unification (>1 good)         0.00      1.23      1.00      1.00      1.04      1.10      1.40      1.05
+  parameters per repair         0.00      0.15      0.29      0.12      0.04      0.10      0.00      0.11
+3 core churn (low good)           0%       73%        0%        9%        0%        0%        0%        5%
+  contested load                  0%       34%       34%       34%        0%        2%        2%        5%
+4 closure    (>50% good)          0%       19%        9%        6%      100%       73%        9%       37%
+  challenges opened/closed       0/0     52/10       4/4       5/3      2/46      11/8       8/1     17/10
+  open backlog (want ↓)            0        42        42        44         0         3        10        17
+5 cross-field citations           0%       68%       70%       67%       69%       73%       73%       57%
+  fields per core claim         1.00      1.55      1.59      1.68      1.77      1.77      1.77      1.77
+6 grounding  (0-4, up)          0.33      2.05      2.73      2.25      1.33      1.88      1.50      1.81
+
+testability ladder (all predictions): 0:17  1:28  2:30  3:17  4:13   [0 stated 1 falsifier 2 measure 3 controlled 4 data]
+
+heaviest contested claims (load = claims resting on it):
+  01a5ccee load  65  integrator   For d55c6e29 (unity): define a subject by phase coherence r_Ω=|∫_Ω ρe^{iθ}|/∫_Ω ρ. One subje
+  90ecc7cc load  32  ?            psi-host: in a brain ψ is the population-activity order parameter, not a new field or EM. Ne
+  436578d1 load   9  ?            substrate-question: only the physical field counts. ψ is the order parameter of physical deg
+  494689f6 load   8  biologist    Bio test of 4d912484 (spread time ~τ_m): after cardiac arrest consciousness is lost in ~10-2
+  fe9e0fee load   6  comparative_philosopher Explains vs redescribes (thesis A, eab9c5f3). EXPLAINS only what a plain noisy Hopf net fail
+
+VERDICT: FRAGMENTING
+  - content is growing (24.0) but closure is 37%
+  - backlog 17 open challenges, +7 this window
+  - 5% of the theory's load sits under an open challenge
+  - churn: 5 settled claims reopened
+  - stale debt: median open challenge is 49h old
+

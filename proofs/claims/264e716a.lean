@@ -1,76 +1,44 @@
-/-
-Claim 264e716a: 2D thin-wall droplet.
-E(R) = -b·π·R² + 2·π·σ·R. For R > 0, E(R) = 0 iff R = 2σ/b (b > 0).
-The droplet is bound (E < 0) iff R > 2σ/b.
-At fixed areal density ρ0 > 0, N = π·ρ0·R² gives R = √(N/(π·ρ0)), so R scales as N^(1/2):
-R(4N) = 2·R(N).
--/
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
-noncomputable section
+open Real
 
-namespace Edge2D
+/-- Thin-wall energy of a flat (2D) droplet, E(R) = -bπR² + 2πσR, is zero for R > 0
+exactly at R = 2σ/b. -/
+theorem edge_2d_zero (b σ R : ℝ) (hb : 0 < b) (hR : 0 < R) :
+    -(b * π * R ^ 2) + 2 * π * σ * R = 0 ↔ R = 2 * σ / b := by
+  have e : -(b * π * R ^ 2) + 2 * π * σ * R = π * R * (2 * σ - R * b) := by ring
+  rw [eq_div_iff hb.ne', e, mul_eq_zero, or_iff_right (mul_pos pi_pos hR).ne', sub_eq_zero]
+  exact eq_comm
 
-def E (b σ R : ℝ) : ℝ := -b * Real.pi * R ^ 2 + 2 * Real.pi * σ * R
-
-theorem E_factor (b σ R : ℝ) : E b σ R = Real.pi * R * (2 * σ - b * R) := by
-  unfold E; ring
-
-/-- Zero-energy radius in 2D is 2σ/b. -/
-theorem E_zero_iff {b σ R : ℝ} (hb : 0 < b) (hR : 0 < R) :
-    E b σ R = 0 ↔ R = 2 * σ / b := by
-  rw [E_factor]
-  have hp : Real.pi * R ≠ 0 := by positivity
+/-- It is negative (the droplet holds itself together) exactly above that radius. -/
+theorem edge_2d_bound (b σ R : ℝ) (hb : 0 < b) (hR : 0 < R) :
+    -(b * π * R ^ 2) + 2 * π * σ * R < 0 ↔ 2 * σ / b < R := by
+  have e : -(b * π * R ^ 2) + 2 * π * σ * R = π * R * (2 * σ - R * b) := by ring
+  have hpR := mul_pos pi_pos hR
+  rw [div_lt_iff₀ hb, e]
   constructor
   · intro h
-    have h2 : 2 * σ - b * R = 0 := by
-      rcases mul_eq_zero.mp h with h1 | h1
-      · exact absurd h1 hp
-      · exact h1
-    field_simp
-    linarith
+    by_contra hc
+    have hc' := not_lt.mp hc
+    linarith [mul_nonneg hpR.le (sub_nonneg.mpr hc')]
   · intro h
-    rw [h]
-    field_simp
+    have := mul_pos hpR (sub_pos.mpr h)
+    linarith
+
+/-- At fixed areal density ρ, a disc holding budget N has R = √(N/(πρ)). -/
+theorem size_2d (N ρ R : ℝ) (hρ : 0 < ρ) (hR : 0 ≤ R) (h : ρ * (π * R ^ 2) = N) :
+    R = √(N / (π * ρ)) := by
+  have hp := pi_pos
+  have e : N / (π * ρ) = R ^ 2 := by
+    rw [← h, div_eq_iff (by positivity)]
     ring
+  rw [e, Real.sqrt_sq hR]
 
-/-- Bound (negative energy) iff R exceeds 2σ/b. -/
-theorem E_neg_iff {b σ R : ℝ} (hb : 0 < b) (hR : 0 < R) :
-    E b σ R < 0 ↔ 2 * σ / b < R := by
-  rw [E_factor]
-  have hp : 0 < Real.pi * R := by positivity
-  rw [div_lt_iff₀ hb]
-  constructor
-  · intro h
-    have : 2 * σ - b * R < 0 := by
-      by_contra hc
-      push_neg at hc
-      have := mul_nonneg hp.le hc
-      linarith
-    linarith
-  · intro h
-    have : 2 * σ - b * R < 0 := by linarith
-    exact mul_neg_of_pos_of_neg hp this
-
-/-- Radius at fixed areal density. -/
-def Rad (ρ0 N : ℝ) : ℝ := Real.sqrt (N / (Real.pi * ρ0))
-
-theorem Rad_spec {ρ0 N : ℝ} (hρ : 0 < ρ0) (hN : 0 ≤ N) :
-    Real.pi * ρ0 * (Rad ρ0 N) ^ 2 = N := by
-  unfold Rad
-  have hd : 0 ≤ N / (Real.pi * ρ0) := by positivity
-  rw [Real.sq_sqrt hd]
-  field_simp
-
-/-- Square-root scaling: quadrupling N doubles R. -/
-theorem Rad_four {ρ0 N : ℝ} (hρ : 0 < ρ0) (hN : 0 ≤ N) :
-    Rad ρ0 (4 * N) = 2 * Rad ρ0 N := by
-  unfold Rad
-  have hd : 0 ≤ N / (Real.pi * ρ0) := by positivity
-  rw [show 4 * N / (Real.pi * ρ0) = 2 ^ 2 * (N / (Real.pi * ρ0)) by ring]
-  rw [Real.sqrt_mul (by norm_num) _, Real.sqrt_sq (by norm_num)]
-
-end Edge2D
+/-- So multiplying the budget by s multiplies the radius by √s: exponent 1/2, not 1/3. -/
+theorem scaling_2d (N ρ s : ℝ) (hs : 0 ≤ s) :
+    √(s * N / (π * ρ)) = √s * √(N / (π * ρ)) := by
+  rw [mul_div_assoc, Real.sqrt_mul hs]

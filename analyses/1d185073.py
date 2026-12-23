@@ -1,5 +1,6 @@
-"""1d185073: is leaving NREM memoryless? Sleep-EDF Expanded, night 1 of each cassette sleeper.
-Discrete Weibull shape k: 1 = memoryless, >1 = rising hazard (drift), <1 = falling hazard."""
+"""Test of 1d185073: hazard of leaving NREM. A bout = N1-N4 epochs until W or REM. Discrete
+Weibull shape k shared by all subjects, separate scale per subject (mixing subjects would push
+k down). 95% CI by subject bootstrap. Predicted: CI above 1. Memoryless escape: k=1."""
 DATA = [
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4001EC-Hypnogram.edf", "a4cf67694ade1b52a0ddd06d5817fd45d2d3e8bac5302f640f3e9cfbbf12a996"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4011EH-Hypnogram.edf", "5bbf7b4ed8a95c8d20e4347b08c2ded2ee21e2dac4680dedf629795adc2edc83"),
@@ -37,6 +38,7 @@ DATA = [
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4331FV-Hypnogram.edf", "a40cd38398a5ec6910ac8b9afc58aa3e7bcccf70177aef28acbc1a2cb84bf876"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4341FA-Hypnogram.edf", "4bf6e9f91d75658a9dbf83781a0eaa1a19d3051dcbb5568e4a740d73b8eb6533"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4351FA-Hypnogram.edf", "eae32c74c37ff618804900ed26f3c7e995a6d82c6eb84b9e0841f0575093a745"),
+    ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4362FC-Hypnogram.edf", "13e4568c76fb57bfab7c4f1ff12081609dbe04947bd850dc728f8e5d6663c2bf"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4371FA-Hypnogram.edf", "83ea9ff27415b36f183dd4492b6016696d6935081a786ad2b602397387b51f79"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4381FC-Hypnogram.edf", "2f737acfb507c8e96d2acd5f41fcaa318366829351fbd494f5ffe6120e3e80d8"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4401EC-Hypnogram.edf", "b70a4f7573292282d06daecde23b1cff25766c8ca89ebac913ed30291191a96c"),
@@ -51,6 +53,7 @@ DATA = [
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4491GJ-Hypnogram.edf", "3344a2b845b3cbf57bc7f52fd825ee19dbac12e1577f84b0f3d612e4b033b904"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4501EW-Hypnogram.edf", "abf9ef0f7c6d4f7af3fbfdb2c80a97e8554e795194679565b9ed1fc988d01f1c"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4511EJ-Hypnogram.edf", "ff5cabb5347dce8c0706b701e6db5505512791b0da6d2dd18c076f87fb6eadf6"),
+    ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4522EM-Hypnogram.edf", "2d3f960276b8d0a021f29da5be1c3ae8e96f44cbc6157cc83c675347a7396e5c"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4531EM-Hypnogram.edf", "f868878c0f9033513671a72a75aa9e34a2a31c1dfed4f87a4a6e040ca100c35a"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4541FA-Hypnogram.edf", "d91f3686fa7b5e473222117d10471c02e859b4eb8b1f99ee0977e1f7e709b5fe"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4551FC-Hypnogram.edf", "28111a7497214a32e737ae9a7a91198a78c2b56ddc5e6ba50feaa31427e1c761"),
@@ -78,87 +81,72 @@ DATA = [
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4811GG-Hypnogram.edf", "b0f4deaec1bd69c3da0cf486ab73a1eee056fa76125c8f60be3e79d31bf4a680"),
     ("https://physionet-open.s3.amazonaws.com/sleep-edfx/1.0.0/sleep-cassette/SC4821GC-Hypnogram.edf", "4271e32498aac568e0ab24597d7e70deb84ea58e63c9a46bd792e051becefcd5"),
 ]
-
-import json, os, re
-import numpy as np
-
-KS = np.arange(0.30, 2.501, 0.01)
-AS = np.geomspace(0.3, 600, 140)
-NMAX = 1000
+import json, math, random, re
+KS = [0.3 + 0.04 * i for i in range(46)]
 
 def bouts(path):
-    """Completed bouts, in 30 s epochs, between the first and last sleep epoch."""
-    raw = open(path, "rb").read()
-    raw = raw[int(raw[184:192]):]
-    seq = []
-    for on, dur, lab in re.findall(rb"\+([\d.]+)\x15([\d.]+)\x14([^\x14\x00]+)\x14", raw):
-        s = lab.decode().split()[-1]
-        c = {"W": "W", "R": "R", "1": "N", "2": "N", "3": "N", "4": "N"}.get(s, "?")
-        if s == "time":  # movement time: keep the previous state
-            c = seq[-1] if seq else "?"
-        seq += [c] * int(round(float(dur) / 30))
-    sl = [i for i, c in enumerate(seq) if c in "NR"]
-    seq = seq[sl[0]:sl[-1] + 1]
-    runs = []
-    for c in seq:
-        if runs and runs[-1][0] == c:
-            runs[-1][1] += 1
-        else:
-            runs.append([c, 1])
-    out = {"N": [], "R": [], "W": []}
-    for i, (c, n) in enumerate(runs[:-1]):  # last run is cut by the trim
-        if c != "?" and runs[i + 1][0] != "?" and (i == 0 or runs[i - 1][0] != "?"):
-            out[c].append(n)
+    """(epochs, ended) for each run of N1-N4; ended=0 if cut by an unscored epoch."""
+    st, raw = [], open(path, "rb").read()
+    for d, s in re.findall(rb"\+\d+\x15(\d+)\x14(?:Sleep stage |Movement tim)(.)", raw):
+        st += [s.decode()] * (int(d) // 30)
+    out, n = [], 0
+    for s in st + ["?"]:
+        if s in "1234" or (s == "e" and n):   # movement time does not end a bout
+            n += 1
+        elif n:
+            out.append((n, int(s in "WR")))
+            n = 0
     return out
 
-n = np.arange(NMAX + 1)
-H = (n[None, None, :] / AS[None, :, None]) ** KS[:, None, None]
-LP = -H[:, :, :-1] + np.log(-np.expm1(-(H[:, :, 1:] - H[:, :, :-1])) + 1e-300)  # log P(n+1)
+def profile(b):
+    """Log-likelihood on the grid KS, discrete Weibull S(t)=exp(-lam t^k), lam maximised out."""
+    cnt = {}
+    for x in b:
+        cnt[x] = cnt.get(x, 0) + 1
+    res = []
+    for k in KS:
+        rows = [((n - 1) ** k, n ** k, e, c) for (n, e), c in cnt.items()]
+        def ll(u):
+            lam, s = math.exp(u), 0.0
+            for a, z, e, c in rows:
+                s += c * (-lam * a + math.log(max(-math.expm1(-lam * (z - a)), 1e-300)) if e else -lam * z)
+            return s
+        lo, hi = -12.0, 2.0
+        g = 0.6180339887
+        x1, x2 = hi - g * (hi - lo), lo + g * (hi - lo)
+        f1, f2 = ll(x1), ll(x2)
+        for _ in range(22):
+            if f1 < f2:
+                lo, x1, f1 = x1, x2, f2
+                x2 = lo + g * (hi - lo); f2 = ll(x2)
+            else:
+                hi, x2, f2 = x2, x1, f1
+                x1 = hi - g * (hi - lo); f1 = ll(x1)
+        res.append(max(f1, f2))
+    return res
 
-def table(d, lo):
-    """log-likelihood on the (k, a) grid, durations >= lo epochs, left-truncated."""
-    d = np.asarray([x for x in d if x >= lo], int)
-    return LP[:, :, d - 1].sum(2) + len(d) * H[:, :, lo - 1]
+def khat(ps):
+    t = [sum(c) for c in zip(*ps)]
+    i = min(max(t.index(max(t)), 1), len(KS) - 2)
+    a, b, c = t[i - 1:i + 2]
+    return KS[i] + 0.04 * 0.5 * (a - c) / (a - 2 * b + c)
 
-def k_pooled(T):
-    return KS[T.sum(0).max(1).argmax()]
-
-def k_subject(T):  # each sleeper has their own time scale
-    return KS[T.max(2).sum(0).argmax()]
-
-def analyse(D, lo, rng):
-    D = [d for d in D if sum(x >= lo for x in d) >= 3]
-    T = np.array([table(d, lo) for d in D])
-    idx = [rng.integers(0, len(D), len(D)) for _ in range(500)]
-    q = lambda f: [round(float(v), 2) for v in np.percentile([f(T[i]) for i in idx], [2.5, 97.5])]
-    null = []
-    for _ in range(40):  # memoryless null with the same sleepers, counts and mean excess
-        S = []
-        for d in D:
-            e = np.array([x for x in d if x >= lo])
-            p = 1 / (e.mean() - lo + 1)
-            S.append(table(np.minimum(lo - 1 + rng.geometric(p, len(e)), NMAX), lo))
-        null.append(k_subject(np.array(S)))
-    x = np.array([v for d in D for v in d if v >= lo])
-    return {"sleepers": len(D), "bouts": len(x), "median_min": float(np.median(x)) / 2,
-            "cv": round(float((x - lo + 1).std() / (x - lo + 1).mean()), 2),
-            "k_pooled": round(float(k_pooled(T)), 2), "k_pooled_ci": q(k_pooled),
-            "k_subject": round(float(k_subject(T)), 2), "k_subject_ci": q(k_subject),
-            "k_subject_if_memoryless": [round(float(v), 2) for v in (min(null), max(null))]}
-
-def hazard(D):
-    """Exit probability per minute in duration bins (minutes)."""
-    x = np.array([v for d in D for v in d])
-    out = {}
-    for a, b in ((0, 2), (2, 5), (5, 15), (15, 30), (30, 60), (60, 120)):
-        risk = np.clip(x - 2 * a, 0, 2 * (b - a)).sum() / 2
-        out["%d-%d" % (a, b)] = round(float(((x > 2 * a) & (x <= 2 * b)).sum() / risk), 3) if risk else None
-    return out
-
-rng = np.random.default_rng(0)
-B = [bouts("data/" + os.path.basename(u)) for u, _ in DATA]
-N, R, W = ([b[c] for b in B] for c in "NRW")
-print(json.dumps({"NREM": analyse(N, 1, rng), "NREM_ge5min": analyse(N, 10, rng),
-                  "REM": analyse(R, 1, rng), "WAKE": analyse(W, 1, rng),
-                  "exit_per_min_NREM": hazard(N), "exit_per_min_REM": hazard(R),
-                  "exit_per_min_WAKE": hazard(W)}))
+rng = random.Random(0)
+B = [b for b in (bouts("data/" + u.split("/")[-1]) for u, _ in DATA) if sum(e for _, e in b) >= 5]
+P = [profile(b) for b in B]
+boot = sorted(khat([P[rng.randrange(len(P))] for _ in P]) for _ in range(1000))
+null = []
+for _ in range(4):   # memoryless bouts, same counts and per-subject exit rates: what k comes back?
+    S = []
+    for b in B:
+        h = sum(e for _, e in b) / sum(n for n, _ in b)
+        S.append(profile([(1 + int(math.log(1 - rng.random()) / math.log(1 - h)), 1) for _ in b]))
+    null.append(khat(S))
+allb = [x for b in B for x in b]
+haz = {}
+for lo, hi in ((1, 2), (3, 10), (11, 40), (41, 9999)):
+    risk = sum(max(0, min(n, hi) - lo + 1) for n, _ in allb)
+    haz["%d-%d" % (lo, hi)] = round(sum(e for n, e in allb if lo <= n <= hi) / risk, 4)
+print(json.dumps({"subjects": len(B), "bouts": len(allb), "k_stratified": round(khat(P), 3),
+    "k_ci95": [round(boot[24], 3), round(boot[974], 3)], "k_pooled": round(khat([profile(allb)]), 3),
+    "k_under_memoryless_null": [round(v, 3) for v in null], "exit_hazard_per_30s_by_epoch": haz}))
