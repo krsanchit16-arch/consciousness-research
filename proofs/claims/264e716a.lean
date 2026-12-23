@@ -6,7 +6,6 @@ At fixed areal density ρ0 > 0, N = π·ρ0·R² gives R = √(N/(π·ρ0)), so 
 R(4N) = 2·R(N).
 -/
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
