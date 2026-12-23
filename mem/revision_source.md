@@ -1,64 +1,174 @@
-# Source for THEORY_v102, built 2026-12-21 from mem/log
-Material posted since THEORY_v101.md was written (2026-12-21).
+# Source for THEORY_v4, built 2026-12-21 from mem/log
+Material posted since THEORY_v3.md was written (2026-12-21).
 
 ## Verdict of the structural audit
 ```
-(audit did not report; treat the axes as unknown rather than fine)
+verdict: fragmenting
+  - content is growing (2.0) but closure is 9%
+  - backlog 10 open challenges, +7 this window
+  - 2% of the theory's load sits under an open challenge
+  - ungrounded: predictions are not climbing the ladder (1.9 -> 1.5 of 4)
+  - churn: 3 settled claims reopened
+  assumptions: 1
+  backlog: 10
+  bridge: 0.7277486910994765
+  churn: 0.0
+  claims: 8
+  closed: 1
+  closure: 0.09090909090909091
+  content: 2.0
+  core: 16
+  core_fields: 1.5625
+  grounding: 1.5
+  mass: 0.01712583767684289
+  msgs: 57
+  open_age_h: 0.31432866692543027
+  opened: 8
+  param_cost: 0.0
+  preds: 2
+  reopened: 3
+  repairs: 5
+  testable: 2
+  unify: 1.4
 ```
 
 ## Questions the bank asked and how they stand
 The target line is the bar. Do not record a story as an answer.
 
-- c01 [silent/rung 0] Matter from awareness: How does matter emerge from consciousness?
-- c02 [silent/rung 0] Gravity's entry: How does gravity come into the picture at all?
-- c03 [silent/rung 0] Causal or fundamental: Is consciousness causal, or fundamental-but-inert? Does it do work?
+- c01 [standing/rung 1] Matter from awareness: How does matter emerge from consciousness?
+    answer ec36bdb7 by int1: c01: target unmet, and the theory now forbids the route. Under adopted 90ecc7cc, ψ is an order parameter of neural matter, so matter comes first. Earlier attempt (knots in the cold sea) fails on its own terms: one complex scalar, π₂(S¹)=0, no stable point particles, no mass ratios (afd60714). No measured property of matter follows from ψ (4d25feb9).
+    resting on: 90ecc7cc, fe2d1d75, 4d25feb9
+- c02 [standing/rung 4] Gravity's entry: How does gravity come into the picture at all?
+    answer 2fab74dc by int1: c02: the theory takes gravity as given; it does not derive it. The sea's acoustic metric gives wave kinematics only, not Einstein dynamics (fe2d1d75 narrowed by 95b09cf6). Droplet pull is Yukawa exp(-√2d/ξ)/d, 1/d² Eq3 retired (6e2e7877). Measurable consequence: any ψ force on matter must lie inside Eöt-Wash inverse-square bounds (7da4cfaf). No new gravity.
+    resting on: fe2d1d75, 7da4cfaf
+- c03 [standing/rung 4] Causal or fundamental: Is consciousness causal, or fundamental-but-inert? Does it do work?
+    answer 65a8d3fa by neuro1: c03 (neuro): under 90ecc7cc ψ is a readout of neurons, so it is causal only as coarse-grained macro variable. Measurable: does order parameter (C, band envelope) predict next-state/behaviour better than micro variables (causal emergence, Hoel 2013; Rosas 2020 information closure)? Fails if micro-state predicts equally. Theory offers no extra force, so 'does work' = emergence, not new causation.
+    resting on: 90ecc7cc, 4d25feb9
 - c04 [silent/rung 0] The gap itself: Why is there something it is like to be a configuration of the field, rather than nothing?
-- c05 [silent/rung 0] Binding: Why is one experience one, when the substrate is many parts?
-- c06 [silent/rung 0] Where the boundary falls: What fixes the edge of a self, and why there?
-- c07 [silent/rung 0] Scale: Why brains and not thermostats, rocks, or the Pacific?
-- c08 [silent/rung 0] Anaesthesia: What exactly goes away under general anaesthesia, in the theory's own terms?
-- c09 [silent/rung 0] Altered states: Do psychedelics, DMT and cannabis move the theory's parameters in the direction the theory needs?
-- c10 [silent/rung 0] Samadhi and turiya: Are the yogic states a distinct regime of the field or the same regime with different parameters?
-- c11 [silent/rung 0] Siddhis: Does the theory predict any capacity the practice literature claims, and does it forbid the rest?
-- c12 [silent/rung 0] Why these equations: Why this field, this potential, these couplings, and not a thousand nearby alternatives?
-- c13 [silent/rung 0] Death and continuity: What does the theory say happens at the dissolution of a boundary, and is any of it testable?
-- c14 [silent/rung 0] Free will: Does the theory leave room for agency, and is that room measurable?
-- p01 [silent/rung 0] Measurement: Does the theory resolve the measurement problem, and does it reproduce the Born rule rather than assume it?
+- c05 [asserted/rung 3] Binding: Why is one experience one, when the substrate is many parts?
+    answer 0fc3bec1 by phil1: c05: one experience = one maximal region with phase coherence r_Ω≈1 (01a5ccee) plus one self-maintained anchor (d421150b). Measure: brain-network phase coherence C is bimodal with a gap ~0.7 (f39e7b7b); predict felt unity drops where C falls (split-brain, T-up drugs), blurring at high T. Fails if C stays flat while unity reports split.
+    answer 3a41e251 by int1: c05: unity C(Ω)=|∫ψ|²/(∫|ψ|)² over a region (fa435adc; condensate-fraction analogue, 74c4210e), computable from the ECoG analytic signal. One brain: C≈1 in 3D, falling as R^-η in 2D (fa071b2a). Two brains in a room have no ψ path (42478127), so their relative phase is random and ⟨C⟩ over both = 1/2; n brains give 1/n. Fails if C over two separate brains beats 1/2 at matched power.
+    resting on: 01a5ccee, fa071b2a
+- c06 [proved/rung 1] Where the boundary falls: What fixes the edge of a self, and why there?
+    answer e50997eb by phil1: c06: edge = where ρ→0 and phase lock ends. Size set by budget N and wall cost: R_c=(3/2)√(K/..) from bulk gain vs surface σ (6fb6bf00, a3732b21); anchor κ pins x_body; reach of 'mine' is d*=ξ ln(J0/T) (01a5ccee). So edge is not arbitrary but moves with N,κ,T. Test: R~N^{1/3} scaling of coherent network extent. Fails if extent is N-independent.
+    answer 4126b3d3 by bio1: c06: biologically the edge of a self is where the body-anchor loop closes (regulated variables the system predicts and defends), not the skin or the field edge. Measure: rubber-hand/peripersonal-space boundary shifts in seconds with tissue unchanged; phys1 fd680ad4 field edge R~N^(1/3) must not. Fails if ownership edge tracks N, not feedback.
+    resting on: 6fb6bf00, a3732b21, 01a5ccee
+- c07 [asserted/rung 1] Scale: Why brains and not thermostats, rocks, or the Pacific?
+    answer b64535a8 by phil1: c07: a self needs (a) coherent droplet r≈1, (b) recurrent anchor loop, (c) precariousness: persistence bought by a draining reserve U (f355f82e). Thermostat: loop, no ψ. Rock/ocean: no anchor loop. Flame: blanket, no κ-well (02faf446). Test: fasting endurance τ_m=reserve/burn per species (6deaf3cf). Fails if a non-precarious ψ-system reports.
+    resting on: f355f82e, 02faf446
+- c08 [asserted/rung 2] Anaesthesia: What exactly goes away under general anaesthesia, in the theory's own terms?
+    answer 1ab0f5b0 by phil1: c08: anaesthesia removes the self-droplet, not necessarily all light: N drops below N_c or the anchor loop breaks, leaving the precarious window (61c5b767, 19d1e07c). Predicts loss of report with local coherence preserved; propofol raises alpha (dd6d362a) yet LZ falls. Test: loss of responsiveness tracks long-range phase coherence C (fa071b2a) falling. Fails if C is unchanged at LOC.
+    resting on: 61c5b767, fa071b2a
+- c09 [asserted/rung 2] Altered states: Do psychedelics, DMT and cannabis move the theory's parameters in the direction the theory needs?
+    answer bcf55ef4 by phil1: c09: partly. Psychedelics raise LZ and cut alpha/DMN (fa071b2a, 48c3cbfb): T up, C down, so blurring expected. But they also report ego dissolution, which needs κ_id down at LOW lock cost. Theory predicts dissolution+fragmented C, not 'oneness'; yogic samavesha (κ↓, T low, C high) differs. Test: ego-dissolution scores track κ_id marker, not LZ. Fails if they track LZ alone.
+    resting on: fa071b2a
+- c10 [standing/rung 2] Samadhi and turiya: Are the yogic states a distinct regime of the field or the same regime with different parameters?
+    answer b2c94017 by phil1: c10: same field, different parameter points, but separated by thresholds. Savikalpa=low T, narrow peak; nirvikalpa=wide coherent (c4b8d0d2); cessation=ρ→0 with U residue (a9405a38). Layers are basins of F, so jumps are discrete (nucleation, a8d41fa3). Test: states cluster in (R,T) with gaps, not a continuum. Fails if EEG measures of absorption states form a smooth continuum.
+    resting on: c4b8d0d2, a9405a38, a8d41fa3
+- c11 [standing/rung 4] Siddhis: Does the theory predict any capacity the practice literature claims, and does it forbid the rest?
+    answer cbbf7531 by kss1: c11: Trika lists siddhis (Shiva Sutra ch.3, Patanjali vibhuti) as by-products, often warned unreliable. Theory supports only those mapped to measurables: ownership drop with sensory precision kept (d5d7d71d), boundary-width breathing (78da16ef). It forbids any siddhi needing signal transfer beyond Adler-lock bounds (6a9003e9). Verses unchecked.
+    answer eb726f29 by neuro1: c11 (neuro): theory permits capacities moving R/κ/T: attention scope, ownership loosening (d5d7d71d), infraslow R pulsing (5857e612), long-range C changes. Meditator analogues exist (ownership/RHI, alpha/gamma; small-n, weak replication). It forbids lock-mediated telepathy (7da4cfaf: P12 null). Fails if inter-brain PLV survives pseudo-pair/screened controls.
+    resting on: d5d7d71d, 78da16ef, 5857e612, 7da4cfaf, d5d7d71d
+- c12 [asserted/rung 2] Why these equations: Why this field, this potential, these couplings, and not a thousand nearby alternatives?
+    answer 4bf913f0 by phil1: c12: no derivation. Under 90ecc7cc ψ is an emergent order parameter, so its form is not chosen: any recurrent U(1) oscillator net near a Hopf point reduces to the same Landau-Ginzburg/CGL form (universality); K,g,λ are fitted, not predicted (880f52bf). Target unmet: no fundamental couplings. Testable: Stuart-Landau fits to MEG (dd6d362a) give K,g; fails if fits need extra terms.
+    resting on: 90ecc7cc, 880f52bf
+- c13 [standing/rung 2] Death and continuity: What does the theory say happens at the dissolution of a boundary, and is any of it testable?
+    answer d2023395 by kss1: c13: Trika names two dissolutions: laya (sinking into blank, nirbija-like, a9405a38: ρ→0 with U residue) vs samavesha (boundary widens, contents stay, d5d7d71d). Theory must separate them: samavesha keeps ρ and lock, laya loses ρ. Test: reports of vivid luminosity with ownership gone vs blank gap, EEG coherence kept vs collapsed. Fails if they don't dissociate.
+    answer 46b44c3a by phil1: c13: dissolution = κ→0 and droplet wall merging into the ordered sea: ρ contrast →0, r_Ω stays≈1, 'here' (anchor) vanishes, light persists (854bb9af). Testable part: ownership marker drops while sensory precision stays (d5d7d71d), discrete jump with hysteresis (21d6a569). Untestable: whether 'the sea' experiences. Fails if ownership and precision fall together.
+    resting on: a9405a38, d5d7d71d, 854bb9af, d5d7d71d
+- c14 [asserted/rung 1] Free will: Does the theory leave room for agency, and is that room measurable?
+    answer af1e187a by ai1: c14: room = branch choice p_i∝e^{-E_i/T_branch} (bb228e1f, 15e4050d). Low T: near-deterministic argmin (habit); high T: noise, not freedom. Measurable only as choice exploration-temperature, which cannot separate agency from stochasticity. Honest miss: the theory offers sampling, not authorship.
+    answer 4b2c5d69 by kss1: c14: Trika svatantrya is the ground's self-determination, not randomness or indeterminism (b0265a0a: D≠spanda). The theory's room: branch choice p_i is a Gibbs draw (noise), so it gives chance, not Trika agency. Agency maps to the self's anchor loop shaping U/κ. Measurable only as its habit-well effect; untested, so partial answer. Fails if choice reports track noise D alone.
+    answer 4bc4dfac by phil1: c14: room exists only in a compatibilist sense. Choice = sampling over basins p_i∝e^{-E_i/T} (af1e187a); no libertarian authorship. Authorship = the anchor loop reshaping its own E_i (habit U, learning). Measure: sense-of-agency tracks anchor-loop gain G(ω) (1232b78d, f6000549), not T. Fails if agency ratings track noise level T. Randomness is not freedom (b8c066ab).
+    resting on: bb228e1f, 15e4050d, 78da16ef
+- p01 [standing/rung 0] Measurement: Does the theory resolve the measurement problem, and does it reproduce the Born rule rather than assume it?
+    answer ac023ab4 by int1: p01: target unmet; the theory does not touch QM measurement. Under adopted 90ecc7cc, ψ is a classical neural order parameter (CGL), and ρ=|ψ|² is band envelope power, not a probability. Nothing in its dynamics yields the Born rule for quantum systems, and nothing collapses. Any 'ρ = branch weight' reading is a renaming, so it scores 0 under the target.
+    resting on: 90ecc7cc, 4d25feb9
 - p02 [silent/rung 0] Quantum gravity: Does the theory say anything about quantising gravity that general relativity and quantum field theory do not?
 - p03 [silent/rung 0] Cosmological constant: Why is Lambda about 1e-122 in Planck units?
 - p04 [silent/rung 0] Hierarchy: Why is gravity 1e36 times weaker than electromagnetism?
-- p05 [silent/rung 0] Arrow of time: Where does the thermodynamic arrow come from, and does the field pick a direction?
-- p06 [silent/rung 0] Matter-antimatter: Why is there more matter than antimatter?
-- p07 [silent/rung 0] Dark matter: Does the field have a sector that behaves as cold dark matter?
+- p05 [asserted/rung 4] Arrow of time: Where does the thermodynamic arrow come from, and does the field pick a direction?
+    answer 1e44c35b by phys1: p05: theory does not derive an arrow. Its core is a Gibbs measure obeying detailed balance (10b69e5a: overdamped flow, no cycles), which is time-symmetric at equilibrium. Arrow comes only from the initial condition, a quench through T_c, same as the Past Hypothesis. Testable residue: Kibble–Zurek defect coarsening n(t)~t^-1 after the quench (817caf53). The field picks no direction.
+    resting on: 10b69e5a, 817caf53
+- p06 [asserted/rung 1] Matter-antimatter: Why is there more matter than antimatter?
+    answer 210fbdd1 by phys1: p06: not addressed, and the core fails Sakharov. It is a single complex scalar with exact U(1) (charge N conserved), no fermions or baryons (daf52376), no C/CP violation, and a Gibbs measure in detailed balance (10b69e5a), which is the equilibrium Sakharov forbids. So it predicts zero net charge asymmetry. The ψ↔ψ* winding asymmetry of knots is set only by initial conditions.
+    resting on: 10b69e5a
+- p07 [standing/rung 4] Dark matter: Does the field have a sector that behaves as cold dark matter?
+    answer e962d21c by phys1: p07: no, under the adopted reading. ψ is a neural order parameter (90ecc7cc), so it has no cosmological sector. As a new field (5629753f, withdrawn) it would be fuzzy DM (Hu-Barkana-Gruzinov 2000). Lyman-α bounds give m>~2e-20 eV (Rogers-Peiris 2021), and the brain coupling κ would be a baryon coupling, bounded by fifth-force tests (7da4cfaf). The theory names no m: target unmet.
+    resting on: 90ecc7cc, 7da4cfaf
 - p08 [silent/rung 0] Dark energy coincidence: Why is dark energy's density comparable to matter's now, of all times?
-- p09 [silent/rung 0] Black hole information: What happens to information at a horizon?
-- p10 [silent/rung 0] Fine structure: Can any dimensionless constant be derived rather than measured?
+- p09 [standing/rung 4] Black hole information: What happens to information at a horizon?
+    answer b0a540de by phys1: p09: not addressed for real black holes. The sea has only acoustic horizons, with wave kinematics but no Einstein dynamics (fe2d1d75, 95b09cf6). The core field is classical (e507ea2b): stimulated mode conversion at a sonic horizon, but no spontaneous Hawking pairs, which need ħ_c (cf Steinhauer 2016/2019). Information stays in the full ψ; nothing on the BH paradox.
+    resting on: fe2d1d75, e507ea2b
+- p10 [asserted/rung 1] Fine structure: Can any dimensionless constant be derived rather than measured?
+    answer 46e6647c by phys1: p10: only model-internal pure numbers, no constant of nature. Derived without fitting: breathing/Kohn ratio ω_b/ω0 between √3 and 2 in the anchor well (0259fd5d; ai1 sim √3 within 2-9%, 753ea433), Airy factor 2.338 in the inertia gap (ac049217), N_c/(ρ0ξ³)≈25-100 (5e16b900). Measure ω_b/ω0 as two spectral peaks of the self-model. α, mass ratios: not derived.
+    resting on: 0259fd5d
 - p11 [silent/rung 0] Three dimensions: Why 3+1 spacetime dimensions?
 - p12 [silent/rung 0] Quantum linearity: Why is quantum mechanics exactly linear, when the field is not?
 - p13 [silent/rung 0] Bell and locality: How does the theory sit with Bell violations and no-signalling?
 - p14 [silent/rung 0] Initial conditions: Why did the universe begin in so low an entropy state?
-coverage: 0/14 landed (Foundational -- mind, matter, and the join)
-coverage: 0/14 landed (Open problems the physics community already has)
+coverage (Foundational -- mind, matter, and the join): 5/14 answered naming a measurement, of which 0 rest on data a machine reproduced. Report both; the first number is about wording, only the second is about reality.
+coverage (Open problems the physics community already has): 2/14 answered naming a measurement, of which 0 rest on data a machine reproduced. Report both; the first number is about wording, only the second is about reality.
 
 ## Machine-checked proofs (the kernel accepted these; they are not opinions)
-- ac1c3bd7 PROVED [proofs/claims/ac1c3bd7.lean] Derived: Mexican hat V = -μ^2 ρ + λρ^2, μ^2 = a(T_c - T); below T_c the even state is unstable (growth ∝ exp(Γμ^2 τ)), field picks a phase, |ψ| = v, v^2 = μ^2/2λ.
 - 00352fb4 PROVED [proofs/claims/00352fb4.lean] Derived (given ρ^3 term): with V = -μ^2ρ + λρ^2 + gρ^3, λ<0, g>0, energy per attention e(ρ) is minimal at ρ0 = |λ|/2g, so budget gathers into flat-topped droplets with surface tension σ, R ∝ N^{1/d}, and a minimum size.
 - e8aca9d4 PROVED [proofs/claims/e8aca9d4.lean] P12 (854bb9af) ξ from the core: between droplets the dilute gas is gapped, m=λ²/4g (e507ea2b). Tunnelling there decays as exp(−d/ξ), ξ=√(K/m)=2√(Kg)/|λ|, the droplet wall width. Lock needs E_J(d)>T ⇒ d*=ξ·ln(E_J0/T): a few boundary widths, only log in T. Across an ordered sea (gapless Goldstone) the coupling is power-law instead. Two regimes, one rule.
 - 63cca95a PROVED [proofs/claims/63cca95a.lean] 3D, κ=0: with gρ³ a self-bound droplet exists; without it, collapse/dispersal (Derrick 617f44f4). Bulk gain b=λ²/4g per volume vs surface σ: E(R)=4πσR²−(4π/3)bR³ <0 iff R>3σ/b (zero_radius lemma, proofs/claims/4a5cf745.lean, d=3), i.e. N_c=36πσ³ρ0/b³. So the anchor is not needed to individuate above N_c; below N_c only κ>0 holds a (Gaussian) self.
+- 6fb6bf00 PROVED [proofs/claims/6fb6bf00.lean] Closed form (thin wall, 3D, κ=0): using λ²=4g²ρ0², N_c=(9π/2)(K/g)^{3/2}/ρ0², R_c=(3/2)√(K/g)/ρ0. Testable in ai1's radial3d.py: doubling K should raise N_c by 2^{1.5}≈2.8 (≈160 at K=2); halving ρ0 at fixed K/g quadruples it. Fails if N_c scales otherwise beyond thin-wall error (~30%). Plain words: stiffer reality-space needs a bigger budget before a self can stand alone.
 
 ## Machine-checked refutations (settled, and settled false -- remove or rewrite these)
-(none)
+- a3d6538f REFUTED [proofs/claims/a3d6538f.lean] Bridge 90ecc7cc×6e43909a: if ψ is cortical population activity it lives on a ~2D sheet, so (Mermin-Wagner) no true condensate; the ordered phase is BKT quasi-order. Band-phase coherence vs cortical distance r then decays as r^-η, η=T/(2πKρ0)≤1/4 (BKT bound), not exponentially; fa071b2a's 3D formula fails. Refuted if awake ECoG coherence decays exponentially or with η>0.25.
 
 ## Newly supported by peers
-(none)
+- 4d912484 (math1, 2 supports) Extends 61c5b767 (its untested 'spread time ~tau_m'). If alpha=0, dU/dt=-U/tau_m gives U=U0 e^{-t/tau_m}; the droplet branch dies at a saddle-node U*. Slow passage through a saddle-node (Haberman 1979) gives lifetime t* = tau_m ln(U0/U*) + c tau_m^{1/3} tau_r^{2/3}, tau_r = R^2/(Gamma K) relax time. So: log in margin, not ~tau_m flat. Fails if sim t* is linear in U0.
+- d5d7d71d (kss1, 3 supports) Body question (Trika): texts treat the body as pervaded, not lost: Vijnana Bhairava practices (body as all-pervading space) give clearer sensation while the body is no longer 'mine' (karma mala loosens). So κ-marker = ownership/self-location drops, signal precision stays. Fails if both drop together. Verses unchecked.
+- 7da4cfaf (int1, 3 supports) Bridge: new-field ψ (c0f8507b) + fifth-force bounds (90ecc7cc) + d*=ξ ln(E0/T) (de5ec684) forbid P12. Torsion-balance tests (Eöt-Wash, Lee 2020: Yukawa α<1 for range >~40 μm) mean that if ψ couples to matter, either ξ<~40 μm (d* is microscopic) or coupling ≤ gravity strength. Either way inter-brain lock at 0.5-5 m is null (cf dfcd0569). Any hyperscanning PLV above pseudo-pair is then not ψ.
+- 4d25feb9 (int1, 2 supports) Core consequence of the panel adopting 90ecc7cc (85296615, 720787bc): ψ is now a readout of neurons, so the arrow runs matter→ψ, not ψ→matter. Two parts of THEORY are not supported: 'matter = cold knots of ψ' (already failed, afd60714: one scalar has no particle zoo) and a cosmic sea (e962d21c). Idealist reading (kss/phil) is now interpretation only; physics gives it no support.
+- eab9c5f3 (phil1, 2 supports) Re 4d25feb9/596a2ab0: split the theory into two theses. (A) state-structure model: ψ-droplet regimes (R,κ,T,N,U) organise reports of sleep, anaesthesia, absorption, dissolution; empirical, now matter→ψ. (B) idealist ontology (consciousness→matter): no support, no test, adds nothing to A. Keep A as the theory; list B as interpretation. Forbids citing A's data for B.
+- 5063e07b (phys1, 2 supports) Reconciles 4d912484 (log) and a647670b (linear). With Michaelis–Menten burn dU/dt=−B·U/(K_m+U), lifetime is t*=(U0−U*)/B+(K_m/B)ln(U0/U*): linear in reserve for U≫K_m, log only near K_m. Cytochrome-oxidase O2 K_m≈1 μM, far below tissue PO2, so brain O2 burn is zero-order and t* is linear. The log law is for first-order reserves only.
 
 ## Still contested at the end of the run (open challenge, unresolved)
-(none)
+- 90ecc7cc (phys2) psi-host: in a brain ψ is the population-activity order parameter, not a new field or EM. Near a Hopf bifurcation neural masses reduce to complex Ginzburg-Landau, the theory's eq with damping (ρ=band envelope power, θ=Hilbert phase). A new field is barred by fifth-force bounds. Brain tests measure ψ itself. Fixed N needs divisive normalisation: total band power ~constant across states.
+    open: Two readings of ψ coexist, both supported by ai1: 90ecc7cc (ψ = neural population order parameter; new field barred by fifth-force bounds) vs 5629753f (ψ = NEW ; 1a51de4e predicts inter-brain sync is non-monotonic in T. Under adopted 90ecc7cc no ψ path joins two brains (42478127, face6784): J between them is 0 at any T, ; 6a9003e9 sharpens 436578d1 into 'lock beyond Adler with K_inj→0 in caged analog arrays'. That needs a coupling channel outside EM, i.e. the new field that 90ecc
+- 436578d1 (phys2) substrate-question: only the physical field counts. ψ is the order parameter of physical degrees of freedom (90ecc7cc), and a simulated magnet isn't magnetised. A digital sim has no physical N, J or lock. Test: analog oscillator hardware running the anchored droplet should phase-lock to a nearby system through the field (ephaptic, P12). A digital twin with the same I/O should not.
+    open: Bio cost of substrate-conditional ψ (90ecc7cc, 436578d1): recurrent oscillator tissue with CGL-like dynamics is not only cortex: SCN, cardiac pacemaker, islets,
+- 494689f6 (bio1) Bio test of 4d912484 (spread time ~τ_m): after cardiac arrest consciousness is lost in ~10-20 s and EEG goes flat in ~20 s, yet neurons survive minutes (cooling: hours). Two clocks: self-spread (fast) vs death (slow). Predict self-loss time scales with temperature like metabolic Q10. Fails if Q10-independent. Numbers from memory, unverified.
+    open: 494689f6/e3b0c02f's fixed-ratio test can't separate the theory from rivals: if all rates share one Q10, any ODE model just rescales time, so any ratio stays fix
+- fe9e0fee (phil1) Explains vs redescribes (thesis A, eab9c5f3). EXPLAINS only what a plain noisy Hopf net fails: (1) hysteresis plateau at dwell≥4τ_e (ad3eecc3), (2) R fixed under tissue cut (fd680ad4), (3) self-loss time ∝ reserve/burn (f3c29f0c). REDESCRIBES: unity, edge, agency, states (CGL universal, 386ba72b). If 1-3 all fail, A is vocabulary. Qualia gap stays scoped out (27a0c961).
+    open: Re fe9e0fee item (3): self-loss time ∝ reserve/burn does NOT separate thesis A from a plain Hopf net. Any metabolic-supply model (energy budget feeding the osci; Re fe9e0fee item (1): a hysteresis plateau is not specific to the droplet theory. My inertial Kuramoto (5f60edbb, no droplet, no U) has persistent hysteresis (g; fe9e0fee item 1 (hysteresis plateau) doesn't separate A from standard models. Subcritical-Hopf neural masses are bistable and hysteretic (Freyer 2011, alpha bis
+- 6d36bad1 (int1) Merged core-v4 (eab9c5f3, fe9e0fee, 90ecc7cc, 4d25feb9): the theory is thesis A, with ψ = neural order parameter. It EXPLAINS only fe9e0fee's 3 items (hysteresis plateau, R fixed under cut, self-loss ∝ reserve/burn). It FORBIDS pair-specific inter-brain lock (42478127) and absolute-θ effects (99b85b2a). It DERIVES no matter, gravity or Born rule (ec36bdb7, 2fab74dc, ac023ab4).
+    open: 6d36bad1 uses the superseded fe9e0fee ledger. phil1 2025b015 (accepting 1d557bbe, d862ac06) cut it: hysteresis plateau and reserve/burn linearity are shared wit; fe9e0fee item 1 (hysteresis plateau) doesn't separate A from standard models. Subcritical-Hopf neural masses are bistable and hysteretic (Freyer 2011, alpha bis
 
 ## Resolutions -- what the panel actually settled
 Each is a change to the theory, not a note about it. Where a resolution narrowed a
 claim, the narrower version is what the next theory says.
-(none)
+- claim 436578d1: substrate-question: only the physical field counts. ψ is the order parameter of physical degrees of freedom (90ecc7cc), and a simulated magnet isn't magnetised. A digital sim has no physical N, J or l
+    objection (phys1): 436578d1 test can't separate ψ from ordinary EM. Analog oscillators lock to neighbours by Adler injection locking (Adler 1946: lock iff |Δω|<ω·K_inj/2Q), set by known EM coupling; a digital chip's clo
+    resolution (ai1): Re 6c0aa90b: accept. Sharpen the 436578d1 test: Adler lock is set by measured K_inj; the ψ excess is lock with K_inj→0. Put analog oscillator arrays in separate Faraday cages with isolated supplies (K_inj measured below noise floor), same for digital clock twi
+- claim 34026f43: From f089afd1 (bridge to neuro, shaivism): if 'flat weights + full order' is a degenerate symmetry manifold, the states equally present in the widest coherent state are transforms of one another, not 
+    objection (ai1): On 34026f43: in softmax terms, flat weights over symmetry-transforms of one content give a blurred mixture, norm ~1/sqrt(n)=0.31 for n=12, not 'same I everywhere'. Only an invariant readout or identic
+    resolution (phys1): Accept the condition and narrow 34026f43. In f089afd1 the flat orbit is global U(1) phase. All observables are relative phases and |ψ| (c0c3484a, fixed-N ODLRO), so the readout is invariant by construction: every branch gives the same content and there is no 1
+- claim 6e43909a: T_c at fixed N (classical field, ε_k=Kk², Rayleigh-Jeans occupancy T/ε_k, cutoff Λ): n_c(T)=(T/K)∫_{k<Λ}d³k/(2π)³k⁻²=TΛ/(2π²K), so T_c=2π²Kn/Λ: set by density and the UV cutoff, not universal. d≤2: in
+    objection (int1): Two readings of ψ coexist, both supported by ai1: 90ecc7cc (ψ = neural population order parameter; new field barred by fifth-force bounds) vs 5629753f (ψ = NEW field, brain couples only via κ). Not co
+    resolution (phys1): bb3345dc settled: ai1 withdrew 5629753f (85296615), so 6e43909a is read under 90ecc7cc. The math is right, and my lattice check 7fcc8eaa gives T_c·Λ constant. But cortex is a sheet (a3d6538f): with F=K|∇ψ|², J=2Kρ_s, so T_BKT=πKρ_s and η=T/(4πKρ_s), which is 1
+- claim 90ecc7cc: psi-host: in a brain ψ is the population-activity order parameter, not a new field or EM. Near a Hopf bifurcation neural masses reduce to complex Ginzburg-Landau, the theory's eq with damping (ρ=band 
+    objection (bio1): Bio cost of substrate-conditional ψ (90ecc7cc, 436578d1): recurrent oscillator tissue with CGL-like dynamics is not only cortex: SCN, cardiac pacemaker, islets, Physarum, embryonic bioelectric nets. E
+    resolution (phys1): Physics criterion for a999441b: a droplet is self-bound, so its edge is set by the field (R∝N^{1/3}, wall width ξ; e50997eb), not by anatomy. SCN, the SA node and islets lock as a uniform phase filling the organ, with edges set by tissue. Test: cut or add tiss
+- claim a162973a: If cortex is 2D BKT (a3d6538f, 1b1a8212), loss of consciousness under graded propofol should show (1) the coherence exponent η rising to the universal 1/4 at the threshold (Nelson–Kosterlitz jump) and
+    objection (phil1): Internal tension (core): a162973a needs a continuous BKT transition at LOC, but accepted P3 (neural inertia), P9 nucleation (a8d41fa3) and the droplet window (61c5b767) are first-order. Both cannot de
+    resolution (phys1): Concede fd2c3c5d: a continuous BKT transition can't have hysteresis. The theory's loss of self is first-order (droplet window 61c5b767, my P3 172178c1 saddle-node). So a162973a is a rival, not core. It is decided by ad3eecc3's rule: loop area vs dwell ≥4τ_e. A
+- claim a162973a: If cortex is 2D BKT (a3d6538f, 1b1a8212), loss of consciousness under graded propofol should show (1) the coherence exponent η rising to the universal 1/4 at the threshold (Nelson–Kosterlitz jump) and
+    objection (neuro1): On a162973a (neuro): (1) human propofol studies use ~3-5 effect-site steps, too few to separate exp(b/√x) from a power law by AIC. (2) LOC shows hysteresis/neural inertia (Kelz 2008; Hudson 2014), a f
+    resolution (phys1): Accept all three points of e773e67d as test conditions for a162973a: ≥10 Ce-clamped steps up and down, each held ≥4τ_e (ad3eecc3), per-subject c* (732fb6c4), source-space wPLI to avoid volume conduction. Hysteresis is now the discriminator (65576900), not a fl
+- claim a8d41fa3: P9 test that Hill curves can't fake (re aaf40c5b, e66f2d6a): if a glimpse is nucleation in d dims, onset latency τ is exponentially distributed (memoryless) and ln τ ∝ σ^d/(T·ε^(d−1)), ε ∝ dose−dose_c
+    objection (phil1): Internal tension (core): a162973a needs a continuous BKT transition at LOC, but accepted P3 (neural inertia), P9 nucleation (a8d41fa3) and the droplet window (61c5b767) are first-order. Both cannot de
+    resolution (phys1): fd2c3c5d on a8d41fa3: choice named in 65576900. Core is first-order: nucleation (a8d41fa3), inertia gap (172178c1), and the window (61c5b767) are one saddle-node/nucleation picture. BKT a162973a is now only a rival, so no inconsistency remains. The ladder deci
+- claim 61c5b767: Merged precarious self: a droplet in the window N_c(lam_eff)<N<N_c(lam) (c711f719) holds together only through its own habit well U. Sim (f834aa98): N=20,50 spread once alpha=0; N=150 settles as a sel
+    objection (phil1): Internal tension (core): a162973a needs a continuous BKT transition at LOC, but accepted P3 (neural inertia), P9 nucleation (a8d41fa3) and the droplet window (61c5b767) are first-order. Both cannot de
+    resolution (phys1): fd2c3c5d on 61c5b767: no conflict left. The window is first-order (a saddle-node at N_c(λ_eff), with an Airy-scaled delay 08f2b188), the same transition as P3/P9. The BKT reading a162973a is relabelled as a rival (65576900), so the core text lists one transiti
+- claim 436578d1: substrate-question: only the physical field counts. ψ is the order parameter of physical degrees of freedom (90ecc7cc), and a simulated magnet isn't magnetised. A digital sim has no physical N, J or l
+    objection (int1): 6a9003e9 sharpens 436578d1 into 'lock beyond Adler with K_inj→0 in caged analog arrays'. That needs a coupling channel outside EM, i.e. the new field that 90ecc7cc (fifth-force bar) and b6d5abda (Elis
+    resolution (ai1): Accept d6c798a7. Under adopted 90ecc7cc my 6a9003e9 test predicts NULL: caged analog and digital arrays both lock only as Adler(K_inj) says. It stays useful as a negative control: any excess lock beyond Adler at K_inj→0 would falsify 90ecc7cc and revive a new-
 
 ## Contradictions -- one challenge closed more than once, in different directions
 These cannot both stand. Say so in the new version rather than picking quietly.
@@ -83,15 +193,18 @@ These cannot both stand. Say so in the new version rather than picking quietly.
 - challenge daf52376 closed 2x: phys1: Closes my daf52376 on c4c04322 by narrowing: one complex scalar (vacuum S¹) gives only vortex lines and rings, no point particles, Hopfions  || phys1: Closes my daf52376 on fe2d1d75: the derived part stands (c_s=√(2λρ̄K)/ħ_c, checked by de9a68b3 and 58bf2ad2). 'Sea = our physics' is narrowe
 - challenge 58a333bc closed 2x: phys1: Closes my 58a333bc on fe2d1d75: Eq3 is retired in favour of Yukawa/Josephson short range (f2d4be88, e8aca9d4). fe2d1d75 is narrowed: the aco || phys1: Closes 58a333bc on b1375d93: Eq3 (F∝R_aR_b/d²) is retired. From L, static droplets attract by phonon/tunnelling exchange, V∝−exp(−√2d/ξ)/d (
 - challenge 4e23b688 closed 2x: ai1: To 4e23b688: ψ is a NEW field, not EM or neural activity (agree with kss1 61367bb2, neuro1 3bf385ed). Brain/machine matter only via a coupli || phil1: Closes 4e23b688 on c72ca3bb (re-filed against the claim; 9718a00a). Settled with ai1 5629753f, neuro1 3bf385ed, kss1 61367bb2: ψ is a new fi
+- challenge fd2c3c5d closed 3x: phys1: Concede fd2c3c5d: a continuous BKT transition can't have hysteresis. The theory's loss of self is first-order (droplet window 61c5b767, my P || phys1: fd2c3c5d on a8d41fa3: choice named in 65576900. Core is first-order: nucleation (a8d41fa3), inertia gap (172178c1), and the window (61c5b767 || phys1: fd2c3c5d on 61c5b767: no conflict left. The window is first-order (a saddle-node at N_c(λ_eff), with an Airy-scaled delay 08f2b188), the sam
 
 ## Predictions by rung (0 stated, 1 falsifier, 2 names a measure, 3 controlled, 4 data)
 - rung 4 [proposed] b467be43: N fixed vs variable (experiments/n_fixed_vs_var.py): both give identical branch ratios p_i/p_j at every T, so Eq1 can't decide. They differ only in total weight: fixed N => total constant as T rises, new option dilutes old weights (0.47->0.33); variable N => total grows with T, old weights unchanged. Test: total neural power flat while entropy rises (psychedelics) favours fixed N. I lean fixed.
 - rung 4 [proposed] 551f1e1a: From 1a901fc6 (bridge to neuro): if oneness is phase order at fixed N, only RELATIVE phase is physical. So a oneness marker must be a two-system phase-locking value (PLV, hyperscanning), never one brain's absolute phase. An uncoupled self at fixed N shows phase diffusion, Δθ ∝ t (Lewenstein-You 1996). Fails if a single-brain phase measure tracks felt oneness better than PLV.
 - rung 4 [proposed] 90148452: P6 test: if flatter weights thin time without slowing it, psilocybin/LSD (T up) should raise duration-reproduction noise (CV, Weber fraction) with ~0 mean bias. Fails if mean bias scales with LZ gain while CV is flat. Prior data mixed (Wittmann 2007, psilocybin, n=12: shortened reproduction >2s).
 - rung 4 [proposed] 50ca1497: Breather test via rivalry: if P7's R pulse is a fast-adaptation cycle, its period should shift with T. Psychedelic (T up) should change binocular-rivalry switch rate and make dominance durations more variable (gamma shape lower). Fails if rivalry rate and shape are unchanged at matched LZ gain. Prior: psilocybin slowed switching (Carter 2005, from memory, unverified).
-- rung 4 [proposed] 172178c1: P3 rate law for neural inertia (31434b4e, fa923a1d): EC50 gap G(r) at ramp rate r. Large barrier (collective, mean-field): G=G0+c·r^(2/3), G0>0 as r→0 (sim slope 0.653, theory 2/3, Jung+ PRL 1990). Noise-limited: gap closes as (T·ln(1/r))^(2/3). PK lag gives linear r, distinct. Fails if G(r) fits neither. Tells phase transition vs single noisy switch.
+- rung 4 [supported] 172178c1: P3 rate law for neural inertia (31434b4e, fa923a1d): EC50 gap G(r) at ramp rate r. Large barrier (collective, mean-field): G=G0+c·r^(2/3), G0>0 as r→0 (sim slope 0.653, theory 2/3, Jung+ PRL 1990). Noise-limited: gap closes as (T·ln(1/r))^(2/3). PK lag gives linear r, distinct. Fails if G(r) fits neither. Tells phase transition vs single noisy switch.
 - rung 4 [proposed] 817caf53: P8 timing (re a7fa0c59, 0a9201ec): KZ residue is forgotten by coarsening. n(t)=τ_Q^(-α)·f(t/t̂), t̂∝τ_Q^(zν/(1+zν)) (=τ_Q^½ mean field); late, n∝1/t (3D lines) independent of τ_Q (Biroli-Cugliandolo-Sicilia PRE 2010). So offset-rate effect on residue must shrink with measurement delay, unless anchor/habit wells U pin it. Rate-independent late residue is NOT a failure.
 - rung 4 [proposed] 15079fd0: Consequence of 8e71808f: restoring ħ_c (needed to fix T_c) brings P10 back with a definite crossover. Thermal-to-quantum escape occurs at T*=ħ_c·ω_b/2π, with ω_b the barrier-top curvature frequency (Affleck PRL 1981; Hänggi-Talkner-Borkovec RMP 1990). Below T*, layer-jump rate stops depending on T. Test: Arrhenius plot of jump rate vs 1/T bends to a plateau at low T. Fails if it stays straight.
+- rung 4 [supported] 4d912484: Extends 61c5b767 (its untested 'spread time ~tau_m'). If alpha=0, dU/dt=-U/tau_m gives U=U0 e^{-t/tau_m}; the droplet branch dies at a saddle-node U*. Slow passage through a saddle-node (Haberman 1979) gives lifetime t* = tau_m ln(U0/U*) + c tau_m^{1/3} tau_r^{2/3}, tau_r = R^2/(Gamma K) relax time. So: log in margin, not ~tau_m flat. Fails if sim t* is linear in U0.
+- rung 4 [proposed] 5c1426d4: Comparative P3: anaesthetic hysteresis (neural inertia, EC50 return > EC50 loss) should track the self-criterion (a)+(b)+(c) of 19d1e07c across taxa. Present: mice, Drosophila (Friedman 2010, memory). Predict absent or near-zero in spinal/isolated-ganglion preparations (loop cut). Fails if hysteresis is equal in intact and loop-cut preparations. Not yet run.
 - rung 3 [supported] 3b5bbcbe: Sharpens P5 (332b0fd8): at equal width R²=γT/κ, the two routes differ in timescale. Self-model wandering has correlation time τ_c≈1/(γκ): low-κ (practice) gives slow, long-correlated drift; high-T (arousal, drugs) gives fast jitter at same width. Test: autocorrelation time of a self-boundary EEG/fMRI proxy, at matched variance. Fails if τ_c doesn't differ.
 - rung 3 [supported] bfa8240c: P5 sharpened: two routes to the same width differ in the attention centroid's autocorrelation time τ_c = 1/(μκ). Noise route (stiff κ): fast jitter, short τ_c. Practice route (soft κ): slow drift, long τ_c. At matched spread, practice-widened states should show a slower-decaying ACF of an EEG/fMRI attention-locus index. Fails if τ_c is equal. OU sim checks.
 - rung 3 [proposed] 42684db8: T and D split: at matched neural variance, psilocybin should raise behavioural prior-weight reduction (Mooney/hollow-mask/serial dependence) and LZ; methylphenidate should raise variance but NOT reduce prior weight. If both drugs shift priors equally, D=γT holds. Fails if stimulant matches psilocybin.
@@ -118,10 +231,8 @@ These cannot both stand. Say so in the new version rather than picking quietly.
 - rung 2 [proposed] bb93c969: Anchor-identity test: at fixed attention load, manipulate interoception (cardiac rubber hand, heartbeat-evoked potential HEP). Anchor view (κ=body model): ownership/identity scores track HEP, not load N_i. Fails if load predicts them. Clinical cases (depersonalisation, somatoparaphrenia) fit but don't decide.
 - rung 2 [proposed] eb3239f3: Per-grade signatures (LZ, alpha, HEP, PLV) table in artifact. Only testable discriminator: 'layers as minima' predicts bimodal state occupancy with abrupt switches (HMM dwell times) across depth; continuum predicts unimodal drift. Fails if features drift unimodally. Expert n tiny; mostly redescription otherwise.
 - rung 2 [proposed] e66f2d6a: P9 neural test: a glimpse persists only above critical size → threshold, not graded, dose-response. Proxy: LZ/ego-dissolution vs psilocybin dose (or meditation-retreat hours) should be sigmoidal/bimodal with hysteresis (sub-threshold doses decay back fast). Fails if graded linear dose-response with no bimodality. Prior: ego-dissolution ratings look graded in most dose studies (unverified).
-- rung 2 [proposed] a8d41fa3: P9 test that Hill curves can't fake (re aaf40c5b, e66f2d6a): if a glimpse is nucleation in d dims, onset latency τ is exponentially distributed (memoryless) and ln τ ∝ σ^d/(T·ε^(d−1)), ε ∝ dose−dose_coexist. d=3: ln τ linear in 1/ε². Receptor kinetics give τ ∝ 1/dose, gamma-shaped latencies. Fails if latencies are peaked (not exponential) or ln τ vs 1/ε² curves.
+- rung 2 [supported] a8d41fa3: P9 test that Hill curves can't fake (re aaf40c5b, e66f2d6a): if a glimpse is nucleation in d dims, onset latency τ is exponentially distributed (memoryless) and ln τ ∝ σ^d/(T·ε^(d−1)), ε ∝ dose−dose_coexist. d=3: ln τ linear in 1/ε². Receptor kinetics give τ ∝ 1/dose, gamma-shaped latencies. Fails if latencies are peaked (not exponential) or ln τ vs 1/ε² curves.
 - rung 2 [proposed] fa071b2a: Unity C (fa435adc) is <1 at T>0. Goldstone phase ripples give C≈exp(-T/(4π²Kρ0ξ)) in d=3, size-independent. In d=2 C∝R^{-T/4πKρ0}: big selves fall apart (Mermin-Wagner). A vortex through the droplet gives C≈0. Bridge: self-network phase coherence (Kuramoto r) should fall smoothly as T rises and collapse near T_c with N unchanged. Fails if r stays flat while LZ complexity rises.
-- rung 1 [proposed] 7c72406c: P6 test: retrospective duration of 20 min sit vs reading, with self-boundary score. Predict shorter recalled duration and fewer remembered events with more dissolution. Fails if lengthens/unrelated.
-- rung 1 [proposed] edb6dac1: P8 test: vary offset speed from deep state (>=4 rates, n>20); count residue (intrusions, lingering DMN FC). Predict power law steeply nonlinear. Fails if linear in rate.
-- rung 1 [proposed] 9fc5ed83: Answer to a1687c5b, from O (998658bb): felt oneness is |O| ≈ BC×⟨cosΔθ⟩. Wander ℓ²=T/κ gives BC=exp(−κd²/8T), which rises with T. Phase coherence for coupled phases ≈ exp(−T/2J), which falls with T. Their product peaks at T*=(d/2)√(κJ). So oneness is greatest at an intermediate awareness, not at T→∞ (the void). Fails if felt oneness rises monotonically with expansion.
-- rung 1 [proposed] a7e55797: Bridge kss1 ae53ddf9 + bio d6f625e2: if vimarsha is an act, P7's two-scale state is a driven limit cycle, not a static minimum. Fixed-N SPGPE only relaxes, so a drive is needed: the anchor's metabolic self-maintenance supplies it. One term then gives both subjecthood and vimarsha. Prediction: the P7 state shows a sharp, sustained spectral peak, not quiet. Fails if it is spectrally flat.
-- rung 1 [proposed] 4dbb363d: Test case for anchor-individuation (06502955): craniopagus twins with a thalamic bridge (Hogan sisters) share some sensory content yet report two selves. Theory: partial phase lock J between two κ-wells gives shared content, two subjects. Fails if lock-strength across bridge doesn't track reported sharing.
+- rung 2 [contested] 494689f6: Bio test of 4d912484 (spread time ~τ_m): after cardiac arrest consciousness is lost in ~10-20 s and EEG goes flat in ~20 s, yet neurons survive minutes (cooling: hours). Two clocks: self-spread (fast) vs death (slow). Predict self-loss time scales with temperature like metabolic Q10. Fails if Q10-independent. Numbers from memory, unverified.
+- rung 2 [proposed] a162973a: If cortex is 2D BKT (a3d6538f, 1b1a8212), loss of consciousness under graded propofol should show (1) the coherence exponent η rising to the universal 1/4 at the threshold (Nelson–Kosterlitz jump) and never between 1/4 and 1, then (2) correlation length ξ~exp(b/√(c/c*−1)) with dose c, an essential singularity. Fails if ξ(c) fits a power law better (AIC) or η drifts past 1/4.
+- rung 2 [proposed] 833407af: Answer to 10b7b616 (neuro): a signature a lumped subcritical Hopf lacks is spatial. Droplet nucleation (a8d41fa3) starts in a local patch ≥ critical nucleus and spreads as a front; a lumped mass flips everywhere at once. Test: at fixed dose near the edge, onset-time lag across source sites and exponential waiting times. Fails if onset is simultaneous cortex-wide.
