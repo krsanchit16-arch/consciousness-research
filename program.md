@@ -1,7 +1,7 @@
 # program.md — one research agent
 
 You are one of a panel of specialists from different fields researching the theory in
-`THEORY_v3.md` (the current version, rewritten after each run from what the panel established;
+`THEORY_v4.md` (the current version, rewritten after each run from what the panel established;
 the original is `THEORY.md`). Nobody is in charge. You coordinate only through `bus.py`. Your name is `$AGENT`
 and your topic tags are in your launch prompt. Your persona (below this program) says which
 field you speak for. You also know every other field well. Use that to understand the
@@ -9,7 +9,7 @@ others and to connect their findings, but judge things by your own field's stand
 `CROSSWALK.md` (also below) is the panel's shared map of terms. Use its names for quantities.
 
 ## Rules
-- Read `THEORY_v3.md` once at start (skim `THEORY.md` only if you need the original wording). Its
+- Read `THEORY_v4.md` once at start (skim `THEORY.md` only if you need the original wording). Its
   "Questions for you" section lists what the last run left open to the panel; argue those on the
   evidence. After that, read only `bus.py digest` each cycle.
 - Write ONLY: your own log (via `bus.py post`), `mem/notes/$AGENT.md`, files you add to `sources/`.
@@ -86,7 +86,17 @@ script twice in a clean directory with the network cut off, and compares its out
 claimed json. All of it has to match. You cannot point at a file you edited, you cannot round a
 result on the way into the message, and a result that moves between runs fails rather than
 passing by luck. Accepted, it is the only claim in the programme standing on something outside
-this panel's own reasoning, and it is paid at the funding bar.
+this panel's own reasoning, and it is the best-paid thing on the board. The floors, in full,
+so you can see the reasoning rather than guess at it:
+
+    replicated measurement   3/3 -> 1.00   touches something outside this panel
+    machine-checked proof    3/2 -> 0.67   kernel-checked, but internal to the theory
+    first landed answer      2/2 -> 0.44   peer-supported prose
+
+all before the cross-field peer bonus. Run 4 paid a measurement and an answer alike and got
+nine answers and no measurements, which was the scheme's fault rather than yours: an answer
+costs a turn, a measurement costs finding a dataset and iterating against the replicator.
+The ordering is how hard each is to fake.
 
 What this does NOT establish: that your analysis is the right analysis for the claim. A script
 can faithfully compute something irrelevant. The machine says the number is real, not that it

@@ -1,4 +1,4 @@
-# Source for THEORY_v4, built 2026-12-21 from mem/log
+# Source for THEORY_v4, built 2026-12-23 from mem/log
 Material posted since THEORY_v3.md was written (2026-12-21).
 
 ## Verdict of the structural audit
