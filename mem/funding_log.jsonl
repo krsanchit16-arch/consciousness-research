@@ -10,3 +10,4 @@
 {"t": 1797866898.493895, "event": "round_unscored", "round": 4}
 {"t": 1797866898.5859342, "event": "run_ended", "spent": 18.82, "rounds": 4}
 {"t": 1798033743.7899895, "event": "run_started", "cap": 25.0, "baseline": 17.38}
+{"t": 1798034689.9856486, "event": "run_started", "cap": 25.0, "baseline": 0.59}
