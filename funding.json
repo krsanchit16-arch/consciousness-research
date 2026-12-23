@@ -46,5 +46,20 @@
    "opus",
    "claude-fable-5-2"
   ]
- }
+ },
+ "floors": {
+  "measure": {
+   "novelty": 3,
+   "promise": 3
+  },
+  "proof": {
+   "novelty": 3,
+   "promise": 2
+  },
+  "answer": {
+   "novelty": 2,
+   "promise": 2
+  }
+ },
+ "tested_share": 0.5
 }

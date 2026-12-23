@@ -62,6 +62,18 @@ ROSTER_F = bus.MEM / "roster.tsv"   # active roster; spawn.sh and dashboard.py p
 LOGS = ROOT / "logs"
 REWARDS_F = bus.MEM / "rewards.jsonl"   # append-only, written by `fund.py reward`, read by the round loop
 BT = CFG["breakthrough"]
+# What a machine-checked result is floored at, by kind. Run 4 floored a landed answer and a
+# replicated measurement at the same bar, and got nine answers and no measurements: a
+# measurement costs finding a dataset, writing an analysis and iterating against the
+# replicator, an answer costs a turn. Paying them alike is asking for the cheap one. The order
+# is how hard each is to fake: a replicated measurement is the only signal that touches
+# anything outside this panel, a proof is kernel-checked but internal, a landed answer is
+# peer-supported prose.
+FLOORS = CFG.get("floors", {})
+
+
+def floor_for(kind):
+    return FLOORS.get(kind, CFG["fund_if"])
 
 
 def read_roster(path):
@@ -259,7 +271,7 @@ def score_round(st):
             tgt = claims.get(m["refs"][0]) if m["refs"] else None
             first = tgt and next((i for i in tgt["proofs"] if i in ok_proofs), None) == m["id"]
             if ok and first and tgt["t"] < since:
-                f = CFG["fund_if"]
+                f = floor_for("proof")
                 r = {**r, "novelty": max(r["novelty"], f["novelty"]),
                      "promise": max(r["promise"], f["promise"])}
         elif m["kind"] == "measure":
@@ -272,7 +284,7 @@ def score_round(st):
             tgt = claims.get(m["refs"][0]) if m["refs"] else None
             first = tgt and next((i for i in tgt["measures"] if i in ok_data), None) == m["id"]
             if good and first and tgt["t"] < since:
-                f = CFG["fund_if"]
+                f = floor_for("measure")
                 r = {**r, "novelty": max(r["novelty"], f["novelty"]),
                      "promise": max(r["promise"], f["promise"])}
         elif m["kind"] == "answer":
@@ -281,7 +293,7 @@ def score_round(st):
             # measurement is the point of the whole exercise, and a referee reading it cold
             # has no way to know the question was open. So floor it at the funding bar.
             if first_answer(m, claims, msgs, qbank):
-                f = CFG["fund_if"]
+                f = floor_for("answer")
                 r = {**r, "novelty": max(r["novelty"], f["novelty"]),
                      "promise": max(r["promise"], f["promise"])}
         elif c and c["proof"]:
@@ -299,6 +311,26 @@ def score_round(st):
             a["fundable"] = True
             if not a["best"] or v > a["best"]["v"]:
                 a["best"] = {"id": m["id"], "v": round(v, 2), "why": r["why"]}
+
+    # Posting a claim somebody can actually TEST is a contribution by whoever posted it,
+    # and it stays one whether the experiment confirmed the claim or killed it. Otherwise all
+    # the credit for an experiment goes to the desk that ran it, and nobody is paid for
+    # stating something falsifiable in the first place. Half the measurement's own floor: the
+    # experiment was the harder half. Not paid to the measurer for testing their own claim.
+    share = CFG.get("tested_share", 0.5)
+    fl = floor_for("measure")
+    for m in new:
+        if m["kind"] != "measure" or m["id"] not in ok_data or not m["refs"]:
+            continue
+        tgt = claims.get(m["refs"][0])
+        if not tgt or tgt["from"] == m["from"] or tgt["t"] >= since:
+            continue
+        if next((i for i in tgt["measures"] if i in ok_data), None) != m["id"]:
+            continue                      # only the first experiment on a claim pays its author
+        a = res.setdefault(tgt["from"], {"value": 0.0, "fundable": False, "best": None, "items": 0})
+        a["value"] += share * fl["novelty"] * fl["promise"] / 9
+        log("tested", claim=tgt["id"], author=tgt["from"], by=m["from"],
+            credited=round(share * fl["novelty"] * fl["promise"] / 9, 3))
     return res
 
 

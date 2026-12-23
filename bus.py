@@ -165,6 +165,19 @@ def fmt(m):
     return f"{m['id']} {m['from']} {m['kind']}{r}: {m['text']}{p}"
 
 
+def _data_line():
+    """One standing line about the only number that has never moved. Four runs in, nothing in
+    this theory rests on a measurement anyone outside the panel made."""
+    claims, msgs = ledger()
+    n = sum(1 for c in claims.values() if c["data"])
+    tried = sum(1 for m in msgs.values() if m["kind"] == "measure")
+    if n:
+        return f"## Claims resting on replicated data: {n} (of {len(claims)})"
+    return (f"## Claims resting on replicated data: 0 of {len(claims)}. {tried} attempted. "
+            "Nothing here has been checked against data anyone outside this panel collected. "
+            "See 'Measuring things' in your program; it pays more than anything else on the board.")
+
+
 def _open_questions(agent, n=6):
     """The standing bank, worst-answered first, both sections interleaved so the physics half
     is never crowded out. Rotated per agent: eight agents each see a different slice, so the
@@ -195,6 +208,7 @@ def digest(agent, tags=None):
               for p in sorted((MEM / "tasks" / "open").glob("*.md"))] or ["(none)"]
     lines.append(f"## Unread for {agent}" + (f" ({left} more next cycle)" if left else ""))
     lines += [fmt(m) for m in msgs] or ["(none)"]
+    lines.append(_data_line())
     lines.append("## Questions the theory has not answered (`questions.py`; answer with --kind answer --refs <qid> <claim>)")
     lines += _open_questions(agent) or ["(none left)"]
     lines.append("## Claims (status|supports|open challenges; full text: `bus.py show <id>`)")

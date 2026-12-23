@@ -34,6 +34,7 @@ class Fake:
         self.stdout, self.stderr = json.dumps({"result": text}), ""
 
 
+LIVE = revise.current()[1].name      # whatever version is live now; never hardcode one
 BAK = Path(tempfile.mkdtemp()) / "program.md"
 shutil.copy(revise.ROOT / "program.md", BAK)
 out = revise.ROOT / "THEORY_v99.md"
@@ -61,7 +62,7 @@ try:
     revise.wire(99)
     prog = (revise.ROOT / "program.md").read_text()
     check("program.md repointed", "THEORY_v99.md" in prog, True)
-    check("no stale version left", "THEORY_v3.md" in prog, False)
+    check("no stale version left", LIVE in prog, False)
     check("wire is idempotent", revise.wire(99), [])
     check("plain THEORY.md references survive", "`THEORY.md`" in prog, True)
     check("current() follows the new file", revise.current()[1].name, "THEORY_v99.md")
@@ -77,7 +78,7 @@ finally:
     shutil.copy(BAK, revise.ROOT / "program.md")
 
 check("nothing written to the real log", list(SCRATCH.glob("log/*.jsonl")) != [], True)
-check("restored", revise.current()[1].name, "THEORY_v3.md")
-check("pointer back on v3", "THEORY_v3.md" in (revise.ROOT / "program.md").read_text(), True)
+check("restored", revise.current()[1].name, LIVE)
+check("pointer back on the live version", LIVE in (revise.ROOT / "program.md").read_text(), True)
 print(f"\n{ok} passed, {fail} failed")
 sys.exit(1 if fail else 0)
