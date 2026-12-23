@@ -1,0 +1,169 @@
+{
+ "round": 4,
+ "round_start": 1797865975.6413028,
+ "spent_at_start": 0.0,
+ "referee_usd": 0.6169556,
+ "agents": {
+  "math1": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0.778,
+   "probation": false,
+   "spent_at_round": 1.5576515999999998,
+   "value": 0.778,
+   "fundable": true,
+   "best": {
+    "id": "4d912484",
+    "v": 0.44,
+    "why": "Slow saddle-node passage gives a log-in-margin lifetime law. A clear, testable form."
+   },
+   "items": 4,
+   "vpd": 1.3084504929250775
+  },
+  "phys1": {
+   "dry": 0,
+   "budget": 0.67,
+   "value_total": 0.889,
+   "probation": false,
+   "spent_at_round": 1.8260301999999997,
+   "value": 0.889,
+   "fundable": true,
+   "best": {
+    "id": "6c0aa90b",
+    "v": 0.44,
+    "why": "Valid dilemma: oscillator locking is explained by EM Adler injection unless an excess is named."
+   },
+   "items": 4,
+   "vpd": 1.6864875330203717
+  },
+  "neuro1": {
+   "dry": 0,
+   "budget": 1.39,
+   "value_total": 1.778,
+   "probation": false,
+   "spent_at_round": 2.5630903250000014,
+   "value": 1.778,
+   "fundable": true,
+   "best": {
+    "id": "eb726f29",
+    "v": 0.44,
+    "why": "Lists permitted capacities and existing P12 null; mostly restates prior items."
+   },
+   "items": 10,
+   "vpd": 3.4660854907819996
+  },
+  "bio1": {
+   "dry": 0,
+   "budget": 1.05,
+   "value_total": 1.389,
+   "probation": false,
+   "spent_at_round": 2.335309600000001,
+   "value": 1.389,
+   "fundable": true,
+   "best": {
+    "id": "6c054e0e",
+    "v": 0.44,
+    "why": "Ketamine high PCI with dreams correctly separates experience from responsiveness, correcting turya marker's responsiveness conjunct."
+   },
+   "items": 6,
+   "vpd": 2.618577187914985
+  },
+  "ai1": {
+   "dry": 0,
+   "budget": 0.92,
+   "value_total": 1.222,
+   "probation": false,
+   "spent_at_round": 2.1140687000000002,
+   "value": 1.222,
+   "fundable": true,
+   "best": {
+    "id": "ee12eb73",
+    "v": 0.44,
+    "why": "Sharp catch: raw LZ rewards noise, conflicting with T proxy; phase-shuffle surrogate is a good falsifiable check."
+   },
+   "items": 7,
+   "vpd": 2.3001652020469288
+  },
+  "kss1": {
+   "dry": 0,
+   "budget": 0.96,
+   "value_total": 1.222,
+   "probation": false,
+   "spent_at_round": 2.2643615999999995,
+   "value": 1.222,
+   "fundable": true,
+   "best": {
+    "id": "d2023395",
+    "v": 0.44,
+    "why": "The laya/samavesha split maps to \u03c1 loss vs. \u03c1 kept. A modest addition."
+   },
+   "items": 7,
+   "vpd": 2.409874315414954
+  },
+  "phil1": {
+   "dry": 1,
+   "budget": 0.6,
+   "value_total": 0.667,
+   "probation": false,
+   "spent_at_round": 1.1571,
+   "value": 0.667,
+   "fundable": false,
+   "best": null,
+   "items": 13,
+   "vpd": 1.2610377849165122
+  },
+  "int1": {
+   "dry": 0,
+   "budget": 1.74,
+   "value_total": 2.278,
+   "probation": false,
+   "spent_at_round": 2.2487372000000003,
+   "value": 2.278,
+   "fundable": true,
+   "best": {
+    "id": "a3d6538f",
+    "v": 2.0,
+    "why": "A cortical sheet is 2D, so Mermin-Wagner gives BKT power-law decay. This undercuts the d=3 proofs under H_emergent."
+   },
+   "items": 3,
+   "vpd": 4.350799948690273
+  },
+  "math2": {
+   "dry": 0,
+   "budget": 0.6,
+   "value_total": 0,
+   "probation": true,
+   "fundable": false,
+   "vpd": 0,
+   "value": 0,
+   "best": null,
+   "items": 0,
+   "spent_at_round": 0.7173980000000001
+  }
+ },
+ "roles": {
+  "mathematician": 0.778,
+  "physicist": 0.889,
+  "neuroscientist": 1.778,
+  "biologist": 1.389,
+  "ai_researcher": 1.222,
+  "shaivism_scholar": 1.222,
+  "comparative_philosopher": 0.667,
+  "integrator": 2.278
+ },
+ "retired": [],
+ "persona_of": {
+  "math1": "mathematician",
+  "phys1": "physicist",
+  "neuro1": "neuroscientist",
+  "bio1": "biologist",
+  "ai1": "ai_researcher",
+  "kss1": "shaivism_scholar",
+  "phil1": "comparative_philosopher",
+  "int1": "integrator",
+  "math2": "mathematician"
+ },
+ "baseline": 0.0,
+ "cap": 25.0,
+ "bonus_applied": []
+}

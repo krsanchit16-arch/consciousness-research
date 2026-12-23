@@ -25,7 +25,7 @@
  "referee": {
   "models": [
    "claude-fable-5-2",
-   "opus"
+   "claude-opus-5-6"
   ],
   "max_usd_per_call": 1.0
  },
@@ -43,7 +43,7 @@
  "revise": {
   "usd": 4.0,
   "models": [
-   "opus",
+   "claude-opus-5-6",
    "claude-fable-5-2"
   ]
  },

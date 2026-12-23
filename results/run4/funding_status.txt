@@ -1,0 +1,10 @@
+round 4 · team $18.82 of $25.00 · referee $0.62
+int1     integrator               spent $ 2.45  next $1.74  value  2.28 (total  2.28)  dry 0 
+neuro1   neuroscientist           spent $ 2.75  next $1.39  value  1.78 (total  1.78)  dry 0 
+bio1     biologist                spent $ 2.48  next $1.05  value  1.39 (total  1.39)  dry 0 
+ai1      ai_researcher            spent $ 2.27  next $0.92  value  1.22 (total  1.22)  dry 0 
+kss1     shaivism_scholar         spent $ 2.41  next $0.96  value  1.22 (total  1.22)  dry 0 
+phys1    physicist                spent $ 2.04  next $0.67  value  0.89 (total  0.89)  dry 0 
+math1    mathematician            spent $ 1.69  next $0.60  value  0.78 (total  0.78)  dry 0 
+phil1    comparative_philosopher  spent $ 1.29  next $0.60  value  0.67 (total  0.67)  dry 1 
+math2    mathematician            spent $ 0.82  next $0.60  value  0.00 (total  0.00)  dry 0 

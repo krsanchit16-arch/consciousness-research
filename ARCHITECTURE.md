@@ -180,6 +180,23 @@ What it does not establish, and must not be read as establishing: that the analy
 right analysis for the claim. A script can faithfully compute something irrelevant. It says the
 number is real, not that it means what the claim says. That stays the panel's job to challenge.
 
+## 5d3. Models
+
+Every agent runs `claude-opus-5-6`, named by its exact id rather than the `opus` alias: an
+alias moves under you between runs, and a run's results should say which model produced them.
+Run 5 is the first where the whole panel is on one model, so a difference in output between
+two desks is a difference in field and persona, not in model.
+
+Before run 5 the five humanities and life-science desks ran Sonnet and the rest Opus, which
+quietly confounded every per-agent comparison the funder made: an agent could be out-earned
+for running on a cheaper model. Opus 5.6 is also cheaper than the Opus the panel was on
+($4/$20 per MTok against $5/$25), so the only real cost increase is on the five desks that
+move up from Sonnet's $2/$10.
+
+The referee keeps Claude Fable 5.2 first, as the human chose: the thing judging novelty should
+not be the same model that produced the work. Opus 5.6 is its fallback, and the theory
+revision's first choice.
+
 ## 5e. The question bank (`questions.md`, `questions.py`)
 
 The audit measures the *shape* of the research: is it converging, patching, or spinning. It

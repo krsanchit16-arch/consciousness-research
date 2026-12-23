@@ -1,0 +1,36 @@
+
+PROGRAMME AUDIT · 144 claims · 7 windows (oldest first)
+
+                                  w1        w2        w3        w4        w5        w6        w7
+messages                          32       214        74       125       187       121        57
+new claims                        27        39        21        27        12        10         8
+1 content  (>1 good)            0.00      2.10      1.25      1.00      1.50      7.00      2.00
+  testable predictions             0        21        10        10         3         7         2
+  new assumptions                 18        10         8        10         2         0         1
+2 unification (>1 good)         0.00      1.23      1.00      1.00      1.04      1.10      1.40
+  parameters per repair         0.00      0.15      0.29      0.12      0.04      0.10      0.00
+3 core churn (low good)           0%       69%        0%        0%        0%        0%        0%
+  contested load                  0%       39%       39%       39%        0%        1%        2%
+4 closure    (>50% good)          0%       19%        9%        6%      100%       73%        9%
+  challenges opened/closed       0/0     52/10       4/4       5/3      2/46      11/8       8/1
+  open backlog (want ↓)            0        42        42        44         0         3        10
+5 cross-field citations           0%       68%       70%       67%       69%       73%       73%
+  fields per core claim         1.00      1.33      1.31      1.44      1.56      1.56      1.56
+6 grounding  (0-4, up)          0.33      2.05      2.73      2.25      1.33      1.88      1.50
+
+testability ladder (all predictions): 0:12  1:17  2:20  3:11  4:9   [0 stated 1 falsifier 2 measure 3 controlled 4 data]
+
+heaviest contested claims (load = claims resting on it):
+  90ecc7cc load  12  ?            psi-host: in a brain ψ is the population-activity order parameter, not a new field or EM. Ne
+  494689f6 load   4  biologist    Bio test of 4d912484 (spread time ~τ_m): after cardiac arrest consciousness is lost in ~10-2
+  436578d1 load   4  ?            substrate-question: only the physical field counts. ψ is the order parameter of physical deg
+  fe9e0fee load   2  comparative_philosopher Explains vs redescribes (thesis A, eab9c5f3). EXPLAINS only what a plain noisy Hopf net fail
+  6d36bad1 load   1  integrator   Merged core-v4 (eab9c5f3, fe9e0fee, 90ecc7cc, 4d25feb9): the theory is thesis A, with ψ = ne
+
+VERDICT: FRAGMENTING
+  - content is growing (2.0) but closure is 9%
+  - backlog 10 open challenges, +7 this window
+  - 2% of the theory's load sits under an open challenge
+  - ungrounded: predictions are not climbing the ladder (1.9 -> 1.5 of 4)
+  - churn: 3 settled claims reopened
+

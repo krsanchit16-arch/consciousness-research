@@ -30,7 +30,7 @@ POINTERS = [ROOT / "program.md"]       # files naming the working version in pro
 MIN_CHARS = 4000                       # a plausible theory document; below this something went wrong
 NEED = ["## ", "predict"]              # crude floor: it must have sections and mention predictions
 CFG = json.loads((ROOT / "funding.json").read_text()).get(
-    "revise", {"usd": 4.0, "models": ["opus", "claude-fable-5-2"]})
+    "revise", {"usd": 4.0, "models": ["claude-opus-5-6", "claude-fable-5-2"]})
 
 
 def versions():

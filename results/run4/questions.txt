@@ -1,0 +1,38 @@
+
+## Foundational -- mind, matter, and the join
+  c01  standing r1  Matter from awareness  int1
+  c02  standing r4  Gravity's entry        int1
+  c03  standing r4  Causal or fundamental  neuro1
+  c04  silent   r0  The gap itself         
+  c05  asserted r3  Binding                int1,phil1
+  c06  proved   r1  Where the boundary fal bio1,phil1
+  c07  asserted r1  Scale                  phil1
+  c08  asserted r2  Anaesthesia            phil1
+  c09  asserted r2  Altered states         phil1
+  c10  standing r2  Samadhi and turiya     phil1
+  c11  standing r4  Siddhis                kss1,neuro1
+  c12  asserted r2  Why these equations    phil1
+  c13  standing r2  Death and continuity   kss1,phil1
+  c14  asserted r1  Free will              ai1,kss1,phil1
+
+## Open problems the physics community already has
+  p01  standing r0  Measurement            int1
+  p02  silent   r0  Quantum gravity        
+  p03  silent   r0  Cosmological constant  
+  p04  silent   r0  Hierarchy              
+  p05  asserted r4  Arrow of time          phys1
+  p06  asserted r1  Matter-antimatter      phys1
+  p07  standing r4  Dark matter            phys1
+  p08  silent   r0  Dark energy coincidenc 
+  p09  standing r4  Black hole information phys1
+  p10  asserted r1  Fine structure         phys1
+  p11  silent   r0  Three dimensions       
+  p12  silent   r0  Quantum linearity      
+  p13  silent   r0  Bell and locality      
+  p14  silent   r0  Initial conditions     
+
+Foundational -- mind, matter, and the join:
+  5/14 answered naming a measurement, of which 0 checked against real data
+Open problems the physics community already has:
+  2/14 answered naming a measurement, of which 0 checked against real data
+  proved=1  standing=9  asserted=9  silent=9
