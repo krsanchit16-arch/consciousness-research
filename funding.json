@@ -20,6 +20,7 @@
  "floor_usd": 0.2,
  "saturated_at": 0.9,
  "protected": [
+  "exp1",
   "int1"
  ],
  "referee": {
