@@ -69,6 +69,9 @@ BT = CFG["breakthrough"]
 # is how hard each is to fake: a replicated measurement is the only signal that touches
 # anything outside this panel, a proof is kernel-checked but internal, a landed answer is
 # peer-supported prose.
+# A floor is paid only against a target the panel did not author: a measurement must reach a
+# claim an open bank question rests on, an answer must be the first to land a bank question.
+# Nothing is floored for closing a challenge, because the panel writes both ends of that.
 FLOORS = CFG.get("floors", {})
 
 
@@ -241,6 +244,9 @@ def score_round(st):
     ok_proofs = bus.proved_proofs()
     ok_data = bus.replicated_measures()
     qbank = {q[0] for q in questions.bank()}
+    # Claims that a bank answer rests on, for questions no measurement has reached yet. Measuring
+    # one of these is what the measure floor pays for; measuring anything else is referee judgement.
+    bank_claims = {c for q in questions.status().values() if not q["on_data"] for c in q["claims"]}
     since = st["round_start"]
     role = st["persona_of"]
     new = [m for m in msgs.values() if m["t"] >= since and m["from"] in role
@@ -257,8 +263,8 @@ def score_round(st):
             continue
         c = claims.get(m["id"])
         if m["kind"] == "resolve" and len(m["refs"]) == 2:
-            ch = msgs.get(m["refs"][1])     # closing a challenge you raised this round pays nothing:
-            if ch and ch["from"] == m["from"] and ch["t"] >= since:   # otherwise open one, close it, bill twice
+            ch = msgs.get(m["refs"][1])     # closing a challenge you raised pays nothing, in any
+            if ch and ch["from"] == m["from"]:   # round: otherwise open one, wait, close it, bill twice
                 r = {**r, "sound": 0}
         if m["kind"] == "proof":            # the kernel decides, not the referee
             ok = m["id"] in ok_proofs
@@ -283,7 +289,11 @@ def score_round(st):
             r = {**r, "sound": 2 if good else 0}
             tgt = claims.get(m["refs"][0]) if m["refs"] else None
             first = tgt and next((i for i in tgt["measures"] if i in ok_data), None) == m["id"]
-            if good and first and tgt["t"] < since:
+            # ...and the claim it measures carries an open bank question. Run 5 replicated 33
+            # measurements and still checked 0 bank questions against data: the floor said "an
+            # older claim", the panel writes the claims, so the panel measured itself. The bank
+            # is the one target on the board that no agent can author.
+            if good and first and tgt["t"] < since and tgt["id"] in bank_claims:
                 f = floor_for("measure")
                 r = {**r, "novelty": max(r["novelty"], f["novelty"]),
                      "promise": max(r["promise"], f["promise"])}
