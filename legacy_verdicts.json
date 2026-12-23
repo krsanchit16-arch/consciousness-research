@@ -1,0 +1,10 @@
+{
+ "_": "Outcomes of run 5's measured predictions, by measure id. They predate the machine-computed verdict, so they were read by hand: each prediction's own stated failure rule against the numbers replicate.py reproduced. Add nothing here; new analyses print their verdict.",
+ "4794c382": "failed", "81927555": "failed", "56475cc7": "failed", "126a9fc3": "failed", "b6319465": "failed",
+ "77640d42": "failed", "e2174651": "failed", "dab98bd4": "failed", "142bad27": "failed", "73c66611": "failed",
+ "ab285b94": "failed", "ce8d9b30": "failed", "e73eedcc": "failed", "aa678534": "failed", "a619b0ea": "failed",
+ "31de527a": "failed", "f95ab271": "failed", "2e992988": "failed", "7e9421ee": "failed",
+ "90edee94": "held", "b56a8a45": "held", "d975e0cb": "held", "4c96f142": "held", "992bacc8": "held",
+ "ebf3ca65": "held", "09cb72a2": "held", "235f33a6": "held", "ac23419a": "held",
+ "9aff35c6": "void"
+}

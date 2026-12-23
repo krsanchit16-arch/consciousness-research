@@ -31,6 +31,8 @@ URL = f"http://127.0.0.1:{PORT}/trace.csv"
 
 MEM = Path(tempfile.mkdtemp())
 (MEM / "log").mkdir()
+(MEM / "cursors").mkdir()
+(MEM / "tasks" / "open").mkdir(parents=True)
 os.environ["RESEARCH_MEM"] = str(MEM)
 sys.path.insert(0, "/home/user/consciousness-research")
 import bus, replicate
@@ -167,6 +169,36 @@ os.environ.pop("BUS_REPLICATOR")
 claims, _ = bus.ledger()
 check("the later verdict overrides the earlier", claims[cid2]["data"], None)
 check("and it stops counting as replicated", mid2 in bus.replicated_measures(), False)
+
+# ---- a prediction's test decides the prediction ----
+RULE = HONEST.replace('"mean": sum(rows) / len(rows)', '"verdict": "held" if len(rows) > {n} else "failed"')
+
+
+def tested(n, claimed):
+    up = bus.post("math1", "claim", "the parent claim")
+    cid = bus.post("phys1", "prediction", f"more than {n} rows. Fails otherwise. From {up}")
+    stage(cid, RULE.replace("{n}", str(n)), {"n": 500, **claimed})
+    bus.post("phys1", "measure", "ran it", refs=[cid], ptr=f"analyses/{cid}.py")
+    sys.argv = ["replicate.py", "all"]; R.main()
+    return up, cid
+
+
+status = lambda i: bus.ledger()[0][i]["status"]
+up, bad = tested(900, {"verdict": "failed"})
+check("a failed test refutes the prediction", status(bad), "refuted")
+check("the cited claim keeps its status", status(up), "proposed")
+check("and is named as what the failure counts against",
+      [(c["id"], u) for c, u in bus.failed_tests(bus.ledger()[0])], [(bad, [up])])
+check("the digest shows it", f"{bad} (against {up})" in bus.digest("bio1"), True)
+check("a failed test costs no health", bus.score()["health"], 0.0)
+check("a held test does not refute", status(tested(100, {"verdict": "held"})[1]), "proposed")
+check("claiming held when the script says failed changes nothing", status(tested(900, {"verdict": "held"})[1]), "proposed")
+_, none = tested(900, {})
+check("a prediction without a verdict is not accepted", bus.ledger()[0][none]["data"], None)
+check("nor is a script that can only say held", replicate.verdict_problem(bad, '"held"', {"verdict": "held"}) is None, False)
+stage(bad, RULE.replace("{n}", "100"), {"n": 500, "verdict": "held"})     # move the bar afterwards
+sys.argv = ["replicate.py", "all"]; R.main()
+check("editing the script later does not undo a failure", status(bad), "refuted")
 
 httpd.shutdown()
 print(f"\n{ok} passed, {fail} failed")

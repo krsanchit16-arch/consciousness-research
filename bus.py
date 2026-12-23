@@ -8,7 +8,7 @@ Design (see ARCHITECTURE.md):
   - Tasks are claimed by atomic rename (first rename wins), with a lease timeout.
   - Big content lives in mem/artifacts/<hash>.md; messages carry only the pointer.
 """
-import argparse, hashlib, json, os, sys, time
+import argparse, hashlib, json, os, re, sys, time
 from pathlib import Path
 
 MEM = Path(os.environ.get("RESEARCH_MEM", Path(__file__).parent / "mem"))
@@ -20,6 +20,7 @@ MAX_CLAIMS = 30       # claim lines in the digest: contested first, then newest
 LEASE_S = 1800        # a taken task can be stolen after 30 min
 SUPPORT_K = 2         # supports from distinct agents needed for "supported"
 VERIFIER = "verifier"      # the only author whose "verified" messages the ledger honours
+LEGACY = json.loads((Path(__file__).parent / "legacy_verdicts.json").read_text())
 REPLICATOR = "replicator"  # likewise for "replicated": a machine re-ran the analysis
 
 
@@ -69,7 +70,7 @@ def ledger():
         msgs[m["id"]] = m
         if m["kind"] in ("claim", "prediction"):
             claims[m["id"]] = {**m, "sup": set(), "chal": {}, "ev": [], "proofs": [], "proof": None,
-                               "refuted": None, "measures": [], "data": None}
+                               "refuted": None, "measures": [], "data": None, "test": None}
     for m in msgs.values():
         for r in m["refs"]:
             c = claims.get(r)
@@ -106,15 +107,33 @@ def ledger():
     for m in sorted(msgs.values(), key=lambda m: m["t"]):
         if (m["kind"] == "replicated" and m["from"] == REPLICATOR
                 and len(m["refs"]) == 2 and m["refs"][0] in claims):
-            claims[m["refs"][0]]["data"] = m.get("ptr") if "ok" in m["tags"] else None
+            c = claims[m["refs"][0]]
+            c["data"] = m.get("ptr") if "ok" in m["tags"] else None
+            # The one exception: a prediction that failed its own stated test is refuted. The
+            # script computes the verdict and the machine re-ran the script. A failure sticks:
+            # editing the analysis afterwards cannot undo it, only a new prediction can.
+            v = next((t[8:] for t in m["tags"] if t.startswith("verdict:")), LEGACY.get(m["refs"][1]))
+            if v and "ok" in m["tags"] and c["kind"] == "prediction" and c["test"] != "failed":
+                c["test"] = v
     for c in claims.values():
         open_ch = [k for k, done in c["chal"].items() if not done]
         c["open_ch"] = open_ch
-        c["status"] = ("refuted" if c["refuted"] else
+        c["status"] = ("refuted" if c["refuted"] or c["test"] == "failed" else
                        "contested" if open_ch else
                        "proved" if c["proof"] else
                        "supported" if len(c["sup"]) >= SUPPORT_K else "proposed")
     return claims, msgs
+
+
+def failed_tests(claims):
+    """Predictions that failed their own test, newest first, each with the claims it cites:
+    those are what the failure counts against. Returns [(prediction, [claim ids])]."""
+    out = []
+    for c in sorted(claims.values(), key=lambda c: -c["t"]):
+        if c["test"] == "failed":
+            cited = dict.fromkeys(list(c["refs"]) + re.findall(r"\b[0-9a-f]{8}\b", c["text"]))
+            out.append((c, [i for i in cited if i in claims and i != c["id"]]))
+    return out
 
 
 def replicated_measures():
@@ -206,13 +225,18 @@ def digest(agent, tags=None):
     lines = ["# DIGEST", "## Open tasks (`bus.py task-take`)"]
     lines += [p.stem + (f" (for {','.join(sorted(_task_for(p)))})" if _task_for(p) else "")
               for p in sorted((MEM / "tasks" / "open").glob("*.md"))] or ["(none)"]
+    failed = failed_tests(claims)
+    if failed:
+        lines.append(f"## Failed tests: {len(failed)}. Newest first, with the claims they count against")
+        lines += [f"{c['id']} (against {','.join(up) or 'no cited claim'}) {c['text'][:90]}" for c, up in failed[:5]]
     lines.append(f"## Unread for {agent}" + (f" ({left} more next cycle)" if left else ""))
     lines += [fmt(m) for m in msgs] or ["(none)"]
     lines.append(_data_line())
     lines.append("## Questions the theory has not answered (`questions.py`; answer with --kind answer --refs <qid> <claim>)")
     lines += _open_questions(agent) or ["(none left)"]
     lines.append("## Claims (status|supports|open challenges; full text: `bus.py show <id>`)")
-    ranked = sorted(claims.values(), key=lambda c: (order[c["status"]], -c["t"]))
+    # a failed test has its own section above; here it must not crowd out contested claims
+    ranked = sorted(claims.values(), key=lambda c: (2 if c["test"] == "failed" else order[c["status"]], -c["t"]))
     for c in ranked[:MAX_CLAIMS]:
         d = " [data]" if c["data"] else ""
         lines.append(f"{c['id']} [{c['status'][0]}|{len(c['sup'])}|{len(c['open_ch'])}]{d} {c['text'][:90]}")
@@ -272,8 +296,9 @@ def score():
     preds = sum(c["kind"] == "prediction" for c in claims.values())
     prv = sum(c["status"] == "proved" for c in claims.values())
     ref = sum(c["status"] == "refuted" for c in claims.values())
+    bad = sum(bool(c["refuted"]) for c in claims.values())   # a failed test costs no health: else nobody tests
     return {"claims": len(claims), "supported": sup, "proved": prv, "contested": con,
-            "refuted": ref, "predictions": preds, "health": round((sup + prv - con - ref) / n, 3)}
+            "refuted": ref, "predictions": preds, "health": round((sup + prv - con - bad) / n, 3)}
 
 
 def theory_md():

@@ -86,7 +86,7 @@ def nerve_data():
             "k": m["kind"][:4] if m else ("root" if i == "root" else i.split(":")[0]),
             "w": load.get(i, 0),
             # same precedence as bus.ledger: refuted > contested > proved > supported > proposed
-            "s": (0 if not c else 4 if c["refuted"] else 2 if c["open_ch"] else 3 if c["proof"]
+            "s": (0 if not c else 4 if c["status"] == "refuted" else 2 if c["open_ch"] else 3 if c["proof"]
                   else 1 if len(c["sup"]) >= 2 else 0),
             "f": flist.index(fld.get(m["from"], "seed" if m and m["from"] == "human" else "other"))
                  if m and (fld.get(m["from"]) or m["from"] == "human") in flist else -1,
@@ -105,11 +105,10 @@ def nerve_data():
             nodes[k]["L"] = (nodes[k]["by"] + " " + nodes[k]["t"][:30]).upper()
 
     stats = {"msgs": len(msgs), "edges": len(edges), "claims": len(claims),
-             "contested": sum(1 for c in claims.values() if c["open_ch"] and not c["refuted"]),
-             "supported": sum(1 for c in claims.values()
-                              if not c["open_ch"] and not c["proof"] and len(c["sup"]) >= 2),
-             "proved": sum(1 for c in claims.values() if c["proof"] and not c["open_ch"]),
-             "refuted": sum(1 for c in claims.values() if c["refuted"]),
+             "contested": sum(1 for c in claims.values() if c["status"] == "contested"),
+             "supported": sum(1 for c in claims.values() if c["status"] == "supported"),
+             "proved": sum(1 for c in claims.values() if c["status"] == "proved"),
+             "refuted": sum(1 for c in claims.values() if c["status"] == "refuted"),
              "fields": len([f for f in flist if f not in ("seed", "other")]),
              "cross": round(100 * sum(1 for u, v, _ in edges
                                       if nodes[u]["f"] != nodes[v]["f"] and nodes[u]["f"] >= 0
@@ -163,7 +162,7 @@ HTML = r"""<!DOCTYPE html>
  <div><i style="background:#7ae7ff"></i>supported (2+ fields)</div>
  <div><i style="background:#6ef2b0"></i>proved (Lean, kernel-checked)</div>
  <div><i style="background:#ffb24d"></i>contested (open challenge)</div>
- <div><i style="background:#ff5d6c"></i>refuted (proved false)</div>
+ <div><i style="background:#ff5d6c"></i>refuted (proved false, or failed its test)</div>
  <div style="margin-top:6px;opacity:.7">node size = how much rests on it</div></div>
 <div id="tip"></div>
 <script>

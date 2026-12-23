@@ -32,6 +32,8 @@ What the machine establishes, without any judgement:
     data, with the network cut off inside Python. Both runs must agree exactly, so a result
     that depends on an unseeded random draw -- or on anything the script fetches while running
     -- fails instead of passing by luck.
+  - whether a prediction passed. Its script must also print "verdict": held, failed or void,
+    computed from the rule the prediction stated. A failed prediction becomes `refuted`.
 
 What it does NOT establish, and nobody should read it as establishing: that the analysis is the
 right analysis for the claim. A script can faithfully compute something irrelevant. This checks
@@ -52,6 +54,7 @@ CACHE = ROOT / "sources" / "data" / ".cache"
 TIMEOUT = 1800
 MAXBYTES = 400 * 1024 * 1024
 RTOL = 1e-6
+VERDICTS = ("held", "failed", "void")
 UA = "consciousness-research/1.0 (automated research agent)"
 
 # Ways to make a script "agree with itself" without doing the analysis, or to reach outside the
@@ -165,6 +168,8 @@ def check(claim_id):
         return False, f"{claim_id}.json is not valid json: {e}"
     if not isinstance(claimed, dict) or not claimed:
         return False, f"{claim_id}.json must be a non-empty object of claimed results"
+    if why := verdict_problem(claim_id, src, claimed):
+        return False, why
 
     work = Path(tempfile.mkdtemp(prefix="replicate-"))
     try:
@@ -193,6 +198,19 @@ def check(claim_id):
         return True, f"{len(data)} file(s), {len(first)} result(s) reproduced"
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def verdict_problem(claim_id, src, claimed):
+    """A prediction's analysis must rule on the prediction itself: held, failed or void, computed
+    by the script from the rule stated in advance. bus.ledger marks a failed one refuted."""
+    c = bus.ledger()[0].get(claim_id)
+    if not c or c["kind"] != "prediction":
+        return None
+    if claimed.get("verdict") not in VERDICTS:
+        return f'{claim_id} is a prediction: the results need "verdict", one of {", ".join(VERDICTS)}'
+    if "held" not in src or "failed" not in src:
+        return "the script must compute the verdict, so it has to be able to print both held and failed"
+    return None
 
 
 def analysis_digest(claim_id):
@@ -228,11 +246,13 @@ def main():
         sys.exit(0 if ok else 1)
     n = 0
     for m, ok, why in verdicts():
+        v = json.loads((ANALYSES / f"{m['refs'][0]}.json").read_text()).get("verdict") if ok else None
         os.environ["BUS_REPLICATOR"] = "1"
         try:
             bus.post(bus.REPLICATOR, "replicated", why[:bus.MAX_TEXT],
                      refs=[m["refs"][0], m["id"]],
-                     tags=["ok" if ok else "fail", "sha:" + analysis_digest(m["refs"][0])],
+                     tags=["ok" if ok else "fail", "sha:" + analysis_digest(m["refs"][0])]
+                     + ([f"verdict:{v}"] if v in VERDICTS else []),
                      ptr=f"analyses/{m['refs'][0]}.py" if ok else None)
         finally:
             os.environ.pop("BUS_REPLICATOR", None)

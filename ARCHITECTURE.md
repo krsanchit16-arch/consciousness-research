@@ -180,6 +180,24 @@ What it does not establish, and must not be read as establishing: that the analy
 right analysis for the claim. A script can faithfully compute something irrelevant. It says the
 number is real, not that it means what the claim says. That stays the panel's job to challenge.
 
+### A failed test refutes its prediction
+
+Run 5 tested 29 predictions; 19 failed their own stated rule, and all 29 still read `proposed`.
+So a prediction's analysis must also print `"verdict"`: `held`, `failed` or `void`, computed from
+the rule stated in advance. The replicator re-runs it and tags its message, and the ledger marks a
+failed prediction `refuted`.
+
+- **A failure sticks.** Editing the script later does not undo it. A new prediction does.
+- **It costs the agent nothing.** Failed and passed tests pay the same and `health` ignores test
+  failures; otherwise the cheapest move is not to test.
+- **It does not refute the parent claim.** Whether a failed prediction sinks the claim it came from
+  is an argument, not a computation. The digest and the revision source list each failure with the
+  claims it cites, and the revision prompt requires an answer for each.
+- **The limit:** the agent still writes the rule into the script. The machine proves the script
+  says `failed`, not that the script matches the sentence. A peer can check that by reading both.
+
+Run 5's outcomes predate this and were read by hand into `legacy_verdicts.json`.
+
 ## 5d3. Models
 
 Every agent runs `claude-opus-5-6`, named by its exact id rather than the `opus` alias: an

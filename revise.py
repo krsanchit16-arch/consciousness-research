@@ -92,6 +92,16 @@ def bundle(since=None):
           [f"- {c['id']} PROVED [{c['proof']}] {c['text']}" for c in claims.values() if c["proof"]])
     block("Machine-checked refutations (settled, and settled false -- remove or rewrite these)",
           [f"- {c['id']} REFUTED [{c['refuted']}] {c['text']}" for c in claims.values() if c["refuted"]])
+    tests = [c for c in claims.values() if c["test"]]
+    told = lambda c: next((msgs[i]["text"] for i in reversed(c["measures"])), "")
+    block("Predictions that FAILED their own test on real data",
+          [f"- {c['id']} ({c['from']}) {c['text']}\n    result: {told(c)}\n    counts against: "
+           + ("; ".join(f"{i} [{claims[i]['status']}] {claims[i]['text'][:160]}" for i in up) or "no cited claim")
+           for c, up in bus.failed_tests(claims)],
+          f"{len(tests)} tested: " + ", ".join(f"{sum(c['test'] == v for c in tests)} {v}"
+                                               for v in ("held", "failed", "void")) + ".")
+    block("Predictions that HELD on real data",
+          [f"- {c['id']} ({c['from']}) {c['text']}\n    result: {told(c)}" for c in tests if c["test"] == "held"])
     block("Newly supported by peers",
           [f"- {c['id']} ({c['from']}, {len(c['sup'])} supports) {c['text']}"
            for c in claims.values() if new(c) and c["status"] == "supported"])
@@ -133,7 +143,7 @@ def new_material(since=None):
     n, cur = current()
     since = since if since is not None else int(cur.stat().st_mtime)
     claims, msgs = bus.ledger()
-    if any(m["kind"] in ("resolve", "verified") and m["t"] >= since for m in msgs.values()):
+    if any(m["kind"] in ("resolve", "verified", "replicated") and m["t"] >= since for m in msgs.values()):
         return True
     if any(c["t"] >= since and c["status"] in ("supported", "proved", "refuted")
            for c in claims.values()):
@@ -157,6 +167,9 @@ Rules, in order of importance:
    narrow version is what the theory now says. Where a proof settled something, say it is
    machine-checked and name the file. Where a refutation killed something, remove it from the
    theory's body and record its death in the "what changed" table -- do not quietly drop it.
+   Every prediction that failed its test needs an answer: name the part of the theory it counts
+   against, and either change that part or say why it survives. "Outside our scope" is an
+   answer only if the prediction did not cite that part.
 2. Keep the honesty apparatus of the current version. It has a section that states how much of
    the theory has met reality, a table marking each result as derived / proved / analogy, and a
    count of predictions by rung. Carry those forward with the new numbers, including the ones

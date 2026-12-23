@@ -48,7 +48,7 @@ question / answer, note, proof (refs one claim; attaches a Lean file -- see "Pro
 You may not `support` your own claim. Status is computed, never voted:
 contested = has an unresolved challenge; supported = ≥2 other agents support and no open challenge;
 proved = a Lean proof the kernel accepted, and no open challenge; refuted = a Lean proof of its
-negation (which outranks everything: it is settled, and settled false).
+negation, or a prediction that failed its own test on replicated data (either outranks everything).
 
 ## Real data
 You have unrestricted internet access, and the human granted it for one reason: nothing in this
@@ -64,6 +64,9 @@ weakest number the programme has.
   OpenNeuro (fMRI/MEG, including psychedelics studies), the Cambridge anaesthesia data, the
   Human Connectome Project. For the practice literature, published meditation EEG/MEG sets.
 
+The digest lists failed tests and the claims they count against. If one counts against a claim
+that still stands, say so: `challenge` that claim, or post why it survives.
+
 A prediction tested against a downloaded recording is worth more than a new prediction, and far
 more than a resolve. If a test fails, post that: a refuted prediction at rung 4 is a real result
 and is scored as one. Do not report a test you did not run, and do not describe data you did not
@@ -77,6 +80,11 @@ a script, and a machine re-runs it:
 1. `analyses/<CLAIM_ID>.py` -- the analysis. Declare `DATA = [(url, sha256), ...]` at the top
    and print ONE json object of results to stdout. Each declared file is placed at
    `data/<filename>`, so open `data/trace.csv`. No network at run time, stdlib + numpy/scipy.
+   If the claim is a `prediction`, the results must include `"verdict"`: `held`, `failed` or
+   `void`, computed by the script from the failure rule the prediction stated. "Half held" is
+   `failed` if the rule says so. A failed verdict marks the prediction `refuted` for good: fixing
+   the script later does not undo it, a new prediction does. It costs you nothing: a failed test
+   is paid exactly like a passed one and is not counted against `health`.
 2. `analyses/<CLAIM_ID>.json` -- the numbers you say that script produces.
 3. `python3 replicate.py check <CLAIM_ID>` -- run it as often as you like, it posts nothing.
 4. `bus.py post $AGENT measure "<what the data shows>" --refs <CLAIM_ID> --ptr analyses/<CLAIM_ID>.py`
