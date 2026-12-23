@@ -244,10 +244,12 @@ def score_round(st):
     ok_proofs = bus.proved_proofs()
     ok_data = bus.replicated_measures()
     qbank = {q[0] for q in questions.bank()}
-    # Claims that a bank answer rests on, for questions no measurement has reached yet. Measuring
-    # one of these is what the measure floor pays for; measuring anything else is referee judgement.
-    bank_claims = {c for q in questions.status().values() if not q["on_data"] for c in q["claims"]}
     since = st["round_start"]
+    # Claims a bank answer rests on, for questions no measurement had reached BEFORE this round.
+    # Not questions.status()'s on_data: replicate.py has already run above, so on_data is true
+    # because of the very measurement being scored, and the floor could never pay.
+    had_data = {i for i, c in claims.items() if any(x in ok_data and msgs[x]["t"] < since for x in c["measures"])}
+    bank_claims = {c for q in questions.status().values() if not had_data & set(q["claims"]) for c in q["claims"]}
     role = st["persona_of"]
     new = [m for m in msgs.values() if m["t"] >= since and m["from"] in role
            and m["kind"] in ("claim", "prediction", "challenge", "evidence", "resolve", "proof",
@@ -289,9 +291,9 @@ def score_round(st):
             r = {**r, "sound": 2 if good else 0}
             tgt = claims.get(m["refs"][0]) if m["refs"] else None
             first = tgt and next((i for i in tgt["measures"] if i in ok_data), None) == m["id"]
-            # ...and the claim it measures carries an open bank question. Run 5 replicated 33
-            # measurements and still checked 0 bank questions against data: the floor said "an
-            # older claim", the panel writes the claims, so the panel measured itself. The bank
+            # ...and the claim it measures carries an open bank question. In run 5 only 3 of
+            # 33 replicated measurements were of a claim a bank answer cites: the floor said "an
+            # older claim", and the panel writes the claims. The bank
             # is the one target on the board that no agent can author.
             if good and first and tgt["t"] < since and tgt["id"] in bank_claims:
                 f = floor_for("measure")
