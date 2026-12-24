@@ -1,0 +1,235 @@
+{
+ "round": 6,
+ "round_start": 1798040392.6440802,
+ "spent_at_start": 0.0,
+ "referee_usd": 1.8658540000000001,
+ "agents": {
+  "math1": {
+   "dry": 2,
+   "budget": 0.31,
+   "value_total": 3.444,
+   "probation": false,
+   "spent_at_round": 3.0218733999999996,
+   "value": 0.333,
+   "fundable": false,
+   "best": null,
+   "items": 3,
+   "vpd": 1.0150544759436164
+  },
+  "phys1": {
+   "dry": 0,
+   "budget": 0.0,
+   "value_total": 8.554,
+   "probation": false,
+   "spent_at_round": 3.0727215999999995,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "neuro1": {
+   "dry": 1,
+   "budget": 0.04,
+   "value_total": 10.0,
+   "probation": false,
+   "spent_at_round": 4.189801400000001,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "bio1": {
+   "dry": 2,
+   "budget": 0.17,
+   "value_total": 1.388,
+   "probation": false,
+   "spent_at_round": 1.6646834999999995,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "ai1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.444,
+   "probation": false,
+   "spent_at_round": 0.6078144,
+   "value": 0.333,
+   "fundable": false,
+   "best": null,
+   "items": 3,
+   "vpd": 0.7791741097273497
+  },
+  "kss1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.333,
+   "probation": false,
+   "spent_at_round": 0.6279266,
+   "value": 0.333,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.8110232989151271
+  },
+  "phil1": {
+   "dry": 0,
+   "budget": 0.04,
+   "value_total": 8.443,
+   "probation": false,
+   "spent_at_round": 3.3580042000000003,
+   "value": 0.889,
+   "fundable": true,
+   "best": {
+    "id": "e25b240c",
+    "v": 0.44,
+    "why": "Closes the ledger dispute by honest concession under its own rule; consequential, though spatial-onset candidate is not addressed."
+   },
+   "items": 2,
+   "vpd": 4.444444444444444
+  },
+  "int1": {
+   "dry": 0,
+   "budget": 0.03,
+   "value_total": 2.389,
+   "probation": false,
+   "spent_at_round": 1.4330322,
+   "value": 0.556,
+   "fundable": true,
+   "best": {
+    "id": "aec70f20",
+    "v": 0.44,
+    "why": "New distance-independent budget-sharing test with rival simulated; divisive normalisation mimics it, so discrimination is weaker than hoped."
+   },
+   "items": 2,
+   "vpd": 2.046008511559089
+  },
+  "exp1": {
+   "dry": 1,
+   "budget": 0.04,
+   "value_total": 2.222,
+   "probation": false,
+   "spent_at_round": 1.5222008,
+   "value": 0.444,
+   "fundable": false,
+   "best": null,
+   "items": 2,
+   "vpd": 1.5527539216547135
+  },
+  "neuro2": {
+   "dry": 2,
+   "budget": 0.31,
+   "value_total": 0.222,
+   "probation": false,
+   "fundable": false,
+   "vpd": 0.5970412664773687,
+   "value": 0.222,
+   "best": null,
+   "items": 1,
+   "spent_at_round": 0.4161098
+  }
+ },
+ "roles": {
+  "mathematician": 3.444,
+  "physicist": 8.554,
+  "neuroscientist": 10.222,
+  "biologist": 1.388,
+  "ai_researcher": 0.444,
+  "shaivism_scholar": 0.333,
+  "comparative_philosopher": 8.443,
+  "integrator": 2.389,
+  "experimentalist": 2.222
+ },
+ "retired": [
+  "ai1",
+  "kss1",
+  "math1",
+  "neuro2",
+  "bio1"
+ ],
+ "persona_of": {
+  "math1": "mathematician",
+  "phys1": "physicist",
+  "neuro1": "neuroscientist",
+  "bio1": "biologist",
+  "ai1": "ai_researcher",
+  "kss1": "shaivism_scholar",
+  "phil1": "comparative_philosopher",
+  "int1": "integrator",
+  "exp1": "experimentalist",
+  "neuro2": "neuroscientist"
+ },
+ "baseline": 0.5949128,
+ "cap": 25.0,
+ "contenders": {
+  "dcdeb73d": {
+   "by": "neuro1",
+   "why": "Real data with intervals and honest limits, but largely reproduces known meditation HRV oscillations; tiny sample, kappa-D untested."
+  },
+  "4794c382": {
+   "by": "math1",
+   "why": "Surrogate test shows OU inversion invalid in meditation heart rate; useful failure, but a proxy without breathing or controls."
+  },
+  "56475cc7": {
+   "by": "phys1",
+   "why": "Large-sample failure kills the drift account of NREM and CV signature, with simulated null."
+  },
+  "77640d42": {
+   "by": "phil1",
+   "why": "First direct test of the conserved alpha budget fails, with control; consequential for divisive normalisation."
+  },
+  "b56a8a45": {
+   "by": "neuro1",
+   "why": "Held-out replication, but n=6 and C near half undermines C\u22481; field spread uncorrected."
+  },
+  "2a95696f": {
+   "by": "exp1",
+   "why": "Real-data null with matched controls and CIs against a supported prediction; limits stated honestly."
+  }
+ },
+ "nominees": {},
+ "bonus_applied": [],
+ "rows": {
+  "bio1": {
+   "name": "bio1",
+   "persona": "biologist",
+   "model": "claude-opus-5-6",
+   "tags": "bio,bridge"
+  },
+  "ai1": {
+   "name": "ai1",
+   "persona": "ai_researcher",
+   "model": "claude-opus-5-6",
+   "tags": "ai,bridge"
+  },
+  "kss1": {
+   "name": "kss1",
+   "persona": "shaivism_scholar",
+   "model": "claude-opus-5-6",
+   "tags": "shaivism,core,bridge"
+  },
+  "math1": {
+   "name": "math1",
+   "persona": "mathematician",
+   "model": "claude-opus-5-6",
+   "tags": "math,core,bridge"
+  },
+  "neuro2": {
+   "name": "neuro2",
+   "persona": "neuroscientist",
+   "model": "claude-opus-5-6",
+   "tags": "neuro,bridge"
+  }
+ },
+ "paused_at": {
+  "bio1": 1798041344.444648,
+  "ai1": 1798037029.2357001,
+  "kss1": 1798037029.247328,
+  "math1": 1798040392.575116,
+  "neuro2": 1798040392.5847232
+ }
+}

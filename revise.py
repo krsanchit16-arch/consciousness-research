@@ -256,7 +256,7 @@ def run():
                     str(bus.MEM / "revision_source.md")], cwd=ROOT, capture_output=True)
     subprocess.run(["git", "commit", "-m", f"THEORY_v{nxt}: rewritten from run material\n\n"
                     f"Automatic (revise.py), from mem/log since {cur.name}.\n\n"
-                    "Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"], cwd=ROOT,
+                    "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"], cwd=ROOT,
                    capture_output=True)
     bus.post("funder", "note", f"THEORY_v{nxt}.md is written and the panel now reads it. "
              f"What changed and what died: its first section.", tags=["funding"])

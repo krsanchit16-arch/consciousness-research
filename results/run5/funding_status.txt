@@ -1,0 +1,11 @@
+round 6 · team $23.81 of $25.00 · referee $1.87
+neuro1   neuroscientist           spent $ 4.32  next $0.04  value  0.00 (total 10.00)  dry 1 
+phys1    physicist                spent $ 3.07  next $0.00  value  0.00 (total  8.55)  dry 0 
+phil1    comparative_philosopher  spent $ 3.55  next $0.04  value  0.89 (total  8.44)  dry 0 
+math1    mathematician            spent $ 3.35  next $0.31  value  0.33 (total  3.44)  dry 2 retired
+int1     integrator               spent $ 1.70  next $0.03  value  0.56 (total  2.39)  dry 0 
+exp1     experimentalist          spent $ 1.81  next $0.04  value  0.44 (total  2.22)  dry 1 
+bio1     biologist                spent $ 1.88  next $0.17  value  0.00 (total  1.39)  dry 2 retired
+ai1      ai_researcher            spent $ 1.04  next $0.40  value  0.33 (total  0.44)  dry 2 retired
+kss1     shaivism_scholar         spent $ 1.04  next $0.40  value  0.33 (total  0.33)  dry 2 retired
+neuro2   neuroscientist           spent $ 0.79  next $0.31  value  0.22 (total  0.22)  dry 2 retired
