@@ -1,0 +1,222 @@
+{
+ "round": 6,
+ "round_start": 1798088916.6083438,
+ "spent_at_start": 0.0,
+ "referee_usd": 2.053057,
+ "agents": {
+  "math1": {
+   "dry": 1,
+   "budget": 0.08,
+   "value_total": 7.555,
+   "probation": false,
+   "spent_at_round": 3.3841569999999996,
+   "value": 0.222,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 1.111111111111111
+  },
+  "phys1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.333,
+   "probation": false,
+   "spent_at_round": 0.6124120000000001,
+   "value": 0.222,
+   "fundable": false,
+   "best": null,
+   "items": 2,
+   "vpd": 0.5451133639556215
+  },
+  "neuro1": {
+   "dry": 2,
+   "budget": 0.29,
+   "value_total": 4.666,
+   "probation": false,
+   "spent_at_round": 3.144612215,
+   "value": 0.222,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.7419055324266501
+  },
+  "bio1": {
+   "dry": 2,
+   "budget": 0.17,
+   "value_total": 0.222,
+   "probation": false,
+   "spent_at_round": 1.4782990000000003,
+   "value": 0.111,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 0.5555555555555555
+  },
+  "ai1": {
+   "dry": 1,
+   "budget": 0.08,
+   "value_total": 4.112,
+   "probation": false,
+   "spent_at_round": 2.1858328,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "kss1": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0.555,
+   "probation": false,
+   "spent_at_round": 0.610855,
+   "value": 0.444,
+   "fundable": false,
+   "best": null,
+   "items": 5,
+   "vpd": 1.0664144809702065
+  },
+  "phil1": {
+   "dry": 2,
+   "budget": 0.08,
+   "value_total": 4.444,
+   "probation": false,
+   "spent_at_round": 2.551129,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "int1": {
+   "dry": 3,
+   "budget": 0.08,
+   "value_total": 2.5,
+   "probation": false,
+   "spent_at_round": 2.5632043999999996,
+   "value": 0.222,
+   "fundable": false,
+   "best": null,
+   "items": 1,
+   "vpd": 1.111111111111111
+  },
+  "exp1": {
+   "dry": 6,
+   "budget": 0.08,
+   "value_total": 0.999,
+   "probation": false,
+   "spent_at_round": 1.4429864,
+   "value": 0,
+   "fundable": false,
+   "best": null,
+   "items": 0,
+   "vpd": 0.0
+  },
+  "neuro2": {
+   "dry": 2,
+   "budget": 0.4,
+   "value_total": 0,
+   "probation": false,
+   "fundable": false,
+   "vpd": 0.0,
+   "value": 0,
+   "best": null,
+   "items": 0,
+   "spent_at_round": 0.40733299999999995
+  },
+  "ai2": {
+   "dry": 2,
+   "budget": 0.17,
+   "value_total": 0,
+   "probation": false,
+   "fundable": false,
+   "vpd": 0.0,
+   "value": 0,
+   "best": null,
+   "items": 0,
+   "spent_at_round": 0.3472876
+  }
+ },
+ "roles": {
+  "mathematician": 7.555,
+  "physicist": 0.333,
+  "neuroscientist": 4.666,
+  "biologist": 0.222,
+  "ai_researcher": 4.112,
+  "shaivism_scholar": 0.555,
+  "comparative_philosopher": 4.444,
+  "integrator": 2.5,
+  "experimentalist": 0.999
+ },
+ "retired": [
+  "phys1",
+  "kss1",
+  "neuro2",
+  "neuro1",
+  "bio1",
+  "ai2"
+ ],
+ "persona_of": {
+  "math1": "mathematician",
+  "phys1": "physicist",
+  "neuro1": "neuroscientist",
+  "bio1": "biologist",
+  "ai1": "ai_researcher",
+  "kss1": "shaivism_scholar",
+  "phil1": "comparative_philosopher",
+  "int1": "integrator",
+  "exp1": "experimentalist",
+  "neuro2": "neuroscientist",
+  "ai2": "ai_researcher"
+ },
+ "baseline": 0.0,
+ "cap": 25.0,
+ "bonus_applied": [],
+ "rows": {
+  "phys1": {
+   "name": "phys1",
+   "persona": "physicist",
+   "model": "claude-opus-5-6",
+   "tags": "physics,core,bridge"
+  },
+  "bio1": {
+   "name": "bio1",
+   "persona": "biologist",
+   "model": "claude-opus-5-6",
+   "tags": "bio,bridge"
+  },
+  "kss1": {
+   "name": "kss1",
+   "persona": "shaivism_scholar",
+   "model": "claude-opus-5-6",
+   "tags": "shaivism,core,bridge"
+  },
+  "neuro2": {
+   "name": "neuro2",
+   "persona": "neuroscientist",
+   "model": "claude-opus-5-6",
+   "tags": "neuro,bridge"
+  },
+  "neuro1": {
+   "name": "neuro1",
+   "persona": "neuroscientist",
+   "model": "claude-opus-5-6",
+   "tags": "neuro,bridge"
+  },
+  "ai2": {
+   "name": "ai2",
+   "persona": "ai_researcher",
+   "model": "claude-opus-5-6",
+   "tags": "ai,bridge"
+  }
+ },
+ "paused_at": {
+  "phys1": 1798084510.0959194,
+  "bio1": 1798090754.7489033,
+  "kss1": 1798084510.1139836,
+  "neuro2": 1798087699.43743,
+  "neuro1": 1798088916.545222,
+  "ai2": 1798090754.7616696
+ },
+ "round_open": false
+}

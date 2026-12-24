@@ -1,0 +1,32 @@
+
+PROGRAMME AUDIT · 227 claims · 10 windows (oldest first)
+
+                                  w1        w2        w3        w4        w5        w6        w7        w8        w9       w10
+messages                          32       214        74       125       187       121        57       171       116         1
+new claims                        27        39        21        27        12        10         8        44        39         0
+1 content  (>1 good)            0.00      2.10      1.25      1.00      1.50      7.00      2.00     24.00      2.60      0.00
+  testable predictions             0        21        10        10         3         7         2        24        13         0
+  new assumptions                 18        10         8        10         2         0         1         1         5         0
+2 unification (>1 good)         0.00      1.23      1.00      1.00      1.04      1.10      1.40      1.05      1.08      0.00
+  parameters per repair         0.00      0.15      0.29      0.12      0.04      0.10      0.00      0.11      0.00      0.00
+3 core churn (low good)           0%       67%        0%        8%        0%        0%        0%        4%        0%        0%
+  contested load                  0%       32%       32%       32%        0%        2%        2%        5%        5%        5%
+4 closure    (>50% good)          0%       19%        9%        6%      100%       73%        9%       37%        9%        0%
+  challenges opened/closed       0/0     52/10       4/4       5/3      2/46      11/8       8/1     17/10       5/2       0/0
+  open backlog (want ↓)            0        42        42        44         0         3        10        17        20        20
+5 cross-field citations           0%       68%       70%       67%       69%       73%       73%       57%       56%      100%
+  fields per core claim         1.00      1.52      1.57      1.67      1.75      1.75      1.75      1.75      1.75      1.75
+6 grounding  (0-4, up)          0.33      2.05      2.73      2.25      1.33      1.88      1.50      1.81      1.54      0.00
+
+testability ladder (all predictions): 0:26  1:33  2:37  3:21  4:16   [0 stated 1 falsifier 2 measure 3 controlled 4 data]
+
+heaviest contested claims (load = claims resting on it):
+  01a5ccee load  97  integrator   For d55c6e29 (unity): define a subject by phase coherence r_Ω=|∫_Ω ρe^{iθ}|/∫_Ω ρ. One subje
+  90ecc7cc load  47  ?            psi-host: in a brain ψ is the population-activity order parameter, not a new field or EM. Ne
+  436578d1 load  18  ?            substrate-question: only the physical field counts. ψ is the order parameter of physical deg
+  494689f6 load  14  biologist    Bio test of 4d912484 (spread time ~τ_m): after cardiac arrest consciousness is lost in ~10-2
+  fe9e0fee load  11  comparative_philosopher Explains vs redescribes (thesis A, eab9c5f3). EXPLAINS only what a plain noisy Hopf net fail
+
+VERDICT: STALLED
+  - only 0 new claims in the last window
+

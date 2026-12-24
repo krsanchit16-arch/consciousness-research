@@ -55,3 +55,8 @@
 {"t": 1798088916.5452785, "event": "paused", "agent": "neuro1", "persona": "neuroscientist", "dry_rounds": 2}
 {"t": 1798088916.5749893, "event": "allocated", "round": 6, "pool": 2.99, "tranche": 1.2, "budgets": {"math1": 0.14, "bio1": 0.17, "ai1": 0.14, "phil1": 0.17, "int1": 0.17, "exp1": 0.17, "ai2": 0.17}}
 {"t": 1798089833.466901, "event": "run_started", "cap": 25.0, "baseline": 0.0}
+{"t": 1798090747.9487915, "event": "referee_failed", "model": "claude-fable-5-2", "err": "Fable 5.2 requires usage credits. Switch to another model to continue."}
+{"t": 1798090754.748946, "event": "paused", "agent": "bio1", "persona": "biologist", "dry_rounds": 2}
+{"t": 1798090754.7617114, "event": "paused", "agent": "ai2", "persona": "ai_researcher", "dry_rounds": 2}
+{"t": 1798090754.7937636, "event": "allocated", "round": 7, "pool": 1.4, "tranche": 0.4, "budgets": {"math1": 0.08, "ai1": 0.08, "phil1": 0.08, "int1": 0.08, "exp1": 0.08}}
+{"t": 1798090754.8574462, "event": "run_ended", "spent": 23.6, "rounds": 6}
