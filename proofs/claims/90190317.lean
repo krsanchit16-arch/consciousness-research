@@ -19,7 +19,6 @@ theorem lifetime_bounds (U0 U1 K : ℝ) (h1 : 0 < U1) (h : U1 < U0) (hK : 0 ≤ 
     ring
   have e1 : (U0 - U1) * (1 + K / U1) = (U0 - U1) + K * (U0 / U1 - 1) := by
     field_simp
-    ring
   constructor
   · rw [e0]; linarith
   · rw [e1]; linarith

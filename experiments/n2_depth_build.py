@@ -9,6 +9,7 @@ for f in sorted((ROOT / "analyses").glob("*.py")):
     if f.stem != cid:
         for u, h in re.findall(r"\(\s*['\"](https://\S+?/sleep-cassette/SC4\S+?\.edf)['\"],\s*['\"]([0-9a-f]{64})['\"]", f.read_text()):
             pairs[u] = h
+pairs = {u: pairs[u] for u in {u.split("/")[-1]: u for u in sorted(pairs)}.values()}  # one mirror per file
 psg = [u for u in sorted(pairs) if "PSG" in u]
 data = []
 for u in psg:

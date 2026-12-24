@@ -1,0 +1,1 @@
+{"people": 40, "people_both": 3, "slow_share": 0.143, "fast_share": 0.0, "diff_ci": [0.0, 0.429], "p_one_sided": 0.4975, "slow_windows": 15, "slow_flagged": 3, "fast_windows": 84, "fast_flagged": 4, "below_0.1_windows": 15, "below_0.1_flagged": 3, "unclassified": 826, "median_hz": 0.257, "verdict": "void"}

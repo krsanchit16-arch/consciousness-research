@@ -1,0 +1,1 @@
+{"template_people": 40, "test_people": 26, "positive": 16, "null_positive": 12, "median_cosine": 0.289, "null_median_cosine": -0.07, "strongest_pairs": ["o2-f8", "p8-f8", "p8-fp2", "p8-fp1"], "verdict": "held"}

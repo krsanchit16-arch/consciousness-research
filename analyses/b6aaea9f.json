@@ -1,0 +1,1 @@
+{"n_people": 20, "median": {"alpha": 11.544, "alpha_log": 13.167, "shuffled": 0.968, "planted": 0.255, "electrodes": 75.0}, "V_min": 4.744, "V_max": 26.585, "people_V_below_1": 0, "people_logV_below_1": 0, "sign_p": 2e-06, "verdict": "failed"}

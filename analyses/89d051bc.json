@@ -1,0 +1,1 @@
+{"n": 86, "cross_imag": {"observed": 0.0744, "phase_null": 0.0505, "z": 13.29}, "planted_cross_imag": {"observed": 0.0766, "phase_null": 0.0399, "z": 13.09}, "one_side_leads": {"observed": 0.0542, "phase_null": 0.0396, "z": 9.84}, "planted_one_side_leads": {"observed": 0.058, "phase_null": 0.0313, "z": 12.94}, "verdict": "void"}

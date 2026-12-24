@@ -62,4 +62,5 @@ out = {"n_subjects": len(R)}
 for b in BANDS:
     v = [r[b] for r in R]
     out[b] = [round(median(v), 4), round(wilcoxon([x - 1 for x in v]), 5), sum(x < 1 for x in v)]
+out["verdict"] = "failed" if any(out[b][0] < 1 and out[b][1] < .01 for b in BANDS) else "held"
 print(json.dumps(out))

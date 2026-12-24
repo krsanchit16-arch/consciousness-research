@@ -1,0 +1,1 @@
+{"people": 20, "positive": {"real": 20, "raw": 20, "null": 12, "skew": 12, "skew_raw": 20, "ring": 20}, "median": {"real": 0.00132, "raw": 0.004, "null": 0.0, "skew": 0.0, "skew_raw": 0.01879, "ring": 0.00423, "electrodes": 75.0}, "verdict": "held"}

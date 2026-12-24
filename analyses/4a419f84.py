@@ -1,0 +1,287 @@
+DATA = [
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o01.dat", "5758cb184d4f529383fdafd4dca68478d654e511f15621ff00d04a17c01f80aa"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o01.ecg", "480a47fd00aba1cf11129e67160b2349afb63b573214a63b89641d14f7a3c808"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o01.hea", "c0ad734a39b077e5fe5bb3a0f910aa5128f2655f57247219bf02b734a2f0c2ea"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o02.dat", "efa7758913f81f67937ec67597f5585bbb880ded8b3aa7c70bf17f6b55749977"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o02.ecg", "d4543bd89bddecd598392752fab879bad3a05aa2ffa34dd577aaf92c0ba6c6d2"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o02.hea", "21a35af8d00649f01154ec125927fd7fe30c2dc75aafc2b208d8d4250598fea1"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o03.dat", "c18179e33ea9358cca24d77e1ff74454e017f47c35680619c04bdbc484a5b3cd"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o03.ecg", "b693719db14f3ddbcf3d7cd411d2e11fe551c5f7b6defee8234dda1579387591"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o03.hea", "5b4549166b34a66c6805d3e61ac4d18ccf5c016f2f5e96d3c5b675d4ac005191"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o04.dat", "6f112ce8b6b392a69b681232d6c56eb9f4a5f1a930a4d16f73f381752f7297ef"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o04.ecg", "533e458bb6f5c99e493d376b6a3127d65bc9375b3b05e75e8d046e372e791428"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o04.hea", "321d3b754416495afc0577f32d15dab27fccaf410878c0e96425b0c91989cdcb"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o05.dat", "867863052f3acd9336803594ab91c76a54a5f11fc064724ae19cbe7caad6a8e5"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o05.ecg", "425510516f4e1393dbf0b544f095d385d2cf576d77fecd1ab6045b305b88e2d0"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o05.hea", "06ccee7f966cc90cf4a0da3ca987edb0ee52bb384ff1ef8137219fee449568ef"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o06.dat", "c90f05374b6034a26630e3bf41d68e2a814ddf407cfe6c7d0cca33d80bf92db5"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o06.ecg", "dd322febb65c2fcb67384bc825c2c2c9140df425b8e5d47ca699f76646929ba9"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o06.hea", "3cd51f6ba47b1264bec9be0f623fd5ef99f005a68db72f914ca4769c35df88de"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o07.dat", "6f36f8a71568d1948971c77b38ebdc5e134cffe5365e77e76532a30fc90a601d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o07.ecg", "9581edb354b4b4e80e583113411b82124d34441c7b656bc7e7c7a9b834c25f0a"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o07.hea", "547f4bd0bab27b0e34f9802e56fd1166f3827e9ab3de5cb946e6a17a7ec91361"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o08.dat", "7e04aa2bf6fb719d4217664f0647a2d281d23e41c8277b644a8b798452bb233f"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o08.ecg", "bc3006280f157447da2d49684bfae4f7193d42b0179e6bb1b7ab5b54bfd20c4d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o08.hea", "aba9c90874124b2dfd13e4551c71fa609e1190a44a2d46d408af38d3a6a1f726"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o09.dat", "916442e9856e10bb5c59a3b1cd2021136d67786df9dca68740b464735e272363"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o09.ecg", "8b13c6d21e3a648d0ffc2b510fbfbecd4335039dcffc69203fd33b61c211524b"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o09.hea", "bf67e342285ad4b92b3935feb977d5433fa2928d15f7271eda4133a560dc691b"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o10.dat", "2ecc3c2f936369d3cec4346bc7c76f9763cce16c9ae6b41a9b24143c55c94959"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o10.ecg", "fbde579c618b4076aa0f80a4d9d3cef30c6ce3d4e2c19c107fe3bfd1bbcaf845"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1o10.hea", "b2140f5d18c0d40ce0b7faf4ba295946d75e7da682fdc1222dd79d442b66bef1"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y01.dat", "c992e4e69b1869e2da1f94e00a8cca070bc099cfc58911dd5a65aa436003b9bd"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y01.ecg", "7f1da797a9292ca296ac93affec2bf16f43f0c88cf2a2f5850a3336c3b2d59f0"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y01.hea", "519eff62d1ad082ea1f3ed68e4e90dc474dc35f7c99757b1d00cdaf1738bc9c2"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y02.dat", "cff20e937391f884d24615f5a7e46599d15d58fede2bc3788fb431dca0a4d099"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y02.ecg", "69db69c56e929436d70e433b6040d99ed8c4e90a2ed2ca00ac6828b2dd28b77d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y02.hea", "9f9539b217b186e55eb10bd02c33d8fd716f8bc644d4ae5e5c815c063a8da77e"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y03.dat", "54dd0d001fd78dcf720d65f2d55726aa21e77f558a554270e386de47bad27dac"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y03.ecg", "f047c92b8f73ac0ed3ae1135ecaa3e801c6f33f2f4472d7959973409184cde87"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y03.hea", "51f76b2873ac92e84fd05a842d7580926c875ff12e895c3f4287679b5057d764"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y04.dat", "af043b4ca8a61733e71be44fdca846503d045f2fccbd65387ad41cdeda2bf406"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y04.ecg", "99c246a99d2e89325da8357c8ed7b0c9709d3646b98064f012412e9d60252eb4"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y04.hea", "2dfebac593c932bc4c73e49c834da796f55195c2758dba80c459af5fe7f368b5"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y05.dat", "711b185a2d76031594ccd5cdeaf13855eae00088fe2ec1e756b2f17179e1eadf"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y05.ecg", "09d7d6aa616192db4bb2de532be2cf6e9c5435e97da37796d1c8823aced0daa7"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y05.hea", "e4b2cb36a48626d893fb9a6c74e13b3681c7d7ce8b2396eaafbff6d47ffa4180"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y06.dat", "f08bfd8dbc5332d04487e5297ce5925f2b27f125008e4a353ac459d0efa6ee5b"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y06.ecg", "fe2c84b940fbf19067bc9c1c9c47367006ec9735089cbcf0a37aa99e8cd666ce"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y06.hea", "f2b5aeb9954288cd5de0e5eed274705321610a18d9fa6923801263c32b9ddbf1"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y07.dat", "19bb88615002a2406839e2ef013847769cde0e4a660e84c3c0402b355355d404"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y07.ecg", "c697147846ad2dac1b0f35e44cde42a64ca2ea9f2b0ddc2ce45dad965e40d657"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y07.hea", "38128068262c493c60cfe37e3730ad4dc24467b0f97eb3d44092c5f8034aa55a"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y08.dat", "b5cd0b38d5a5740ab3e1eab6ef4d76f0b550a2b0d6357b277eec01ee956b9567"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y08.ecg", "1d4e98631066d2c4a06fb152fbc79ff4bc1407712281bec05bce4001307e3c99"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y08.hea", "74cded67d8460176178abd3552f6bfa7de87e5249fe5bd1ad2458de44b10e80e"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y09.dat", "8a9d6ddb03a014273e0e995bfb5c8eb8853dabb1e4d92454a4c56e064ed7a767"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y09.ecg", "4b2a9ca353f4fe32eafdcf3a881ec0eb79205f3db6c1e7ce17555cc151d01e96"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y09.hea", "3d72f47c294b3d54f8a3fc2805b7c6a02b5ffa19c69e814cf783d3884c8639c0"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y10.dat", "6fb1a4b24f7ed6f986981a3ee6a0e240c6414f652fa4aebc991ddc159387ac26"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y10.ecg", "e95ab008c113a7be8e177ab93b51076b4ebf6bb67b6895d4fb05b078a5be6183"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f1y10.hea", "df4a8a086037415a18cc23c367b5d009c6e0904d512b087d54ac85acfed46d9c"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o01.dat", "ee9f7a8f92a4e8d9aa8f209ba3e4d112a7b4090ea08f0de4be02b1656646199a"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o01.ecg", "2eb9fd71ef5fc197782ce510358c42233db8192f73d697f26e01c57fd276dbe4"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o01.hea", "3d57d614f597f324e5798dca285fc4029c2afb036b65925a60f233d5512acb6d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o02.dat", "d023a82ed40e9fd381a6fe998abed6d6452dcac17f474451c60affe73e226530"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o02.ecg", "beedcf2d4fd3817ef087a8ec79c81b418de4122db0fbcc7049ebd81d65af6e53"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o02.hea", "8afd669ad44f5b3de0dcf0b83c00fd29b6595091dec855da858a3b910361dbf7"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o03.dat", "c0780fab9aa1914293a8c24f59e68e5d4b03ebede7a56101a93c057ef4113082"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o03.ecg", "2a0bb7127aa978ff22f25fd0efbf781997c73a1c41c6aaf7ec50dcac6dc02600"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o03.hea", "093f51d38453d3ad130bf58fbd998cec427127c6c2da7726c1dbdb671e4980c3"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o04.dat", "6c11903703a4bcfab401e9be0fcf760804de87ee9a1017e9e1fe8192ba5cdc64"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o04.ecg", "5e8c5c4484eceb48da3ac8ceffdd843f1e11442adb21ebef54daff3e1f03b746"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o04.hea", "35609a97cba61e5130645c4139f620b0c28f8e8bd0d073d422954669e15db477"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o05.dat", "ecbdbcd322800a132e7c022e966e209f5c357a6e3dd1e5750ddb7470f491196d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o05.ecg", "51fe6b9c1413e681cefbcc01a47c479563392c9fa741d044caee03d2899c8807"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o05.hea", "0546a86a75b14ff47d60ec800431827eaaa1d9fe1a3eff595f3f38fbd8c77b9b"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o06.dat", "7a0f252cb67cc2b9a421fc5fcdc01e9bff6e2f66486351a50c0029d3c30906d9"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o06.ecg", "f55c09418e2e0f697a18936a9f8d21b9294c6a0796f43adbf7433dc17bb01f82"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o06.hea", "c784d975ed414254c660fd07577155ec8e32fa7490dbe43f22a54f7cd4b6fadb"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o07.dat", "94986e629c2ab3416f1746d8567c7169e187789b050dcb052e76b67d1c27a9fe"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o07.ecg", "c3802323203ef66398f134a5d64c8c522ffb56b9e2e7b0c9b26f15cbc9827a1a"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o07.hea", "155922fb8b90838dcbe756064e7f9e284e0a9506d8f947f331d13529a32be8c6"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o08.dat", "e9fba67592d3a51921f720468081dcc0d84e446791855890b4dcd4854423ade7"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o08.ecg", "41397310c999b3e954c3c191f64957c7e95148c53e7b651275528af8e9d709d1"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o08.hea", "3e647d97e2efa17bbe0a510c9b3626d438d189257b6679cfccd53a841b5695e3"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o09.dat", "75494b590eaf03ad41a5703a8be64b2042a48f94fb72631b26348834403d0178"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o09.ecg", "4b2f79bbb5fc524d8451341b502948b9e99962d9657d127420297820c9b70b93"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o09.hea", "de0f641c138e07e7746a9c8321e6e0edff25d453e02449b1880463151263df96"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o10.dat", "1acda8b03a0035715bea8ff4169918ae28a6e144b11371b8ce55c5c440a69013"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o10.ecg", "573faf1b1a3f25b48443d9467da3ad632f4ab35bbc36835a7d697eb5f547a581"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2o10.hea", "8dcbe2c3eaed4fff1bbea9d0dc51c8b333bbd3ebe47073ceda4ae02a02625285"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y01.dat", "aec272b391cb2f43785272901233ce87d10ae72486c53108f78a365cecaa7a63"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y01.ecg", "e8632c4adf93a08819d126781a489287c6687d894ca4321bc6adc3b3ac5cc75d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y01.hea", "4074b8fe12804229305d6e84c92453205dab5cce704856dadfc16e94ad6435a0"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y02.dat", "3a6308b2b650fe67209472737fcbc4a72bdbe85c39cdfe75f70f1d9fe9d1a8cd"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y02.ecg", "40277ec9ea37721bd609def2cadd245fc7334ea069b0fefda12a3752306f28b6"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y02.hea", "9de8b532de4913dcd10e5355518bee34e8ea2b416069ec563c11c110afa9986d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y03.dat", "90a21e062cf79cc7d90ba471f4fec90aa5edebc1dffd21825dee88b43147f75f"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y03.ecg", "94f38e05f6a275cb7e4ed97fafd1fedd14f2650a17933942fb6af3cd5ee295cd"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y03.hea", "5af18ef02528d0a62d7bc3d237d259c5dabded7c60c70eedc503a33d5e84c565"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y04.dat", "a1e15d99b3786f59579eebbd20664ae01db7445997d32c2683de68e0672409e6"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y04.ecg", "95e8bd52abf666c69d4af70abefb862c3d659040c5edbecbd8af25f99b6d312e"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y04.hea", "1b1cae21d75482e3c50c7d31f98e9506f5b0424814d1e5fa36373ba56f19a05d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y05.dat", "95dd897805032a64b865ab9a005328e29acee48f7ab380d7f66c8c15f670faaa"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y05.ecg", "e87c9db8d1ad046ade25cf1cc1651102da442c5e7236140f140aac34c3c1d78d"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y05.hea", "de538fe68c7bc7b6a4ceccad35117a8bfc4a66c1d4a89dde8c0036dcb37d9c99"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y06.dat", "93b865bba47500e7f3e4023420c99baea6ee3933c02c5baec8e99ad7ceedabee"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y06.ecg", "6050fea01a3c76009f47d27083cedf617192f229646757eeccf49c316dd36564"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y06.hea", "6c7eb0d512356688ce7332e52e58cf9b8312ec7cd0e08df9221d626d31fa8463"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y07.dat", "c2628d2d2255f0f8dedb2facb4876770385aca104fe127efb44df39376926be3"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y07.ecg", "e9e79b22084b74212c7d918b8fb3c92ff26ec481ecbf9c3b8ef8e01b3010337e"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y07.hea", "8eb44ce7d8cb71ed8b424326618ebfa78d68e813a37175a6ae1a1e9ac406ab8c"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y08.dat", "e6144de46de9b0ed7a9f778d81c0849c18c09b38175a4cfa0817711ebf94f5ac"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y08.ecg", "2aabd805023bf3f41fd691eaf000c235221f8f2a0fa71685158fca49e812a7df"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y08.hea", "a3a8aea8b080612cf66b7d97802bff3d845efe94eb292d3263eab85b2441b432"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y09.dat", "295433d855339d2987cdd2c06b8b7a9bf6b20c4d81930f65409f9f640969385b"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y09.ecg", "b78d469b29d5077690cb922034ce2126a14717e2a6a46a9ff30ee9f7b5551249"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y09.hea", "0d9c147b527ce68ba3bfe5c069a21b85765b210dda22bd3840f3b8289b09746f"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y10.dat", "b08bcf4348a4ecf8e0f1e8c1550400240cbf51bb8b814c454a19604c7570a443"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y10.ecg", "7a9e364992dfbd47f9349f4f7372b369c0e3ca9ee45fcfc8b6bf353a903725c4"),
+    ("https://physionet-open.s3.amazonaws.com/fantasia/1.0.0/f2y10.hea", "6a9a78d677c7f4f5ec47da3cfd5b978c86196e5b2f38fa349e53af0ed417c174"),
+]
+# Breathing split: 5-min windows by respiration peak, slow <=.15 Hz vs fast >=.2 Hz, same people.
+# Is heart rate less OU-like in meditation than in people not meditating (PhysioNet meditation db)?
+# Per 5-min window (1 Hz, cleaning as in de55e7db): ACF minimum at lags <= 60 s against OU
+# surrogates of the same length and calibrated 1/e time. Window flagged if p < .05.
+# Person score = share of windows flagged, so record length does not buy significance.
+# At most 24 evenly spaced windows per person. Controls: Fantasia, awake, young (y) and old (o). Stdlib only.
+import json, random
+from array import array
+from multiprocessing import get_context
+from bisect import bisect_left, bisect_right
+from math import cos, exp, pi, sin, sqrt, sumprod
+from statistics import median, quantiles
+
+N, LAG, E, NS = 300, 60, exp(-1), 1000
+rng = random.Random(0)
+
+
+def tau_min(x):
+    m = sum(x) / N
+    x = [v - m for v in x]
+    c0 = sumprod(x, x)
+    c = [1.0] + [sumprod(x[:N - k], x[k:]) / c0 for k in range(1, LAG + 1)]
+    k = next((i for i, v in enumerate(c) if v < E), None)
+    return (LAG if k is None else k - 1 + (c[k - 1] - E) / (c[k - 1] - c[k])), min(c)
+
+
+def ou(tau, rng):
+    p = exp(-1 / tau)
+    s = sqrt(1 - p * p)
+    v = rng.gauss(0, 1)
+    x = [v]
+    for _ in range(N - 1):
+        v = p * v + s * rng.gauss(0, 1)
+        x.append(v)
+    return x
+
+
+def surrogates(i):
+    r = random.Random(1000 + i)
+    return [tau_min(ou(0.5 * 160 ** (i / 48), r)) for _ in range(NS)]
+
+
+POOL = get_context("fork").Pool(4)
+CAL, MINS = [], []
+for r in POOL.map(surrogates, range(49), 1):
+    t = median(a for a, _ in r)
+    CAL.append(max(t, CAL[-1]) if CAL else t)
+    MINS.append(sorted(b for _, b in r))
+POOL.close()
+FREQ = [(k / N, [cos(2 * pi * k * i / N) for i in range(N)], [sin(2 * pi * k * i / N) for i in range(N)])
+        for k in range(9, 136)]       # .03-.45 Hz
+
+
+def interp(v, xs, ys):
+    i = bisect_left(xs, v)
+    if i == 0:
+        return ys[0]
+    if i == len(xs):
+        return ys[-1]
+    return ys[i - 1] + (ys[i] - ys[i - 1]) * (v - xs[i - 1]) / (xs[i] - xs[i - 1])
+
+
+def beats(name):
+    # MIT annotation file, 250 Hz: 16-bit words, 6-bit code and 10-bit interval. Codes 1-49 are beats
+    # or marks; keep beat codes only. Gives (time, 60/RR).
+    b = open("data/" + name, "rb").read()
+    w = [b[i] | b[i + 1] << 8 for i in range(0, len(b) - 1, 2)]
+    i, t, out = 0, 0, []
+    while i < len(w) and w[i]:
+        code, v = w[i] >> 10, w[i] & 1023
+        i += 1
+        if code == 59:                      # SKIP: 32-bit interval, high word first
+            t += (w[i] << 16) + w[i + 1]
+            i += 2
+        elif code == 63:                    # AUX text
+            i += (v + 1) // 2
+        elif code < 59:
+            t += v
+            if 1 <= code <= 13:
+                out.append(t / 250)
+    return [f"{q} {60 / (q - p)}" for p, q in zip(out, out[1:]) if q > p]
+
+
+def windows(name):
+    d = []
+    for line in beats(name) if name.endswith(".ecg") else open("data/" + name):
+        q = line.split()
+        try:
+            t, h = float(q[0]), float(q[1])
+        except (ValueError, IndexError):
+            continue
+        if 30 < h < 200:
+            d.append((t, h))
+    hs = [h for _, h in d]
+    d = [(t, h) for i, (t, h) in enumerate(d) if abs(h / median(hs[max(0, i - 5):i + 6]) - 1) < 0.3]
+    ts, hs = [t for t, _ in d], [h for _, h in d]
+    w, a = [], ts[0]
+    while a + N <= ts[-1]:
+        i, j = bisect_left(ts, a), bisect_left(ts, a + N)
+        if j - i >= 150 and max(v - u for u, v in zip(ts[i:j], ts[i + 1:j])) <= 10:
+            w.append((a, [interp(a + s, ts[i:j], hs[i:j]) for s in range(N)]))
+        a += N
+    if len(w) > 24:
+        w = [w[i * (len(w) - 1) // 23] for i in range(24)]
+    return w
+
+
+def resp(rec):
+    # respiration averaged to 1 Hz; signal 0 of a format 16 (2 signals) or 212 (3 signals) file
+    head = open(f"data/{rec}.hea").read().split("\n")
+    nsig, fmt = int(head[0].split()[1]), head[1].split()[1]
+    b = open(f"data/{rec}.dat", "rb").read()
+    if fmt == "16":
+        a = array("h")
+        a.frombytes(b[:len(b) // 2 * 2])
+        x, fs = a[::nsig], 250
+    else:                                    # 2 frames = 3 * nsig bytes; keep even frames, 125 Hz
+        assert fmt == "212"
+        x = [(p | (q & 15) << 8) for p, q in zip(b[::3 * nsig], b[1::3 * nsig])]
+        x, fs = [v - 4096 if v > 2047 else v for v in x], 125
+    return [sum(x[i:i + fs]) / fs for i in range(0, len(x) - fs + 1, fs)]
+
+
+def breath(y):
+    # breathing rate: strongest rhythm .05-.45 Hz after linear detrending; None unless the peak
+    # (+-2 bins, .007 Hz) holds 30% of the band's power
+    m, u = sum(y) / N, [i - (N - 1) / 2 for i in range(N)]
+    b = sumprod(u, y) / sumprod(u, u)
+    y = [v - m - b * i for v, i in zip(y, u)]
+    P = [sumprod(y, c) ** 2 + sumprod(y, s) ** 2 for f, c, s in FREQ[6:]]
+    k = P.index(max(P))
+    return FREQ[6 + k][0] if sum(P[max(0, k - 2):k + 3]) >= 0.3 * sum(P) > 0 else None
+
+
+def person(rec):
+    x, out = resp(rec), []
+    for a, w in windows(rec + ".ecg"):
+        y = x[int(a):int(a) + N]
+        f = breath(y) if len(y) == N else None
+        tau, mn = tau_min(w)
+        g = min(range(49), key=lambda i: abs(CAL[i] - tau))
+        out.append((f, (1 + bisect_right(MINS[g], mn)) / (NS + 1) < 0.05))
+    return out
+
+
+recs = sorted(u.rsplit("/", 1)[1][:-4] for u, _ in DATA if u.endswith(".dat"))
+R = get_context("fork").Pool(4).map(person, recs, 1)
+slow = [[f for b, f in r if b and b <= 0.15] for r in R]
+fast = [[f for b, f in r if b and b >= 0.2] for r in R]
+both = [(sum(s) / len(s), sum(f) / len(f)) for s, f in zip(slow, fast) if s and f]
+d = [s - f for s, f in both]
+hits = sum(sum(v * rng.choice((1, -1)) for v in d) >= sum(d) - 1e-12 for _ in range(10000))
+pv = (1 + hits) / 10001
+ms = sum(s for s, _ in both) / max(1, len(both))
+bs = sorted(sum(rng.choices(d, k=len(d))) / len(d) for _ in range(4000)) if d else [0] * 4000
+rates = [b for r in R for b, _ in r if b]
+very = [f for r in R for b, f in r if b and b <= 0.1]
+print(json.dumps({"people": len(R), "people_both": len(both), "slow_share": round(ms, 3),
+    "fast_share": round(sum(f for _, f in both) / max(1, len(both)), 3),
+    "diff_ci": [round(bs[100], 3), round(bs[3899], 3)], "p_one_sided": round(pv, 4),
+    "slow_windows": sum(map(len, slow)), "slow_flagged": sum(map(sum, slow)),
+    "fast_windows": sum(map(len, fast)), "fast_flagged": sum(map(sum, fast)),
+    "below_0.1_windows": len(very), "below_0.1_flagged": sum(very),
+    "unclassified": sum(b is None for r in R for b, _ in r), "median_hz": round(median(rates), 3),
+    "verdict": "void" if len(both) < 8 else "held" if ms >= 0.3 and pv < 0.05 else "failed"}))

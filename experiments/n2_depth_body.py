@@ -103,6 +103,8 @@ def main():
             zz[S == k] = rng.permutation(z[S == k])
         nul.append(coefs(np.ones(len(y)), zz[bout])[3])
     out["absorbed_shuffled_mean_max"] = [round(float(np.mean(nul)), 3), round(float(max(nul)), 3)]
+    # rule stated in 4f3d72e3: void if no fall with age; held if early depth lowers exit and absorbs < half
+    out["verdict"] = ("void" if hi[0] >= 0 else "held" if hi[2] < 0 and hi[3] < .5 else "failed")
     print(json.dumps(out))
 
 

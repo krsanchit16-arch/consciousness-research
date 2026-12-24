@@ -1,0 +1,1 @@
+{"verdict": "failed", "cassette": {"people": 68, "gaps": 198, "never_ended_in_REM": 4, "mean_gap_min": 93.2, "longest_min": 448.0, "n_min": 2.38, "ci": [1.54, 5.09]}, "telemetry": {"people": 22, "gaps": 72, "never_ended_in_REM": 0, "mean_gap_min": 85.7, "longest_min": 292.0, "n_min": 4.44, "ci": [2.39, 12.99]}}

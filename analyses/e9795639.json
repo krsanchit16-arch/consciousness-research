@@ -1,0 +1,1 @@
+{"people": 40, "positive": 38, "positive_before_removal": 40, "null_positive": 25, "planted_skew_positive": 22, "planted_skew_positive_before_removal": 40, "median_ratio": 0.0166, "median_ratio_before_removal": 0.03751, "planted_median_ratio": 0.00013, "planted_median_ratio_before_removal": 0.06781, "verdict": "failed"}

@@ -1,0 +1,1 @@
+{"people": 40, "within_open": 0.437, "within_closed": 0.774, "within": 0.591, "between": 0.152, "ratio": 0.26, "ratio_ci": [0.13, 0.42], "between_positive": 32, "other_person": -0.017, "other_person_positive": 18, "verdict": "failed"}
