@@ -491,16 +491,24 @@ def allocate(st, res):
 
 
 def start_round(st, roster):
-    st["round"] += 1
-    st["round_start"] = time.time()
+    """Open the next round, or carry on one that was interrupted before it was scored. An
+    interrupted round keeps its number and start time, so what was posted in it still gets
+    scored, and each agent gets only what it had not yet spent."""
+    resuming = st.get("round_open", False)
+    if not resuming:
+        st["round"] += 1
+        st["round_start"] = time.time()
+        for r in roster:
+            st["agents"][r["name"]]["spent_at_round"] = spent(r["name"])
+        st["round_open"] = True
+    save_state(st)   # before anyone starts, so a kill from here on is seen as an interrupted round
     for r in roster:
         s = st["agents"][r["name"]]
-        s["spent_at_round"] = spent(r["name"])
-        if s["budget"] >= 0.1:
+        left = s["budget"] - (spent(r["name"]) - s["spent_at_round"])
+        if left >= 0.1:
             # not captured: spawn.sh may start long-lived servers that would hold a captured pipe open
             subprocess.run(["./spawn.sh", "start", r["name"]], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           env={**os.environ, "BUDGET_USD": f"{s['budget']:.2f}"})
-    save_state(st)
+                           env={**os.environ, "BUDGET_USD": f"{left:.2f}"})
 
 
 def running():
@@ -520,7 +528,7 @@ def run():
     st.setdefault("baseline", raw_spent(st))  # earlier runs don't count against this cap
     st["cap"] = CFG["team_budget_usd"]          # remembered, so status and the dashboard show the real cap
     seed = CFG["seed_usd"] * len(roster)
-    if seed > CFG["team_budget_usd"] - team_spent(st):
+    if st["round"] == 0 and seed > CFG["team_budget_usd"] - team_spent(st):   # a resumed run is past its seed round
         sys.exit("team budget too small for the seed round")
     log("run_started", cap=CFG["team_budget_usd"], baseline=round(st["baseline"], 2))
     while True:
@@ -531,6 +539,7 @@ def run():
             time.sleep(20)
         subprocess.run(["./spawn.sh", "stop"], cwd=ROOT, capture_output=True)  # round over; conversations resume next round
         res = score_round(st)
+        st["round_open"] = False
         if res is None:   # unscored: same budgets again after a pause, nobody's record changes
             log("round_unscored", round=st["round"])
             bus.post("funder", "note", f"Round {st['round']} could not be scored (referee unavailable); "
