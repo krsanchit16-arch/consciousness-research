@@ -35,3 +35,4 @@
 {"t": 1798041344.4446876, "event": "paused", "agent": "bio1", "persona": "biologist", "dry_rounds": 2}
 {"t": 1798041344.4722004, "event": "allocated", "round": 7, "pool": 1.19, "tranche": 0.19, "budgets": {"phys1": 0.0, "neuro1": 0.04, "phil1": 0.04, "int1": 0.03, "exp1": 0.04}}
 {"t": 1798041344.5280683, "event": "run_ended", "spent": 23.81, "rounds": 6}
+{"t": 1798082542.1569657, "event": "run_started", "cap": 25.0, "baseline": 0.0}
